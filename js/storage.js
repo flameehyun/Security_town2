@@ -108,6 +108,9 @@
       securityScore: 60,
       streak: 0,
       lastStudyDate: null,
+      lastRaidDate: null,   // 마지막 (진짜) 습격 날짜
+      occupied: null,       // 습격 실패로 점거된 분야 이름
+      decorations: [],      // 습격 방어 성공 장식 ('monument')
       buildings: {}   // subject -> { bricks, level }
     };
   }
