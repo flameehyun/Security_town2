@@ -248,7 +248,7 @@
   }
 
   // 만든 사람 표기 (이름은 여기 한 곳만 바꾸면 화면 전체에 반영)
-  var CREDIT = { name: 'flameehyun', url: 'https://github.com/flameehyun/secure-town' };
+  var CREDIT = { name: '김수현', url: 'https://github.com/flameehyun/secure-town' };
   function creditLine() {
     return h('p', { class: 'credit' }, '만든 사람 · ' + CREDIT.name + ' · ',
       h('a', { href: CREDIT.url, target: '_blank', rel: 'noopener noreferrer' }, 'GitHub'));
