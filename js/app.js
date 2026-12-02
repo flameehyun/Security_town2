@@ -148,13 +148,7 @@
       for (var l = 0; l < stage.nextSlots - stage.slots; l++) {
         row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 열림')));
       }
-      // 지평선(하늘과 땅의 경계) 바로 아래에 한 줄로: 게임 창 왼쪽 절반 / 오른쪽 절반으로 나눠 세운다
-      var items = Array.prototype.slice.call(row.children);
-      var half = Math.ceil(items.length / 2);
-      var leftRow = h('div', { class: 'w-buildings horizon left', role: 'group', 'aria-label': '내 마을 건물 · 누르면 그 분야 점검' }, items.slice(0, half));
-      var rightRow = h('div', { class: 'w-buildings horizon right', role: 'group', 'aria-label': '내 마을 건물 (계속)' }, items.slice(half));
-      world.appendChild(leftRow);
-      world.appendChild(rightRow);
+      world.appendChild(row);
       world.appendChild(h('div', { class: 'w-chars' },
         // 지킴이 뒤 기초 마을: 산으로 구분된 언덕 (배경용)
         h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
