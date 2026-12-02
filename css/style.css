@@ -1156,3 +1156,9 @@ html { scroll-padding-bottom: 80px; }
   .w-village { width: calc(var(--side) - 20px); height: 230px; bottom: -20px; opacity: .85; filter: none; }
   #world.night .w-village { opacity: .5; }
 }
+/* 습격 중: 지킴이가 방패를 든다 */
+@media (min-width: 1000px) {
+  .w-guard { position: relative; display: inline-block; z-index: 1; }
+  .w-held-shield { position: absolute; right: -14px; bottom: 10px; width: 56px; height: 62px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: shield-up .4s ease-out 1; }
+  @keyframes shield-up { from { transform: translateY(16px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+}

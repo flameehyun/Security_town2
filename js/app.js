@@ -152,7 +152,10 @@
       world.appendChild(h('div', { class: 'w-chars' },
         // 지킴이 뒤 기초 마을: 산으로 구분된 언덕 (배경용)
         h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
-        UI.character(town.character, 'happy', 'w-char'),
+        // 습격 중에는 지킴이가 방패를 들고 마을을 지킨다
+        h('span', { class: 'w-guard' + (night ? ' armed' : '') },
+          UI.character(town.character, 'happy', 'w-char'),
+          night ? art('shieldSmall', 'w-held-shield') : null),
         night ? h('span', { class: 'w-hackers' }, art('hackers')) : null));
     } else {
       world.appendChild(h('div', { class: 'w-chars' }, UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'w-char'); })));
