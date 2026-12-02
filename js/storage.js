@@ -1,0 +1,124 @@
+/* 저장소: 카드와 마을 상태를 localStorage에 보관한다. */
+(function () {
+  'use strict';
+
+  var CARDS_KEY = 'secureTown.cards.v1';
+  var TOWN_KEY = 'secureTown.town.v1';
+
+  // 사생활 보호 모드 등에서 localStorage가 막혀도 앱은 메모리로 계속 돈다.
+  var memory = {};
+  function readRaw(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return memory[key] || null; }
+  }
+  function writeRaw(key, value) {
+    memory[key] = value;
+    try { window.localStorage.setItem(key, value); } catch (e) { /* 메모리에만 저장 */ }
+  }
+  function readJSON(key, fallback) {
+    var raw = readRaw(key);
+    if (!raw) return fallback;
+    try { return JSON.parse(raw); } catch (e) { return fallback; }
+  }
+
+  /* ---------- 날짜 (로컬 기준 YYYY-MM-DD) ---------- */
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function dateKey(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function addDays(key, days) {
+    var p = key.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setDate(d.getDate() + days);
+    return dateKey(d);
+  }
+  function today() { return dateKey(new Date()); }
+
+  /* ---------- 카드 ---------- */
+  // card: { id, term, desc, subject, certTag, stars, nextReview, createdAt, vulnerable }
+  function loadCards() {
+    var list = readJSON(CARDS_KEY, []);
+    return Array.isArray(list) ? list.filter(isValidCard) : [];
+  }
+  function isValidCard(c) {
+    return c && typeof c.id === 'string' && typeof c.term === 'string' &&
+      typeof c.desc === 'string' && typeof c.subject === 'string';
+  }
+  function saveCards(cards) { writeRaw(CARDS_KEY, JSON.stringify(cards)); }
+
+  function newId() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function addCard(input) {
+    var cards = loadCards();
+    var card = {
+      id: newId(),
+      term: input.term.trim().slice(0, 60),
+      desc: input.desc.trim().slice(0, 300),
+      subject: input.subject,
+      certTag: (input.certTag || '').trim().slice(0, 60),
+      stars: 0,
+      nextReview: today(),        // 쓴 날 바로 점검에 나온다
+      createdAt: new Date().toISOString(),
+      vulnerable: false
+    };
+    cards.push(card);
+    saveCards(cards);
+    return card;
+  }
+
+  function updateCard(card) {
+    var cards = loadCards();
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].id === card.id) { cards[i] = card; break; }
+    }
+    saveCards(cards);
+  }
+
+  function deleteCard(id) {
+    saveCards(loadCards().filter(function (c) { return c.id !== id; }));
+  }
+
+  /* ---------- 마을 ---------- */
+  function defaultTown() {
+    return {
+      name: '나의 시큐어 타운',
+      coins: 0,
+      securityScore: 60,
+      streak: 0,
+      lastStudyDate: null,
+      buildings: {}   // subject -> { bricks, level }
+    };
+  }
+  function loadTown() {
+    var t = readJSON(TOWN_KEY, null);
+    var base = defaultTown();
+    if (!t || typeof t !== 'object') return base;
+    for (var k in base) if (!(k in t)) t[k] = base[k];
+    if (!t.buildings || typeof t.buildings !== 'object') t.buildings = {};
+    return t;
+  }
+  function saveTown(t) { writeRaw(TOWN_KEY, JSON.stringify(t)); }
+
+  // 오늘 공부했음을 기록하고 연속 공부일을 갱신한다.
+  function markStudied(town) {
+    var t = today();
+    if (town.lastStudyDate === t) return;
+    town.streak = town.lastStudyDate === addDays(t, -1) ? town.streak + 1 : 1;
+    town.lastStudyDate = t;
+  }
+
+  window.Store = {
+    today: today,
+    addDays: addDays,
+    loadCards: loadCards,
+    addCard: addCard,
+    updateCard: updateCard,
+    deleteCard: deleteCard,
+    loadTown: loadTown,
+    saveTown: saveTown,
+    markStudied: markStudied
+  };
+})();

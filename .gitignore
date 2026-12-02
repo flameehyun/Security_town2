@@ -1,0 +1,8 @@
+# 로컬 도구 설정
+.claude/
+.vscode/
+
+# OS 파일
+Thumbs.db
+desktop.ini
+.DS_Store
