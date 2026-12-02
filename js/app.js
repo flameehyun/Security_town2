@@ -166,7 +166,7 @@
         row('노트를 1장 이상 쓰거나 점검을 끝낸 날', '+1일', true),
         row('같은 날 또 공부 (하루에 한 번만 올라요)', '+0', true),
         row('하루를 건너뛰면', '1일부터 다시', false))),
-      h('div', { class: 'stat-head' }, art('shield'), h('b', null, '방패 · 보안 점수 (0~100, 처음 60)')),
+      h('div', { class: 'stat-head' }, art('shield'), h('b', null, '방패 · 보안 점수 (0~100, 처음 50 = 기본 보안 상태)')),
       h('table', { class: 'value-table' }, h('tbody', null,
         row('점검에서 정답', '+' + SCORE.correct, true),
         row('복습으로 취약점 패치 (틀렸던 카드를 다시 맞힘)', '+' + (SCORE.correct + SCORE.patchBonus), true),

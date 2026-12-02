@@ -105,7 +105,7 @@
       name: '',
       character: null,   // 'guard' | 'cat' | 'lock' — 정해지지 않았으면 첫 설정 화면으로 간다
       coins: 0,
-      securityScore: 60,
+      securityScore: 50,     // 방패: 0~100의 상태 값, 50 = 기본 보안 상태
       streak: 0,
       lastStudyDate: null,
       lastRaidDate: null,   // 마지막 (진짜) 습격 날짜
