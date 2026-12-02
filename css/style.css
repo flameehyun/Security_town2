@@ -1119,3 +1119,16 @@ html { scroll-padding-bottom: 80px; }
   .tabbar { background: rgba(255, 255, 255, .92); }
   .raid-mode .tabbar { background: rgba(11, 34, 21, .92); }
 }
+/* 지킴이 뒤 흐릿한 마을 */
+@media (min-width: 1000px) {
+  .w-chars { position: absolute; }
+  .w-village { position: absolute; left: 50%; bottom: 38px; width: 300px; height: 140px; transform: translateX(-50%); opacity: .32; filter: saturate(.7) blur(.4px); pointer-events: none; }
+  .w-village svg { position: absolute; bottom: 0; }
+  .w-village .v1 { left: 0; width: 92px; height: 80px; }
+  .w-village .v2 { left: 78px; width: 56px; height: 72px; bottom: 6px; }
+  .w-village .v3 { left: 122px; width: 74px; height: 120px; }
+  .w-village .v4 { left: 190px; width: 80px; height: 70px; bottom: 8px; }
+  .w-village .v5 { left: 256px; width: 48px; height: 62px; }
+  #world.night .w-village { opacity: .2; filter: brightness(.6) saturate(.5); }
+  .w-char, .w-hackers { position: relative; z-index: 1; }
+}
