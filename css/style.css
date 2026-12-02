@@ -217,6 +217,15 @@ body.raid-mode { background: var(--raid-bg); }
 .badge.good { background: var(--good); color: var(--white); }
 .badge svg { width: 14px; height: 14px; }
 
+/* 단계별 마을 바닥: 흙길 → 돌길 → 도로 → 공원 → 야경 */
+.town.stage-2 { background: #E2DCCF; }
+.town.stage-3 { background: #D3D6D8; }
+.town.stage-4 { background: #CFE3C4; }
+.town.stage-5 { background: #2B3550; }
+.town.stage-5 .tile.locked { color: #C8CED6; border-color: #5A6680; }
+.goal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.goal-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--brown); font-weight: 700; }
+.goal-chip.done { background: var(--good-tint); color: #2F6B22; }
 /* 공사 전 건물: 흐린 그림 + 점선 테두리 */
 .tile.unbuilt { box-shadow: inset 0 0 0 2px #E3D3B8; }
 .tile.unbuilt .art { opacity: .3; filter: grayscale(1); }

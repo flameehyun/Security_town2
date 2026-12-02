@@ -4,8 +4,16 @@
 
   var BRICKS_PER_LEVEL = 5;   // 벽돌 5장마다 1레벨
   var MAX_LEVEL = 5;
-  var TOWN_GOAL = 10;         // 처음 4개 건물의 레벨 합계 10이면 읍내 (모두 Lv0에서 시작)
-  var SLOTS = { 1: 4, 2: 6 }; // 단계별 건물 자리 수
+  // 마을 성장 5단계. need = 이 단계로 올라오기 위한 조건 (건물은 모두 Lv0에서 시작)
+  //  level: 바로 앞 단계 건물 자리들의 레벨 합계, raidWins: 습격 방어 횟수, streak: 연속 공부일, shield: 보안 점수
+  var STAGES = [
+    { step: 1, name: '시골 마을', slots: 4, need: null },
+    { step: 2, name: '읍내', slots: 6, need: { level: 10 } },
+    { step: 3, name: '신도시', slots: 8, need: { level: 18, raidWins: 1 } },
+    { step: 4, name: '스마트 시티', slots: 10, need: { level: 28, streak: 7 } },
+    { step: 5, name: '시큐어 시티', slots: 12, need: { level: 40, shield: 85 } }
+  ];
+  var SLOTS = { 1: 4, 2: 6 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
   var NAME_MAX = 12;          // 분야 이름 최대 글자 수
   var SUBJECT_MAX = 12;       // 분야 최대 개수
 
@@ -146,12 +154,26 @@
     return list.reduce(function (sum, s) { return sum + building(town, s.name).level; }, 0);
   }
 
-  // 단계는 앞쪽 4개 건물의 레벨 합으로 정한다 (분야를 많이 만들어도 단계가 저절로 오르지 않게)
+  // 다음 단계 조건 하나하나의 달성 여부
+  function checks(town, current, next) {
+    var n = next.need;
+    var have = sumOf(town, subjects().slice(0, current.slots));   // 지금 단계 자리의 건물만 센다
+    var list = [{ key: 'level', label: '건물 레벨 합계', have: have, goal: n.level }];
+    if (n.raidWins) list.push({ key: 'raid', label: '습격 방어', have: town.raidWins || 0, goal: n.raidWins });
+    if (n.streak) list.push({ key: 'streak', label: '연속 공부', have: town.streak || 0, goal: n.streak, unit: '일' });
+    if (n.shield) list.push({ key: 'shield', label: '방패', have: town.securityScore || 0, goal: n.shield });
+    list.forEach(function (c) { c.done = c.have >= c.goal; });
+    return list;
+  }
+
+  // 지금 단계. 한 번 오른 단계는 내려가지 않는다(town.stageReached에 기록).
   function stage(town) {
-    var first = subjects().slice(0, SLOTS[1]);
-    return sumOf(town, first) >= TOWN_GOAL
-      ? { step: 2, name: '읍내', next: null, slots: SLOTS[2] }
-      : { step: 1, name: '시골 마을', next: '읍내', slots: SLOTS[1] };
+    var i = Math.max(1, Math.min(STAGES.length, town.stageReached || 1)) - 1;
+    while (i + 1 < STAGES.length && checks(town, STAGES[i], STAGES[i + 1]).every(function (c) { return c.done; })) i++;
+    town.stageReached = i + 1;
+    var cur = STAGES[i], next = STAGES[i + 1] || null;
+    return { step: cur.step, name: cur.name, slots: cur.slots, next: next ? next.name : null,
+      nextSlots: next ? next.slots : cur.slots, checks: next ? checks(town, cur, next) : [] };
   }
 
   // 지금 단계에서 마을에 지어진 분야
@@ -161,11 +183,11 @@
     return built(town).some(function (s) { return s.name === subject; });
   }
 
-  function levelSum(town) { return sumOf(town, subjects().slice(0, SLOTS[1])); }
+  function levelSum(town) { return sumOf(town, built(town)); }
 
   window.Town = {
     BRICKS_PER_LEVEL: BRICKS_PER_LEVEL,
-    TOWN_GOAL: TOWN_GOAL,
+    STAGES: STAGES,
     SLOTS: SLOTS,
     NAME_MAX: NAME_MAX,
     SUBJECT_MAX: SUBJECT_MAX,

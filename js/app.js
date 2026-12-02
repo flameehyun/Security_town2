@@ -150,7 +150,7 @@
         rule('#F2994A', '!', '취약점', '틀린 카드가 남아 있는 건물은 패치하기 전까지 레벨업이 멈춰요.'),
         rule('#6B4F3A', '★', '숙련도 별', '맞힐 때마다 별이 하나씩 늘고, 틀리면 0개가 돼요. 별이 많을수록 복습 간격이 3일 · 7일 · 14일로 길어져요.'),
         rule('#D9A93A', '●', '코인', '정답이면 2코인, 5초 안에 맞히면 5코인이에요. 코인은 앞으로 꾸미기에 쓸 수 있게 할 예정이에요.'),
-        rule('#14532D', '↑', '마을 성장', '건물 레벨 합계가 10이 되면 시골 마을이 읍내로 자라요. 새 건물 자리가 열리고, 7일마다 해커 습격이 와요.'),
+        rule('#14532D', '↑', '마을 성장', '시골 마을 → 읍내 → 신도시 → 스마트 시티 → 시큐어 시티, 5단계로 자라요. 단계마다 건물 자리가 2칸씩 늘어요(4 → 12칸). 조건: 읍내는 레벨 합계 10, 신도시는 18 + 습격 방어 1회, 스마트 시티는 28 + 연속 공부 7일, 시큐어 시티는 40 + 방패 85. 한 번 오른 단계는 내려가지 않아요.'),
         rule('#F2994A', '☠', '해커 습격', '2분 안에 직접 입력 문제(최대 10개)를 70% 이상 맞히면 방어 성공! 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요. 연습 습격은 카드 5장부터 언제든 할 수 있어요.'))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
@@ -244,9 +244,13 @@
   function renderTown() {
     var town = Store.loadTown();
     var cards = Store.loadCards();
+    var before = town.stageReached || 1;
     var stage = Town.stage(town);
-    var sum = Town.levelSum(town);
     var due = Quiz.dueCards(cards);
+    if (stage.step > before) {   // 방금 단계가 올랐다
+      Store.saveTown(town);
+      setTimeout(function () { UI.toast(stage.name + '(으)로 성장했어요! 건물 자리가 ' + stage.slots + '칸이 됐어요'); }, 0);
+    }
 
     var frag = document.createDocumentFragment();
     // 윗줄: 단계 + 설정 버튼 / 아랫줄: 마을 이름 + 불·방패 (서로 겹치지 않게 줄을 나눈다)
@@ -262,16 +266,26 @@
         h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
         h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)))));
 
-    // 다음 단계까지
-    frag.appendChild(h('section', { class: 'card' },
-      h('div', { class: 'row' },
-        h('strong', null, stage.next ? stage.next + '까지' : '읍내 달성!'),
-        h('span', { class: 'muted' }, '건물 레벨 합계 ' + sum + ' / ' + Town.TOWN_GOAL)),
-      h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': Town.TOWN_GOAL, 'aria-valuenow': sum },
-        h('span', { style: { width: Math.min(100, sum / Town.TOWN_GOAL * 100) + '%' } }))));
+    // 다음 단계까지: 레벨 합계 막대 + 그 밖의 조건 칩
+    if (stage.next) {
+      var lv = stage.checks[0];
+      frag.appendChild(h('section', { class: 'card' },
+        h('div', { class: 'row' },
+          h('strong', null, stage.next + '까지'),
+          h('span', { class: 'muted' }, '건물 레벨 합계 ' + lv.have + ' / ' + lv.goal)),
+        h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': lv.goal, 'aria-valuenow': lv.have },
+          h('span', { style: { width: Math.min(100, lv.have / lv.goal * 100) + '%' } })),
+        stage.checks.length > 1 ? h('div', { class: 'goal-chips' }, stage.checks.slice(1).map(function (c) {
+          return h('span', { class: 'goal-chip' + (c.done ? ' done' : '') }, (c.done ? '✓ ' : '') + c.label + ' ' + Math.min(c.have, c.goal) + (c.unit || '') + ' / ' + c.goal + (c.unit || ''));
+        })) : null));
+    } else {
+      frag.appendChild(h('section', { class: 'card' },
+        h('strong', null, '시큐어 시티 완성!'),
+        h('div', { class: 'muted' }, '마을이 끝까지 자랐어요. 칭호 \'시큐어 시티 시장\'을 얻었어요.')));
+    }
 
     // 마을 격자
-    var grid = h('section', { class: 'town', 'aria-label': '마을' });
+    var grid = h('section', { class: 'town stage-' + stage.step, 'aria-label': stage.name });
     var vulnNames = [];
     var built = Town.built(town);
     built.forEach(function (s) {
@@ -304,12 +318,12 @@
         h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), h('span', null, '빈 땅'), h('span', null, '분야를 추가해요')));
     }
     // 다음 단계에서 열리는 자리
-    var locked = stage.step === 1 ? Town.SLOTS[2] - Town.SLOTS[1] : 0;
+    var locked = stage.nextSlots - stage.slots;
     var waiting = Town.subjects().slice(stage.slots);
     for (var l = 0; l < locked; l++) {
       var next = waiting[l];
       grid.appendChild(h('div', { class: 'tile locked' }, art('lock'),
-        next ? h('span', null, next.name) : null, h('span', null, '읍내에서 열림')));
+        next ? h('span', null, next.name) : null, h('span', null, stage.next + '에서 열림')));
     }
     frag.appendChild(grid);
     if (waiting.length > locked) {
@@ -751,7 +765,8 @@
       var title = !st.unlocked ? '읍내가 되면 해커가 찾아와요'
         : !st.enoughCards ? '카드가 ' + RAID.minCards + '장 이상이면 습격이 와요'
         : '다음 습격까지 ' + st.daysLeft + '일';
-      var sub = !st.unlocked ? '건물 레벨 합계 ' + Town.levelSum(town) + ' / ' + Town.TOWN_GOAL + ' · 마을을 키워서 방어 준비를 하세요.'
+      var lvCheck = Town.stage(town).checks[0];
+      var sub = !st.unlocked ? '건물 레벨 합계 ' + lvCheck.have + ' / ' + lvCheck.goal + ' · 마을을 키워서 방어 준비를 하세요.'
         : '지난 습격을 막아 낸 마을이에요. 그동안 복습으로 방어벽을 다져요.';
       frag.appendChild(header('경고 · 아직은 조용해요', '해커 습격'));
       frag.appendChild(h('section', { class: 'raid-lock' }, art('hackers'),
@@ -843,6 +858,7 @@
         town.securityScore = Math.min(100, town.securityScore + RAID.winScore);
         town.coins += RAID.winCoins;
         town.decorations = (town.decorations || []).concat('monument');
+        town.raidWins = (town.raidWins || 0) + 1;   // 신도시 조건(습격 방어 1회)에 쓴다
         result.rewards = ['방패 +' + RAID.winScore, '코인 +' + RAID.winCoins, '방화벽 기념비 장식'];
       } else {
         town.securityScore = Math.max(0, town.securityScore + RAID.loseScore);
