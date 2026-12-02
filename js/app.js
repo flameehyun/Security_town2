@@ -352,7 +352,7 @@
     frag.appendChild(group);
 
     var info = UI.characterInfo(state.onboardChar);
-    var name = h('input', { class: 'name-input', id: 'owner-name', maxlength: OWNER_MAX, autocomplete: 'off', placeholder: '닉네임 (예: 블루) · 실명은 피해 주세요',
+    var name = h('input', { class: 'name-input', id: 'owner-name', maxlength: OWNER_MAX, autocomplete: 'off', placeholder: '예: 블루',
       'aria-describedby': 'owner-suffix', value: state.onboardName,
       oninput: function () { state.onboardName = name.value; } });
     var error = h('p', { class: 'form-error on-dark', role: 'alert' });
