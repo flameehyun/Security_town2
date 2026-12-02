@@ -10,7 +10,7 @@
     { step: 1, name: '시골 마을', slots: 4, need: null },
     { step: 2, name: '읍내', slots: 6, need: { level: 10 } },
     { step: 3, name: '신도시', slots: 8, need: { level: 18, raidWins: 1 } },
-    { step: 4, name: '스마트 시티', slots: 10, need: { level: 28, streak: 7 } },
+    { step: 4, name: '스마트 시티', slots: 10, need: { level: 28, streak: 14 } },
     { step: 5, name: '시큐어 시티', slots: 12, need: { level: 40, shield: 85 } }
   ];
   var SLOTS = { 1: 4, 2: 6 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
