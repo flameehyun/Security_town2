@@ -83,16 +83,28 @@
             h('button', { class: 'btn lemon big', type: 'button', onclick: function () { go('town'); } }, '이어하기'),
             h('p', { class: 'title-sub' }, town.name + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'))
         : h('div', { class: 'title-actions' },
-            h('button', { class: 'btn lemon big', type: 'button', onclick: function () { go('onboard'); } }, '시작하기'),
+            h('button', { class: 'btn lemon big', type: 'button', onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
             h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'))));
     return frag;
   }
 
-  /* ---------- 첫 설정: 지킴이 + 마을 이름 ---------- */
+  // 마을 화면의 설정 버튼: 지금 지킴이와 이름을 채운 채로 설정 화면을 연다
+  function openSettings() {
+    var town = Store.loadTown();
+    state.editing = true;
+    state.onboardChar = town.character || 'guard';
+    state.onboardName = town.name || '';
+    go('onboard');
+  }
+
+  /* ---------- 첫 설정 / 마을 설정: 지킴이 + 마을 이름 ---------- */
   function renderOnboard() {
+    var editing = !!state.editing;
     var frag = document.createDocumentFragment();
-    frag.appendChild(header('시작하기', '함께할 지킴이를 골라요'));
-    frag.appendChild(h('p', { class: 'lead' }, '고른 친구가 점검 결과에 맞춰 같이 웃고 울어요. 나중에 바꿀 수 있어요.'));
+    frag.appendChild(header(editing ? '마을 설정' : '시작하기', editing ? '지킴이와 마을 이름' : '함께할 지킴이를 골라요'));
+    frag.appendChild(h('p', { class: 'lead' }, editing
+      ? '바꾸고 저장하면 마을에 바로 반영돼요. 쌓은 건물과 노트는 그대로예요.'
+      : '고른 친구가 점검 결과에 맞춰 같이 웃고 울어요. 나중에 바꿀 수 있어요.'));
 
     var group = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': '지킴이' });
     UI.CHARACTERS.forEach(function (c) {
@@ -117,12 +129,19 @@
       town.name = value.slice(0, 20);
       town.character = state.onboardChar;
       Store.saveTown(town);
+      state.editing = false;
       go('town');
-      UI.toast('마을이 생겼어요! 첫 노트를 써 볼까요?');
+      UI.toast(editing ? '마을 설정을 저장했어요' : '마을이 생겼어요! 첫 노트를 써 볼까요?');
     } },
       h('label', { class: 'field', for: 'town-name' }, h('span', { class: 'on-dark' }, '마을 이름'), name),
       error,
-      h('button', { class: 'btn lemon big', type: 'submit' }, withJosa(info.name) + ' 마을 만들기')));
+      h('button', { class: 'btn lemon big', type: 'submit' }, editing ? '저장하기' : withJosa(info.name) + ' 마을 만들기')));
+
+    if (editing) {
+      frag.appendChild(h('div', { class: 'btn-row' },
+        h('button', { class: 'btn outline on-dark-outline', type: 'button', onclick: function () { state.editing = false; go('town'); } }, '취소'),
+        h('button', { class: 'btn outline on-dark-outline', type: 'button', onclick: function () { state.editing = false; go('title'); } }, '타이틀 화면으로')));
+    }
     return frag;
   }
 
@@ -135,6 +154,7 @@
     var due = Quiz.dueCards(cards);
 
     var frag = document.createDocumentFragment();
+    frag.appendChild(h('button', { class: 'settings-btn', type: 'button', 'aria-label': '마을 설정 (이름·지킴이 바꾸기, 타이틀 화면)', title: '마을 설정', onclick: openSettings }, art('gear')));
     frag.appendChild(header(stage.step + '단계 · ' + stage.name, town.name || '나의 시큐어 타운',
       h('div', { class: 'pills' },
         h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
