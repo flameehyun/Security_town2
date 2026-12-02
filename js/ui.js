@@ -59,6 +59,17 @@
       '<rect x="12" y="24" width="40" height="28" fill="#F3E3C3" stroke="#B49A6E" stroke-width="2"/>' +
       '<rect x="18" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/><rect x="36" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/>' +
       '<rect x="27" y="41" width="10" height="11" fill="#8A5A3B"/><circle cx="32" cy="18" r="3" fill="#F6E27A"/></svg>',
+    // 오른쪽 마을 풍경용: 작은 집, 도시 건물
+    house:
+      '<svg viewBox="0 0 64 56"><path d="M6 28 32 8l26 20" fill="#C96F4A" stroke="#8E4A2E" stroke-width="2" stroke-linejoin="round"/>' +
+      '<rect x="12" y="27" width="40" height="26" fill="#FFF3DF" stroke="#B49A6E" stroke-width="2"/>' +
+      '<rect x="18" y="33" width="9" height="8" fill="#9FD3F0"/><rect x="37" y="36" width="9" height="17" fill="#8A5A3B"/>' +
+      '<rect x="42" y="12" width="6" height="10" fill="#8E4A2E"/></svg>',
+    apartment:
+      '<svg viewBox="0 0 48 72"><rect x="6" y="6" width="36" height="64" rx="2" fill="#A9B8C8" stroke="#6F7F90" stroke-width="2"/>' +
+      '<g fill="#FFF3B0"><rect x="12" y="13" width="8" height="7"/><rect x="28" y="13" width="8" height="7"/><rect x="12" y="27" width="8" height="7"/>' +
+      '<rect x="28" y="27" width="8" height="7"/><rect x="12" y="41" width="8" height="7"/><rect x="28" y="41" width="8" height="7"/></g>' +
+      '<rect x="19" y="56" width="10" height="14" fill="#5E6B7A"/></svg>',
     // 지킴이 뒤 기초 마을: 겹친 산 + 언덕 + 밭 고랑
     mountains:
       '<svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet">' +

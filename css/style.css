@@ -1162,3 +1162,18 @@ html { scroll-padding-bottom: 80px; }
   .w-held-shield { position: absolute; right: -14px; bottom: 10px; width: 56px; height: 62px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .25)); animation: shield-up .4s ease-out 1; }
   @keyframes shield-up { from { transform: translateY(16px) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 }
+
+/* 오른쪽 풍경: 지평선(45%)부터 지킴이 앞까지 듬성듬성 집·도시 (멀수록 작고 옅게) */
+@media (min-width: 1000px) {
+  .w-townscape { position: absolute; right: 0; top: 45%; bottom: 0; width: var(--side); pointer-events: none; }
+  .w-townscape svg { position: absolute; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .1)); }
+  .w-townscape .t1 { left: 12%; top: -26px; width: 36px; height: 32px; opacity: .7; }
+  .w-townscape .t2 { left: 34%; top: -30px; width: 24px; height: 32px; opacity: .7; }
+  .w-townscape .t3 { left: 72%; top: -44px; width: 28px; height: 44px; opacity: .7; }
+  .w-townscape .t4 { left: 6%;  top: 16%; width: 58px; height: 50px; opacity: .85; }
+  .w-townscape .t5 { left: 56%; top: 12%; width: 36px; height: 46px; opacity: .85; }
+  .w-townscape .t6 { left: 82%; top: 8%;  width: 44px; height: 66px; opacity: .85; }
+  .w-townscape .t7 { left: 18%; top: 44%; width: 46px; height: 70px; opacity: .95; }
+  #world.night .w-townscape svg { filter: brightness(.55) saturate(.6); }
+  .w-chars { z-index: 2; }
+}

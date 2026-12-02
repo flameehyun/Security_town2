@@ -149,6 +149,10 @@
         row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 열림')));
       }
       world.appendChild(row);
+      // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
+      world.appendChild(h('div', { class: 'w-townscape', 'aria-hidden': 'true' },
+        art('house', 't1'), art('tree', 't2'), art('apartment', 't3'),
+        art('house', 't4'), art('tree', 't5'), art('tower', 't6'), art('apartment', 't7')));
       world.appendChild(h('div', { class: 'w-chars' },
         // 지킴이 뒤 기초 마을: 산으로 구분된 언덕 (배경용)
         h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
