@@ -223,6 +223,27 @@ body.raid-mode { background: var(--raid-bg); }
 .town.stage-4 { background: #CFE3C4; }
 .town.stage-5 { background: #2B3550; }
 .town.stage-5 .tile.locked { color: #C8CED6; border-color: #5A6680; }
+/* 단계 이름 + 이모티콘 버튼, 5단계 안내 */
+.stage-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 0; }
+.stage-emoji-btn { font-size: 18px; line-height: 1; }
+.stage-more { font-size: 12px; color: var(--sand); text-decoration: underline; text-underline-offset: 2px; }
+.stage-info .stage-lead { margin: 0 0 8px; font-weight: 700; font-size: 14.5px; word-break: keep-all; }
+.stage-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.stage-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; }
+.stage-list li.now { background: #FBF0C2; }
+.stage-list li.past { opacity: .55; }
+.stage-list b { display: block; font-size: 14px; }
+.stage-list .muted { font-size: 12.5px; }
+.stage-emoji { font-size: 22px; width: 28px; text-align: center; }
+.stage-info > .muted { margin: 0; font-size: 12.5px; }
+
+/* 게임 설명: 접히는 카드 */
+.fold > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-title); font-size: 19px; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: '열기 ▾'; font-family: var(--font-body); font-size: 13px; color: var(--ink-soft); }
+.fold[open] > summary { margin-bottom: 10px; }
+.fold[open] > summary::after { content: '접기 ▴'; }
+
 .goal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .goal-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--brown); font-weight: 700; }
 .goal-chip.done { background: var(--good-tint); color: #2F6B22; }
