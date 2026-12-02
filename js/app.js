@@ -243,7 +243,15 @@
             h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
             h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'))));
     frag.appendChild(h('button', { class: 'help-btn', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'));
+    frag.appendChild(creditLine());
     return frag;
+  }
+
+  // 만든 사람 표기 (이름은 여기 한 곳만 바꾸면 화면 전체에 반영)
+  var CREDIT = { name: 'flameehyun', url: 'https://github.com/flameehyun/secure-town' };
+  function creditLine() {
+    return h('p', { class: 'credit' }, '만든 사람 · ' + CREDIT.name + ' · ',
+      h('a', { href: CREDIT.url, target: '_blank', rel: 'noopener noreferrer' }, 'GitHub'));
   }
 
   /* ---------- 게임 설명 (개발 계기 + 사용 설명서) ---------- */
@@ -311,6 +319,7 @@
     frag.appendChild(fold('알아 두세요', 'beige',
       h('p', null, '기록은 지금 쓰는 기기의 브라우저에 저장돼서, 매일 같은 브라우저로 들어오면 그대로 이어져요. 다른 기기로 옮길 때는 설정의 \'백업 파일 저장 / 불러오기\'를 써요. 로그인은 필요 없어요.'),
       h('p', null, '저장값이 깨지면 마지막 정상 상태로 자동 복구해요. 처음부터 다시 하고 싶으면 설정의 \'새 게임 시작\'을 눌러요.')));
+    frag.appendChild(creditLine());
     return frag;
   }
 

@@ -1177,3 +1177,60 @@ html { scroll-padding-bottom: 80px; }
   #world.night .w-townscape svg { filter: brightness(.55) saturate(.6); }
   .w-chars { z-index: 2; }
 }
+
+/* =========================================================
+   PC 배경 정돈 (12/3)
+   왼쪽: 분야 건물 2열, 모든 칸 같은 크기·같은 간격, 게임 창 위쪽에 맞춰 정렬
+   오른쪽: 지평선 → 지킴이까지 원근 3줄, 각 줄 바닥선에 맞춰 서 있게
+   ========================================================= */
+@media (min-width: 1000px) {
+  .w-buildings:not(.horizon) {
+    grid-template-columns: repeat(2, 128px);
+    grid-auto-rows: 132px;
+    align-content: start; justify-content: center;
+    gap: 14px 16px;
+    padding: 28px 12px 24px;
+    top: calc(var(--hud-h) + 12px);
+  }
+  .w-buildings:not(.horizon) .w-bld,
+  .w-buildings:not(.horizon) .w-plot {
+    width: 128px; height: 132px; margin: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 8px 6px 10px;
+    border-radius: 18px;
+  }
+  .w-buildings:not(.horizon) .w-bld { background: rgba(255, 248, 234, .35); }
+  .w-buildings:not(.horizon) .w-bld:hover { background: rgba(255, 248, 234, .6); }
+  .w-buildings:not(.horizon) .w-bld .w-art { width: 84px; height: 72px; flex-shrink: 0; }
+  .w-buildings:not(.horizon) .w-bld .w-art::after {
+    content: ''; position: absolute; left: 14%; right: 14%; bottom: -3px; height: 7px; border-radius: 50%; background: rgba(0, 0, 0, .12);
+  }
+  .w-buildings:not(.horizon) .w-bld b { font-size: 13px; white-space: nowrap; margin-top: 6px; }
+  .w-buildings:not(.horizon) .w-bld > span:last-child { font-size: 11.5px; white-space: nowrap; margin-top: 2px; }
+  .w-buildings:not(.horizon) .w-plot { justify-content: center; }
+  #world.night .w-buildings:not(.horizon) .w-bld { background: rgba(255, 255, 255, .06); }
+
+  /* 오른쪽 마을: 바닥선 3줄 (멀수록 작고 옅게, 바닥에 그림자) */
+  .w-townscape svg { top: auto !important; transform: translateX(-50%); }
+  .w-townscape .t1, .w-townscape .t2, .w-townscape .t3 { bottom: 88%; opacity: .65; }
+  .w-townscape .t4, .w-townscape .t5, .w-townscape .t6 { bottom: 66%; opacity: .8; }
+  .w-townscape .t7 { bottom: 40%; opacity: .95; }
+  .w-townscape .t1 { left: 18%; width: 34px; height: 30px; }
+  .w-townscape .t2 { left: 40%; width: 22px; height: 30px; }
+  .w-townscape .t3 { left: 78%; width: 26px; height: 40px; }
+  .w-townscape .t4 { left: 12%; width: 54px; height: 47px; }
+  .w-townscape .t5 { left: 52%; width: 34px; height: 44px; }
+  .w-townscape .t6 { left: 86%; width: 40px; height: 60px; }
+  .w-townscape .t7 { left: 22%; width: 50px; height: 76px; }
+  .w-townscape svg { filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .14)); }
+}
+@media (min-width: 1600px) {
+  .w-buildings:not(.horizon) { grid-template-columns: repeat(2, 144px); grid-auto-rows: 148px; }
+  .w-buildings:not(.horizon) .w-bld, .w-buildings:not(.horizon) .w-plot { width: 144px; height: 148px; }
+  .w-buildings:not(.horizon) .w-bld .w-art { width: 98px; height: 84px; }
+}
+
+/* 만든 사람 표기 */
+.credit { margin: 14px 0 0; text-align: center; font-size: 12.5px; color: var(--sand); opacity: .85; }
+.credit a { color: var(--lemon); text-underline-offset: 2px; }
+.title-screen + .help-btn + .credit { margin-top: 6px; }
