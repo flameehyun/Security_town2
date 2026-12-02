@@ -417,6 +417,65 @@ textarea.input { min-height: 96px; resize: vertical; }
 .choice-art { width: 84px; height: 84px; flex-shrink: 0; }
 .choice b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 21px; }
 .on-dark { color: var(--white); }
+
+.field > .name-group {
+  margin-bottom: 0;
+  font-weight: 400;
+  font-size: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--white);
+  border: 2px solid var(--sand);
+  border-radius: 14px;
+  padding: 0 14px;
+}
+.name-group:focus-within { border-color: var(--lemon); }
+.name-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  padding: 12px 0;
+  background: transparent;
+  font-size: 16px;
+}
+.name-suffix { flex-shrink: 0; white-space: nowrap; color: var(--ink-soft); font-weight: 700; }
+
+/* ---------- 게임 설명 ---------- */
+.back-btn {
+  border: 0;
+  background: none;
+  color: var(--lemon);
+  font-weight: 700;
+  padding: 0 0 12px;
+}
+.about h2 { margin: 0 0 8px; font-family: var(--font-title); font-weight: 400; font-size: 21px; }
+.about p { margin: 0 0 8px; word-break: keep-all; }
+.about p:last-child { margin-bottom: 0; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps li { position: relative; padding: 0 0 12px 40px; counter-increment: step; word-break: keep-all; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brown);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+.steps b, .rules b { display: block; }
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rules li { display: flex; gap: 12px; align-items: flex-start; word-break: keep-all; }
+.rules .ic { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center; font-weight: 700; color: var(--white); }
+.title-link { margin-top: 10px; border: 0; background: none; color: var(--lemon); font-weight: 700; padding: 6px 12px; }
 .form-error.on-dark { color: var(--lemon); }
 
 .hero-art { position: relative; width: 140px; height: 140px; margin: 0 auto; }

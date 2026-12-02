@@ -28,14 +28,14 @@
     clearInterval(timer);
     screen.textContent = '';
     document.body.classList.toggle('raid-mode', state.tab === 'raid');
-    document.body.classList.toggle('no-tabs', state.tab === 'title' || state.tab === 'onboard');
+    document.body.classList.toggle('no-tabs', state.tab === 'title' || state.tab === 'onboard' || state.tab === 'about');
     var activeTab = state.tab === 'result' ? 'check' : state.tab;
     tabs.forEach(function (t) {
       var on = t.dataset.tab === activeTab;
       t.classList.toggle('active', on);
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
-    var view = { title: renderTitle, onboard: renderOnboard, town: renderTown, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid }[state.tab];
+    var view = { title: renderTitle, onboard: renderOnboard, about: renderAbout, town: renderTown, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid }[state.tab];
     screen.appendChild(view());
   }
 
@@ -81,10 +81,67 @@
       started
         ? h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', onclick: function () { go('town'); } }, '이어하기'),
-            h('p', { class: 'title-sub' }, town.name + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'))
+            h('p', { class: 'title-sub' }, townTitle(town) + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'))
         : h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
-            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'))));
+            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요')),
+      h('button', { class: 'title-link', type: 'button', onclick: openAbout }, '게임 설명 보기')));
+    return frag;
+  }
+
+  // 마을 이름은 '<이름>의 시큐어 타운'으로 고정한다. 사용자는 이름(닉네임)만 정한다.
+  var TOWN_SUFFIX = '의 시큐어 타운';
+  var OWNER_MAX = 10;
+  function ownerOf(town) {
+    if (town.owner) return town.owner;
+    // 예전 버전에서 마을 이름 전체를 저장한 경우 '~의 시큐어 타운'을 떼어 낸다
+    return (town.name || '').replace(/의?\s*시큐어\s*타운$/, '').trim().slice(0, OWNER_MAX);
+  }
+  function townTitle(town) {
+    var owner = ownerOf(town);
+    return owner ? owner + TOWN_SUFFIX : '나의 시큐어 타운';
+  }
+
+  /* ---------- 게임 설명 (개발 계기 + 사용 설명서) ---------- */
+  function openAbout() {
+    state.aboutFrom = state.tab;
+    go('about');
+  }
+
+  function renderAbout() {
+    var frag = document.createDocumentFragment();
+    frag.appendChild(h('button', { class: 'back-btn', type: 'button', onclick: function () { go(state.aboutFrom || 'title'); } }, '← 돌아가기'));
+    frag.appendChild(header('게임 설명', '시큐어 타운 사용 설명서'));
+
+    frag.appendChild(h('section', { class: 'card about' },
+      h('h2', null, '왜 만들었나요'),
+      h('p', null, '부트캠프에서 보안·IT를 배우며 매일 필기를 정리했지만, 정리한 노트를 다시 펴 보는 날은 거의 없었어요. 정리와 복습이 따로 놀면 복습은 자꾸 미뤄지더라고요.'),
+      h('p', null, '그래서 오늘 정리한 개념이 바로 퀴즈가 되고, 공부한 만큼 마을이 자라는 게임을 만들었어요. 남이 만든 문제집이 아니라 내가 쓴 노트가 문제가 되니까, 공부할수록 게임도 함께 커져요.'),
+      h('p', null, '보안 엔지니어를 꿈꾸는 만큼 마을을 지키는 일을 시스템을 지키는 일에 빗댔어요. 틀린 개념은 취약점, 다시 맞히는 복습은 패치예요.')));
+
+    frag.appendChild(h('section', { class: 'card about' },
+      h('h2', null, '이렇게 놀아요'),
+      h('ol', { class: 'steps' },
+        h('li', null, h('b', null, '노트 쓰기'), '오늘 공부한 개념을 "용어 — 설명" 카드로 적어요. 카드 한 장이 벽돌 한 장이 돼요.'),
+        h('li', null, h('b', null, '점검하기'), '오늘 쓴 카드와 복습할 카드로 퀴즈가 나와요. 같은 과목 카드가 4장 이상이면 4지선다, 그보다 적으면 직접 입력 문제예요.'),
+        h('li', null, h('b', null, '마을 보기'), '맞히면 벽돌이 쌓여 건물이 자라요. 틀리면 그 과목 건물에 금(취약점)이 가요.'),
+        h('li', null, h('b', null, '다음 날 복습'), '틀린 카드는 다음 날 다시 나와요. 맞히면 패치 완료!'))));
+
+    var rule = function (color, mark, title, text) {
+      return h('li', null, h('span', { class: 'ic', style: { background: color }, 'aria-hidden': 'true' }, mark), h('span', null, h('b', null, title), text));
+    };
+    frag.appendChild(h('section', { class: 'card about' },
+      h('h2', null, '마을 규칙'),
+      h('ul', { class: 'rules' },
+        rule('#D98E5B', '▤', '벽돌과 레벨', '벽돌 5장마다 건물이 1레벨씩 올라가요. 최고 레벨은 5예요.'),
+        rule('#F2994A', '!', '취약점', '틀린 카드가 남아 있는 건물은 패치하기 전까지 레벨업이 멈춰요.'),
+        rule('#6B4F3A', '★', '숙련도 별', '맞힐 때마다 별이 하나씩 늘고, 틀리면 0개가 돼요. 별이 많을수록 복습 간격이 3일 · 7일 · 14일로 길어져요.'),
+        rule('#5BA845', '+', '코인과 보안 점수', '5초 안에 맞히면 코인 보너스! 보안 점수는 정답이면 +2, 오답이면 −3이에요.'),
+        rule('#14532D', '↑', '마을 성장', '건물 레벨 합계가 10이 되면 시골 마을이 읍내로 자라요. 새 건물과 해커 습격(준비 중)이 열려요.'))));
+
+    frag.appendChild(h('section', { class: 'card about beige' },
+      h('h2', null, '알아 두세요'),
+      h('p', null, '기록은 지금 쓰는 기기의 브라우저에만 저장돼요. 다른 기기나 브라우저에서는 이어지지 않고, 브라우저 데이터를 지우면 사라져요.')));
     return frag;
   }
 
@@ -93,7 +150,7 @@
     var town = Store.loadTown();
     state.editing = true;
     state.onboardChar = town.character || 'guard';
-    state.onboardName = town.name || '';
+    state.onboardName = ownerOf(town);
     go('onboard');
   }
 
@@ -101,7 +158,7 @@
   function renderOnboard() {
     var editing = !!state.editing;
     var frag = document.createDocumentFragment();
-    frag.appendChild(header(editing ? '마을 설정' : '시작하기', editing ? '지킴이와 마을 이름' : '함께할 지킴이를 골라요'));
+    frag.appendChild(header(editing ? '마을 설정' : '시작하기', editing ? '지킴이와 이름' : '함께할 지킴이를 골라요'));
     frag.appendChild(h('p', { class: 'lead' }, editing
       ? '바꾸고 저장하면 마을에 바로 반영돼요. 쌓은 건물과 노트는 그대로예요.'
       : '고른 친구가 점검 결과에 맞춰 같이 웃고 울어요. 나중에 바꿀 수 있어요.'));
@@ -118,22 +175,25 @@
     frag.appendChild(group);
 
     var info = UI.characterInfo(state.onboardChar);
-    var name = h('input', { class: 'input', id: 'town-name', maxlength: 20, autocomplete: 'off', placeholder: '예: 블루의 시큐어 타운', value: state.onboardName,
+    var name = h('input', { class: 'name-input', id: 'owner-name', maxlength: OWNER_MAX, autocomplete: 'off', placeholder: '예: 블루',
+      'aria-describedby': 'owner-suffix', value: state.onboardName,
       oninput: function () { state.onboardName = name.value; } });
     var error = h('p', { class: 'form-error on-dark', role: 'alert' });
     frag.appendChild(h('form', { class: 'onboard-form', novalidate: true, onsubmit: function (e) {
       e.preventDefault();
       var value = name.value.trim();
-      if (!value) { error.textContent = '마을 이름을 지어 주세요.'; name.focus(); return; }
+      if (!value) { error.textContent = '이름을 적어 주세요.'; name.focus(); return; }
       var town = Store.loadTown();
-      town.name = value.slice(0, 20);
+      town.owner = value.slice(0, OWNER_MAX);
+      town.name = townTitle(town);
       town.character = state.onboardChar;
       Store.saveTown(town);
       state.editing = false;
       go('town');
       UI.toast(editing ? '마을 설정을 저장했어요' : '마을이 생겼어요! 첫 노트를 써 볼까요?');
     } },
-      h('label', { class: 'field', for: 'town-name' }, h('span', { class: 'on-dark' }, '마을 이름'), name),
+      h('label', { class: 'field', for: 'owner-name' }, h('span', { class: 'on-dark' }, '이름 (닉네임)'),
+        h('span', { class: 'name-group' }, name, h('span', { class: 'name-suffix', id: 'owner-suffix' }, TOWN_SUFFIX))),
       error,
       h('button', { class: 'btn lemon big', type: 'submit' }, editing ? '저장하기' : withJosa(info.name) + ' 마을 만들기')));
 
@@ -141,6 +201,7 @@
       frag.appendChild(h('div', { class: 'btn-row' },
         h('button', { class: 'btn outline on-dark-outline', type: 'button', onclick: function () { state.editing = false; go('town'); } }, '취소'),
         h('button', { class: 'btn outline on-dark-outline', type: 'button', onclick: function () { state.editing = false; go('title'); } }, '타이틀 화면으로')));
+      frag.appendChild(h('button', { class: 'title-link', type: 'button', style: { display: 'block', margin: '12px auto 0' }, onclick: openAbout }, '게임 설명 보기'));
     }
     return frag;
   }
@@ -155,7 +216,7 @@
 
     var frag = document.createDocumentFragment();
     frag.appendChild(h('button', { class: 'settings-btn', type: 'button', 'aria-label': '마을 설정 (이름·지킴이 바꾸기, 타이틀 화면)', title: '마을 설정', onclick: openSettings }, art('gear')));
-    frag.appendChild(header(stage.step + '단계 · ' + stage.name, town.name || '나의 시큐어 타운',
+    frag.appendChild(header(stage.step + '단계 · ' + stage.name, townTitle(town),
       h('div', { class: 'pills' },
         h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
         h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)))));

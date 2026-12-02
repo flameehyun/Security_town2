@@ -84,6 +84,7 @@
   /* ---------- 마을 ---------- */
   function defaultTown() {
     return {
+      owner: '',         // 사용자가 정한 이름(닉네임). 마을 이름은 '<owner>의 시큐어 타운'
       name: '',
       character: null,   // 'guard' | 'cat' | 'lock' — 정해지지 않았으면 첫 설정 화면으로 간다
       coins: 0,
