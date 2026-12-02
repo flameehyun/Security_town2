@@ -11,7 +11,7 @@
   --ink-soft: #6B6A5E;
   --good: #5BA845;
   --good-tint: #DCEFCB;
-  --raid-bg: #1E2733;
+  --raid-bg: #0F2A1B;   /* 습격 중: 평소 초록과 같은 계열의 어두운 숲색 */
   --radius: 20px;
   --font-title: 'Jua', 'Noto Sans KR', sans-serif;
   --font-body: 'Noto Sans KR', system-ui, sans-serif;
@@ -45,6 +45,7 @@ button { cursor: pointer; }
   min-height: 100vh;
 }
 
+body { transition: background-color .4s ease; }
 body.raid-mode { background: var(--raid-bg); }
 
 /* ---------- 헤더 ---------- */
@@ -419,8 +420,8 @@ textarea.input { min-height: 70px; resize: vertical; }
 .raid-clock { background: var(--warn); color: var(--ink); font-weight: 700; font-size: 20px; padding: 4px 12px; border-radius: 12px; font-variant-numeric: tabular-nums; }
 .raid-meta { color: #E8E4D8; font-size: 14px; margin-top: 6px; }
 .muted-dark { color: #AEB6C0; font-size: 13px; }
-.raid-bar { margin-top: 6px; background: #2E3A48; }
-.raid-scene { display: flex; align-items: flex-end; justify-content: space-between; background: #283342; border-radius: 18px; padding: 12px 16px; margin: 10px 0; }
+.raid-bar { margin-top: 6px; background: #24412F; }
+.raid-scene { display: flex; align-items: flex-end; justify-content: space-between; background: #1A3A27; border-radius: 18px; padding: 12px 16px; margin: 10px 0; }
 .raid-scene .art { width: 54px; height: 48px; }
 .raid-scene .art.hk { width: 90px; height: 70px; }
 .raid-q { background: #F4F8EC; }
@@ -722,7 +723,7 @@ textarea.input { min-height: 70px; resize: vertical; }
   padding: 5px 0 calc(5px + env(safe-area-inset-bottom));
   z-index: 10;
 }
-.raid-mode .tabbar { background: #18202A; border-top-color: #2B3644; }
+.raid-mode .tabbar { background: #0B2215; border-top-color: #24412F; }
 .tab {
   border: 0;
   background: none;
@@ -745,12 +746,12 @@ textarea.input { min-height: 70px; resize: vertical; }
   width: 1px;
   background: rgba(120, 120, 120, .2);
 }
-.raid-mode .tab + .tab::before { background: rgba(200, 210, 220, .15); }
+.raid-mode .tab + .tab::before { background: rgba(200, 230, 210, .15); }
 .tab svg { width: 23px; height: 23px; fill: none; stroke: #5B6B55; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .tab.active { color: var(--brown); font-weight: 700; }
 .tab.active svg { stroke: var(--brown); }
-.raid-mode .tab { color: #9AA5B1; }
-.raid-mode .tab svg { stroke: #9AA5B1; }
+.raid-mode .tab { color: #9DB8A6; }
+.raid-mode .tab svg { stroke: #9DB8A6; }
 .raid-mode .tab.active, .raid-mode .tab.active svg { color: var(--warn); stroke: var(--warn); }
 
 .toast {
@@ -771,3 +772,75 @@ textarea.input { min-height: 70px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- 과제 2: 설정 · 기록 · 상점 · 키보드 · 효과 줄이기 ---------- */
+/* 키보드로 이동할 때 어디에 있는지 잘 보이게 */
+:focus-visible { outline: 3px solid var(--lemon); outline-offset: 2px; }
+kbd {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px;
+  border-radius: 6px; background: var(--sand); color: var(--brown); font: 700 12px var(--font-body);
+}
+
+/* 효과 줄이기: 모든 움직임을 끈다 */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; }
+
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--sand); }
+.seg { display: inline-flex; background: var(--sand); border-radius: 12px; padding: 3px; }
+.seg-btn { border: 0; background: transparent; padding: 6px 14px; border-radius: 10px; font-weight: 700; color: var(--ink-soft); }
+.seg-btn[aria-checked="true"] { background: var(--brown); color: var(--white); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.switch-row b { display: block; }
+.switch-row .muted { font-size: 13px; }
+.switch { width: 22px; height: 22px; accent-color: var(--brown); flex-shrink: 0; }
+.stack { display: grid; gap: 8px; }
+.danger-btn { color: #B4532A; border-color: #E7B9A3; }
+
+.compare { font-size: 13px; }
+.compare th { text-align: left; font-size: 12px; color: var(--ink-soft); padding: 4px 4px 6px 0; }
+.compare td { padding: 6px 4px 6px 0; }
+.compare td:last-child { text-align: left; padding-left: 0; }
+.log-list { list-style: none; margin: 0; padding: 0; }
+.log-list li { padding: 6px 0; border-top: 1px solid var(--sand); font-size: 13px; }
+.log-list b { display: block; font-size: 14px; }
+
+.play-status { color: #E8E4D8; font-size: 13px; margin-bottom: 10px; }
+.play-status b { color: var(--lemon); font-size: 15px; }
+.rule-list { list-style: none; margin: 0 0 14px; padding: 0; text-align: left; font-size: 13.5px; color: var(--ink-soft); }
+.rule-list li { padding: 3px 0; word-break: keep-all; }
+.rule-list b { color: var(--ink); }
+.restart-btn { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--sand); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.restart-btn.on-raid { color: #C8CED6; }
+
+.raid-shop { margin-top: 12px; padding: 14px 16px; border-radius: 18px; background: rgba(232, 228, 216, .9); color: var(--ink); }
+.raid-shop .coin { font-weight: 700; color: var(--brown); }
+.shop-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid rgba(0, 0, 0, .08); margin-top: 8px; }
+.shop-row > span:first-child { flex: 1; min-width: 0; }
+.shop-row b { display: block; font-size: 14px; }
+.shop-row span span { font-size: 12.5px; color: var(--ink-soft); }
+.shop-row .use { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; white-space: nowrap; }
+
+.add-card > summary, .fixed-list > summary { cursor: pointer; font-weight: 700; padding: 2px 0; }
+.add-card[open] > summary { margin-bottom: 6px; }
+.add-card form { margin-top: 8px; }
+.add-card select.input { appearance: auto; }
+.mine-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--sand); font-size: 14px; }
+.fixed-list { color: var(--sand); margin: 4px 0 12px; }
+.fixed-list > summary { color: var(--lemon); margin-bottom: 8px; }
+.note-item.fixed { opacity: .7; }
+
+.test-badge { position: fixed; bottom: 74px; left: 8px; z-index: 30; background: var(--warn); color: var(--ink); font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+
+/* 일시정지 */
+.play-actions { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 10px; }
+.play-actions .restart-btn { margin: 0; }
+.pause-btn { border: 1.5px solid rgba(255, 255, 255, .5); background: transparent; color: var(--white); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; }
+.paused-card { text-align: center; }
+
+/* 효과 ①: 점검 통과·습격 방어 성공 때 방패가 한 번 톡 튀어나온다 (효과 줄이기를 켜면 멈춤) */
+.result-hero.win .hero-art { animation: hero-pop .6s ease-out 1; }
+@keyframes hero-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.file-btn { cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.file-btn:focus-within { outline: 3px solid var(--lemon); outline-offset: 2px; }
+.play-status .combo { color: var(--warn); font-weight: 700; }
+.tabbar { transition: background-color .4s ease, border-color .4s ease; }

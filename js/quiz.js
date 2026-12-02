@@ -1,9 +1,8 @@
-/* 점검(퀴즈): 오늘 볼 카드를 고르고, 문제를 만들고, 채점 결과를 카드에 반영한다. */
+/* 점검(퀴즈): 기본 문제 + 내가 추가한 문제에서 한 판(10문제)을 고르고, 채점 결과를 기록한다. */
 (function () {
   'use strict';
 
-  var MAX_QUESTIONS = 10;
-  var REVIEW_DAYS = { 1: 3, 2: 7, 3: 14 };   // 별 개수별 다음 복습까지 날짜
+  var ROUND = 10;   // 한 판 문제 수
 
   function shuffle(list) {
     var a = list.slice();
@@ -14,78 +13,112 @@
     return a;
   }
 
-  // 복습 날짜가 된 카드. 새 카드는 쓴 날이 복습 날짜라 바로 나오고,
-  // 한 번 푼 카드는 nextReview가 미뤄져 같은 날 다시 나오지 않는다. 취약점 카드를 먼저 낸다.
-  // subject를 주면 그 분야 카드만 고른다
-  function dueCards(cards, subject) {
-    var t = Store.today();
-    var due = cards.filter(function (c) { return c.nextReview <= t && (!subject || c.subject === subject); });
-    due = shuffle(due).sort(function (a, b) { return (b.vulnerable ? 1 : 0) - (a.vulnerable ? 1 : 0); });
-    return due.slice(0, MAX_QUESTIONS);
+  // 모든 문제: 기본 문제(진행 상황을 합쳐서) + 내가 추가한 문제
+  function allQuestions() {
+    var renames = Store.loadRenames();
+    var prog = Store.loadProgress();
+    var bank = window.BANK.map(function (b) {
+      var p = prog[b.id] || {};
+      return {
+        id: b.id, bank: true, term: b.term, desc: b.desc, alias: b.alias,
+        subject: renames[b.subject] || b.subject,
+        stars: p.stars || 0, vulnerable: !!p.vulnerable, wrong: p.wrong || 0, lastWrong: p.lastWrong || null
+      };
+    });
+    var mine = Store.loadCards().map(function (c) {
+      return { id: c.id, bank: false, term: c.term, desc: c.desc, alias: [], subject: c.subject, certTag: c.certTag,
+        stars: c.stars || 0, vulnerable: !!c.vulnerable, wrong: c.wrong || 0, lastWrong: c.lastWrong || null, createdAt: c.createdAt };
+    });
+    return bank.concat(mine);
   }
 
-  function normalize(s) { return String(s).toLowerCase().replace(/\s+/g, ''); }
+  // 한 판에 낼 문제: 틀렸던(취약점) 문제를 먼저, 그다음 별이 적은 문제를 무작위로
+  function pick(pool, n) {
+    var wrong = shuffle(pool.filter(function (q) { return q.vulnerable; }));
+    var rest = shuffle(pool.filter(function (q) { return !q.vulnerable; }))
+      .sort(function (a, b) { return a.stars - b.stars; });
+    return wrong.concat(rest).slice(0, n);
+  }
 
-  // 같은 과목의 다른 카드 3장을 오답 보기로 쓴다. 3장이 안 되면 직접 입력 문제.
-  function makeQuestion(card, allCards) {
+  function normalize(s) { return String(s).toLowerCase().replace(/[\s\-_·]+/g, ''); }
+
+  // 같은 분야의 다른 문제 3개를 오답 보기로 쓴다. 3개가 안 되면 직접 입력 문제.
+  function makeQuestion(card, all) {
     var seen = {};
     seen[normalize(card.term)] = true;
-    var others = shuffle(allCards.filter(function (c) {
+    var others = shuffle(all.filter(function (c) {
       if (c.id === card.id || c.subject !== card.subject) return false;
       var k = normalize(c.term);
       if (seen[k]) return false;
       seen[k] = true;
       return true;
     }));
-
     if (others.length < 3) {
-      return { card: card, type: 'input', label: '직접 입력', prompt: card.desc, answer: card.term };
+      return { card: card, type: 'input', label: '직접 입력', prompt: card.desc, answer: card.term, alias: card.alias };
     }
-
     var picks = [card].concat(others.slice(0, 3));
     if (Math.random() < 0.5) {
-      return {
-        card: card, type: 'meaning', label: '뜻 맞히기', prompt: card.desc,
-        options: shuffle(picks.map(function (c) { return { id: c.id, text: c.term }; })),
-        answerId: card.id
-      };
+      return { card: card, type: 'meaning', label: '뜻 맞히기', prompt: card.desc,
+        options: shuffle(picks.map(function (c) { return { id: c.id, text: c.term }; })), answerId: card.id };
     }
-    return {
-      card: card, type: 'term', label: '용어 맞히기', prompt: card.term,
-      options: shuffle(picks.map(function (c) { return { id: c.id, text: c.desc }; })),
-      answerId: card.id
-    };
+    return { card: card, type: 'term', label: '용어 맞히기', prompt: card.term,
+      options: shuffle(picks.map(function (c) { return { id: c.id, text: c.desc }; })), answerId: card.id };
   }
 
-  function buildSession(cards, subject) {
-    return dueCards(cards, subject).map(function (c) { return makeQuestion(c, cards); });
+  // opts: { subject, onlyWrong, size }
+  function buildSession(opts) {
+    opts = opts || {};
+    var all = allQuestions();
+    var pool = all.filter(function (q) {
+      return (!opts.subject || q.subject === opts.subject) && (!opts.onlyWrong || q.vulnerable);
+    });
+    return pick(pool, opts.size || ROUND).map(function (c) { return makeQuestion(c, all); });
   }
 
   function isCorrect(q, answer) {
-    if (q.type === 'input') return normalize(answer) === normalize(q.answer) && normalize(answer) !== '';
-    return answer === q.answerId;
+    if (q.type !== 'input') return answer === q.answerId;
+    var a = normalize(answer);
+    if (!a) return false;
+    return [q.answer].concat(q.alias || []).some(function (t) { return normalize(t) === a; });
   }
 
-  // 별·복습 날짜·취약점을 갱신하고, 마을에 보여줄 변화를 돌려준다.
+  // 별·취약점·틀린 횟수를 갱신하고, 마을에 보여줄 변화를 돌려준다
   function applyResult(card, correct) {
     var wasVulnerable = card.vulnerable;
     if (correct) {
       card.stars = Math.min(3, card.stars + 1);
-      card.nextReview = Store.addDays(Store.today(), REVIEW_DAYS[card.stars]);
       card.vulnerable = false;
-      Store.updateCard(card);
-      return wasVulnerable ? { type: 'patch', subject: card.subject, term: card.term } : null;
+    } else {
+      card.stars = 0;
+      card.vulnerable = true;
+      card.wrong = (card.wrong || 0) + 1;
+      card.lastWrong = Store.today();
     }
-    card.stars = 0;
-    card.nextReview = Store.addDays(Store.today(), 1);
-    card.vulnerable = true;
-    Store.updateCard(card);
+    save(card);
+    if (correct) return wasVulnerable ? { type: 'patch', subject: card.subject, term: card.term } : null;
     return wasVulnerable ? null : { type: 'vuln', subject: card.subject, term: card.term };
   }
 
+  function save(card) {
+    if (card.bank) {
+      var prog = Store.loadProgress();
+      prog[card.id] = { stars: card.stars, vulnerable: card.vulnerable, wrong: card.wrong, lastWrong: card.lastWrong };
+      Store.saveProgress(prog);
+      return;
+    }
+    var cards = Store.loadCards();
+    cards.forEach(function (c) {
+      if (c.id !== card.id) return;
+      c.stars = card.stars; c.vulnerable = card.vulnerable; c.wrong = card.wrong; c.lastWrong = card.lastWrong;
+    });
+    Store.updateCard(cards.filter(function (c) { return c.id === card.id; })[0] || card);
+  }
+
   window.Quiz = {
+    ROUND: ROUND,
+    allQuestions: allQuestions,
+    pick: pick,
     buildSession: buildSession,
-    dueCards: dueCards,
     isCorrect: isCorrect,
     applyResult: applyResult
   };

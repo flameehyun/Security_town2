@@ -90,6 +90,12 @@
     });
     Store.saveSubjects(list);
     Store.renameCardsSubject(from, name);
+    // 기본 문제 분야도 새 이름을 따라가게 기록한다
+    var renames = Store.loadRenames();
+    var mapped = false;
+    Object.keys(renames).forEach(function (k) { if (renames[k] === from) { renames[k] = name; mapped = true; } });
+    if (!mapped && window.BANK.some(function (b) { return b.subject === from; })) renames[from] = name;
+    Store.saveRenames(renames);
     var town = Store.loadTown();
     if (town.buildings[from]) { town.buildings[name] = town.buildings[from]; delete town.buildings[from]; }
     Store.saveTown(town);
@@ -99,8 +105,11 @@
   function deleteSubject(name) {
     var list = subjects();
     if (list.length <= 1) return '분야는 하나 이상 있어야 해요.';
+    if (Quiz.allQuestions().some(function (q) { return q.subject === name && q.bank; })) {
+      return '기본 문제가 들어 있는 분야는 지울 수 없어요. 이름은 바꿀 수 있어요.';
+    }
     if (Store.loadCards().some(function (c) { return c.subject === name; })) {
-      return '카드가 있는 분야는 지울 수 없어요. 카드를 먼저 지우거나 이름을 바꿔 주세요.';
+      return '내가 추가한 문제가 있는 분야는 지울 수 없어요. 문제를 먼저 지우거나 이름을 바꿔 주세요.';
     }
     Store.saveSubjects(list.filter(function (s) { return s.name !== name; }));
     var town = Store.loadTown();
