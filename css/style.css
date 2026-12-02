@@ -355,6 +355,18 @@ textarea.input { min-height: 70px; resize: vertical; }
 .raid-lock svg { width: 140px; height: 110px; }
 .raid-lock h2 { color: var(--ink); font-family: var(--font-title); font-weight: 400; font-size: 23px; margin: 12px 0 6px; }
 .raid-lock p { margin: 0; font-size: 15px; }
+.raid-tip {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(232, 228, 216, .14);
+  border: 1px solid rgba(232, 228, 216, .25);
+  color: #E8E4D8;
+  word-break: keep-all;
+}
+.raid-tip b { color: var(--warn); font-size: 14px; }
+.raid-tip p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.55; }
+.tip-next { border: 0; background: none; color: #C8CED6; font-size: 13px; padding: 2px 0; }
 
 /* ---------- 타이틀 (게임 메인 화면) ---------- */
 .no-tabs .tabbar { display: none; }

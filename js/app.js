@@ -18,6 +18,13 @@
   };
   var timer = null;
   var SCORE = { correct: 2, patchBonus: 3, wrong: -3 };   // 보안 점수(방패) 변화량
+  var RAID_TIPS = [
+    '습격 문제는 직접 입력이에요. 용어는 철자까지 정확히 외워 두세요.',
+    '금 간 건물은 습격 때 점거당할 수 있어요. 습격 전에 복습으로 취약점부터 패치하세요.',
+    '피싱 단은 사칭과 속임수를 노려요. 수상한 링크는 누르기 전에 주소부터 확인!',
+    '랜섬웨어 단은 백업 없는 마을을 노려요. 중요한 데이터는 따로 백업해 두는 습관을 들여요.',
+    '매일 조금씩 쓴 노트가 가장 튼튼한 방어벽이에요. 연속 공부일(불)을 지켜 보세요.'
+  ];
 
   /* ---------- 공통 ---------- */
   function go(tab) {
@@ -673,6 +680,17 @@
     frag.appendChild(h('section', { class: 'raid-lock' }, art('hackers'),
       h('h2', null, '읍내가 되면 해커가 찾아와요'),
       h('p', null, '건물 레벨 합계 ' + sum + ' / ' + Town.TOWN_GOAL + ' · 마을을 키워서 방어 준비를 하세요.')));
+
+    // 습격 팁: 열 때마다 하나를 무작위로, '다른 팁'으로 넘겨 볼 수 있다
+    var tipText = h('p', null, RAID_TIPS[Math.floor(Math.random() * RAID_TIPS.length)]);
+    frag.appendChild(h('section', { class: 'raid-tip' },
+      h('div', { class: 'row' },
+        h('b', null, '습격 대비 팁'),
+        h('button', { class: 'tip-next', type: 'button', onclick: function () {
+          var i = RAID_TIPS.indexOf(tipText.textContent);
+          tipText.textContent = RAID_TIPS[(i + 1) % RAID_TIPS.length];
+        } }, '다른 팁 ↻')),
+      tipText));
     return frag;
   }
 
