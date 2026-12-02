@@ -342,9 +342,19 @@ textarea.input { min-height: 70px; resize: vertical; }
 .changes span { font-size: 14px; color: var(--ink-soft); }
 
 /* ---------- 습격 (잠김) ---------- */
-.raid-lock { text-align: center; color: var(--sand); padding-top: 24px; }
+/* 회색과 아이보리 사이 색을 80% 불투명도로 깐 둥근 안내 칸 */
+.raid-lock {
+  margin-top: 8px;
+  padding: 24px 18px 22px;
+  border-radius: 22px;
+  background: rgba(232, 228, 216, .8);
+  color: var(--ink-soft);
+  text-align: center;
+  word-break: keep-all;
+}
 .raid-lock svg { width: 140px; height: 110px; }
-.raid-lock h2 { color: var(--white); font-family: var(--font-title); font-weight: 400; font-size: 24px; margin: 12px 0 6px; }
+.raid-lock h2 { color: var(--ink); font-family: var(--font-title); font-weight: 400; font-size: 23px; margin: 12px 0 6px; }
+.raid-lock p { margin: 0; font-size: 15px; }
 
 /* ---------- 타이틀 (게임 메인 화면) ---------- */
 .no-tabs .tabbar { display: none; }
