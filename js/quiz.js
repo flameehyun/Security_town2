@@ -16,9 +16,10 @@
 
   // 복습 날짜가 된 카드. 새 카드는 쓴 날이 복습 날짜라 바로 나오고,
   // 한 번 푼 카드는 nextReview가 미뤄져 같은 날 다시 나오지 않는다. 취약점 카드를 먼저 낸다.
-  function dueCards(cards) {
+  // subject를 주면 그 분야 카드만 고른다
+  function dueCards(cards, subject) {
     var t = Store.today();
-    var due = cards.filter(function (c) { return c.nextReview <= t; });
+    var due = cards.filter(function (c) { return c.nextReview <= t && (!subject || c.subject === subject); });
     due = shuffle(due).sort(function (a, b) { return (b.vulnerable ? 1 : 0) - (a.vulnerable ? 1 : 0); });
     return due.slice(0, MAX_QUESTIONS);
   }
@@ -56,8 +57,8 @@
     };
   }
 
-  function buildSession(cards) {
-    return dueCards(cards).map(function (c) { return makeQuestion(c, cards); });
+  function buildSession(cards, subject) {
+    return dueCards(cards, subject).map(function (c) { return makeQuestion(c, cards); });
   }
 
   function isCorrect(q, answer) {

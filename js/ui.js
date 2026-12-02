@@ -49,6 +49,16 @@
       '<g fill="#2A3329"><rect x="21" y="9" width="22" height="10" rx="2"/><rect x="21" y="23" width="22" height="10" rx="2"/><rect x="21" y="37" width="22" height="10" rx="2"/></g>' +
       '<g fill="#8BD36E"><circle cx="38" cy="14" r="2"/><circle cx="38" cy="28" r="2"/><circle cx="38" cy="42" r="2"/></g>' +
       '<g stroke="#6C7A6A" stroke-width="2"><path d="M25 14h8M25 28h8M25 42h8"/></g></svg>',
+    tower:
+      '<svg viewBox="0 0 64 56"><path d="M24 54 27 18h10l3 36z" fill="#E9E1D0" stroke="#8C8270" stroke-width="2"/>' +
+      '<rect x="20" y="8" width="24" height="12" rx="2" fill="#4A7BD0" stroke="#2F5698" stroke-width="2"/>' +
+      '<path d="M26 12h12" stroke="#BFE0FF" stroke-width="2"/><path d="M32 8V2" stroke="#8C8270" stroke-width="2"/><circle cx="32" cy="2" r="2" fill="#F2994A"/>' +
+      '<path d="M32 28l-6 2.5v4c0 3 2.6 5.4 6 6.5 3.4-1.1 6-3.5 6-6.5v-4z" fill="#5BA845"/><path d="m29 34 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    lab:
+      '<svg viewBox="0 0 64 56"><path d="M8 24 32 8l24 16" fill="#C96F4A" stroke="#8E4A2E" stroke-width="2" stroke-linejoin="round"/>' +
+      '<rect x="12" y="24" width="40" height="28" fill="#F3E3C3" stroke="#B49A6E" stroke-width="2"/>' +
+      '<rect x="18" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/><rect x="36" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/>' +
+      '<rect x="27" y="41" width="10" height="11" fill="#8A5A3B"/><circle cx="32" cy="18" r="3" fill="#F6E27A"/></svg>',
     tree:
       '<svg viewBox="0 0 44 56"><rect x="19" y="32" width="6" height="20" fill="#8A5A3B"/><circle cx="22" cy="22" r="16" fill="#4E9A3A"/><circle cx="16" cy="16" r="6" fill="#62B04B"/></svg>',
     lock:

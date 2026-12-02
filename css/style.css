@@ -482,6 +482,76 @@ textarea.input { min-height: 96px; resize: vertical; }
 .value-table td:last-child { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 12px; }
 .value-table td.up { color: #3D7A2C; }
 .value-table td.down { color: #B4532A; }
+/* 마을 이름 옆 내 지킴이 */
+.town-title { display: flex; align-items: center; gap: 8px; }
+.buddy-badge {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--beige);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.buddy-badge svg { width: 40px; height: 40px; margin-top: 4px; }
+.tile .plus { font-size: 26px; line-height: 1; color: var(--ink-soft); }
+.grid-note { margin: -6px 0 14px; color: var(--sand); font-size: 13px; text-align: center; }
+
+/* 분야 관리 */
+.chip-edit { background: transparent; color: var(--lemon); border: 2px dashed var(--lemon); }
+.subject-manager p.muted { margin: -4px 0 12px; }
+.subject-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.subject-row .input { flex: 1; min-width: 0; padding: 8px 10px; }
+.subject-row .count { width: 34px; text-align: right; flex-shrink: 0; font-size: 13px; }
+.mini {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: var(--brown);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+}
+.mini.danger { background: transparent; color: #B4532A; border: 1.5px solid #E7B9A3; }
+.subject-row.add { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--sand); }
+.mini.add-btn { background: var(--good); }
+
+/* 점검: 위 큰 카드 + 아래 분야 버튼 */
+.check-hero {
+  background: var(--white);
+  border-radius: 24px;
+  padding: 22px 20px 18px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+.check-count { font-family: var(--font-title); font-size: 56px; line-height: 1; color: var(--brown); }
+.check-count small { font-size: 22px; margin-left: 2px; }
+.check-hero.empty .check-count { color: #C9B9A0; }
+.check-hero h2 { margin: 8px 0 6px; font-family: var(--font-title); font-weight: 400; font-size: 24px; }
+.check-hero p { margin: 0 0 16px; color: var(--ink-soft); font-size: 14px; word-break: keep-all; }
+.btn.slim { min-height: 40px; padding: 8px 16px; font-size: 15px; border-radius: 12px; }
+
+.subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.subject-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--beige);
+  text-align: left;
+}
+.subject-btn .art { width: 40px; height: 36px; flex-shrink: 0; }
+.subject-text { min-width: 0; }
+.subject-text b { display: block; font-size: 15px; word-break: keep-all; }
+.subject-text span { font-size: 12.5px; color: var(--ink-soft); }
+.subject-btn:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--lemon); }
+.subject-btn:disabled { opacity: .6; cursor: default; }
+
 .title-link { margin-top: 10px; border: 0; background: none; color: var(--lemon); font-weight: 700; padding: 6px 12px; }
 .form-error.on-dark { color: var(--lemon); }
 

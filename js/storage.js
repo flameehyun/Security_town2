@@ -81,6 +81,23 @@
     saveCards(loadCards().filter(function (c) { return c.id !== id; }));
   }
 
+  /* ---------- 분야(과목) 목록 ---------- */
+  // subject: { name, building, art, auto } — 순서대로 마을 건물 자리에 들어간다
+  var SUBJECTS_KEY = 'secureTown.subjects.v1';
+  function loadSubjects() {
+    var list = readJSON(SUBJECTS_KEY, null);
+    if (!Array.isArray(list)) return null;
+    return list.filter(function (s) { return s && typeof s.name === 'string' && s.name; });
+  }
+  function saveSubjects(list) { writeRaw(SUBJECTS_KEY, JSON.stringify(list)); }
+
+  // 분야 이름을 바꾸면 그 분야 카드도 함께 옮긴다
+  function renameCardsSubject(from, to) {
+    var cards = loadCards();
+    cards.forEach(function (c) { if (c.subject === from) c.subject = to; });
+    saveCards(cards);
+  }
+
   /* ---------- 마을 ---------- */
   function defaultTown() {
     return {
@@ -119,6 +136,9 @@
     addCard: addCard,
     updateCard: updateCard,
     deleteCard: deleteCard,
+    loadSubjects: loadSubjects,
+    saveSubjects: saveSubjects,
+    renameCardsSubject: renameCardsSubject,
     loadTown: loadTown,
     saveTown: saveTown,
     markStudied: markStudied
