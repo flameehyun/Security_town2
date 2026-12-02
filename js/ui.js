@@ -59,6 +59,13 @@
       '<rect x="12" y="24" width="40" height="28" fill="#F3E3C3" stroke="#B49A6E" stroke-width="2"/>' +
       '<rect x="18" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/><rect x="36" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/>' +
       '<rect x="27" y="41" width="10" height="11" fill="#8A5A3B"/><circle cx="32" cy="18" r="3" fill="#F6E27A"/></svg>',
+    // 시큐어 시티: 돌 성벽 + 탑 + 앞쪽의 큰 방패
+    fortress:
+      '<svg viewBox="0 0 48 48"><path d="M4 44V22h5v-4h5v4h5v-4h4v26zM25 44V18h4v-4h5v4h4v-4h5v30z" fill="#8E97A3" stroke="#4C5562" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M18 44V10l6-6 6 6v34z" fill="#A9B2BD" stroke="#4C5562" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M24 1v4" stroke="#4C5562" stroke-width="2"/><path d="M24 1h6l-2 2 2 2h-6" fill="#F2994A"/>' +
+      '<path d="M24 22l-11 4v8c0 7 5 11 11 13 6-2 11-6 11-13v-8z" fill="#5BA845" stroke="#2F6B22" stroke-width="2"/>' +
+      '<path d="m18.5 33.5 4 4 7.5-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     tree:
       '<svg viewBox="0 0 44 56"><rect x="19" y="32" width="6" height="20" fill="#8A5A3B"/><circle cx="22" cy="22" r="16" fill="#4E9A3A"/><circle cx="16" cy="16" r="6" fill="#62B04B"/></svg>',
     lock:
