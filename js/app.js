@@ -84,8 +84,8 @@
             h('p', { class: 'title-sub' }, townTitle(town) + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'))
         : h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
-            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요')),
-      h('button', { class: 'title-link', type: 'button', onclick: openAbout }, '게임 설명 보기')));
+            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'))));
+    frag.appendChild(h('button', { class: 'help-btn', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'));
     return frag;
   }
 

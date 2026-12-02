@@ -355,7 +355,7 @@ textarea.input { min-height: 96px; resize: vertical; }
   display: flex;
   flex-direction: column;
   text-align: center;
-  padding-top: 24px;
+  padding-top: 44px;
 }
 .logo {
   margin: 4px 0 6px;
@@ -496,6 +496,31 @@ textarea.input { min-height: 96px; resize: vertical; }
 }
 .settings-btn svg { width: 22px; height: 22px; }
 .settings-btn:hover, .settings-btn:focus-visible { background: rgba(255, 255, 255, .22); }
+.help-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 14px;
+}
+.help-btn span {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lemon);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.help-btn:hover, .help-btn:focus-visible { background: rgba(255, 255, 255, .22); }
 .btn.on-dark-outline { color: var(--white); border-color: var(--beige); }
 
 /* ---------- 탭바 ---------- */
