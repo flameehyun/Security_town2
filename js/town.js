@@ -4,7 +4,7 @@
 
   var BRICKS_PER_LEVEL = 5;   // 벽돌 5장마다 1레벨
   var MAX_LEVEL = 5;
-  var TOWN_GOAL = 10;         // 처음 4개 건물의 레벨 합계 10이면 읍내
+  var TOWN_GOAL = 10;         // 처음 4개 건물의 레벨 합계 10이면 읍내 (모두 Lv0에서 시작)
   var SLOTS = { 1: 4, 2: 6 }; // 단계별 건물 자리 수
   var NAME_MAX = 12;          // 분야 이름 최대 글자 수
   var SUBJECT_MAX = 12;       // 분야 최대 개수
@@ -101,9 +101,12 @@
     return null;
   }
 
+  // 건물은 공사 전(Lv0)으로 시작해서 첫 벽돌을 쌓으면 완공(Lv1)된다
   function building(town, subject) {
-    if (!town.buildings[subject]) town.buildings[subject] = { bricks: 0, level: 1 };
-    return town.buildings[subject];
+    var b = town.buildings[subject];
+    if (!b) b = town.buildings[subject] = { bricks: 0, level: 0 };
+    if (b.bricks === 0 && b.level === 1) b.level = 0;   // 예전 버전은 벽돌 없이 Lv1로 시작했다
+    return b;
   }
 
   function vulnerableCards(subject, cards) {
@@ -111,6 +114,7 @@
   }
 
   function levelForBricks(bricks) {
+    if (bricks <= 0) return 0;
     return Math.min(MAX_LEVEL, 1 + Math.floor(bricks / BRICKS_PER_LEVEL));
   }
 
@@ -135,7 +139,7 @@
   function progress(town, subject) {
     var b = building(town, subject);
     if (b.level >= MAX_LEVEL) return { have: b.bricks, need: b.bricks, max: true };
-    return { have: b.bricks, need: b.level * BRICKS_PER_LEVEL, max: false };
+    return { have: b.bricks, need: b.level === 0 ? 1 : b.level * BRICKS_PER_LEVEL, max: false };
   }
 
   function sumOf(town, list) {

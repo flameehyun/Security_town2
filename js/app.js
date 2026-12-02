@@ -142,7 +142,7 @@
     frag.appendChild(h('section', { class: 'card about' },
       h('h2', null, '마을 규칙'),
       h('ul', { class: 'rules' },
-        rule('#D98E5B', '▤', '벽돌과 레벨', '벽돌 5장마다 건물이 1레벨씩 올라가요. 최고 레벨은 5예요.'),
+        rule('#D98E5B', '▤', '벽돌과 레벨', '건물은 공사 전으로 시작해서 첫 벽돌을 쌓으면 완공(Lv1)돼요. 그 뒤로 벽돌 5장마다 1레벨씩 올라가고, 최고 레벨은 5예요.'),
         rule('#F2994A', '!', '취약점', '틀린 카드가 남아 있는 건물은 패치하기 전까지 레벨업이 멈춰요.'),
         rule('#6B4F3A', '★', '숙련도 별', '맞힐 때마다 별이 하나씩 늘고, 틀리면 0개가 돼요. 별이 많을수록 복습 간격이 3일 · 7일 · 14일로 길어져요.'),
         rule('#D9A93A', '●', '코인', '정답이면 2코인, 5초 안에 맞히면 5코인이에요. 코인은 앞으로 꾸미기에 쓸 수 있게 할 예정이에요.'),
@@ -282,11 +282,13 @@
       var badge = vuln
         ? h('span', { class: 'badge warn', 'aria-label': '취약점 ' + vuln + '개' }, '!')
         : (b.bricks > 0 ? h('span', { class: 'badge good', 'aria-label': '안전' }, art('check')) : null);
+      var unbuilt = b.level === 0;
       grid.appendChild(h('button', {
-        class: 'tile' + (vuln ? ' cracked' : ''), type: 'button',
-        'aria-label': s.building + ', ' + s.name + ' 레벨 ' + b.level + (vuln ? ', 취약점 있음' : ''),
+        class: 'tile' + (vuln ? ' cracked' : '') + (unbuilt ? ' unbuilt' : ''), type: 'button',
+        'aria-label': s.building + ', ' + s.name + (unbuilt ? ' 공사 전' : ' 레벨 ' + b.level) + (vuln ? ', 취약점 있음' : ''),
         onclick: function () { state.noteSubject = s.name; go('note'); }
-      }, badge, artBox, h('span', { class: 'name' }, s.building), h('span', { class: 'meta' }, s.name + ' · Lv' + b.level)));
+      }, badge, artBox, h('span', { class: 'name' }, s.building),
+        h('span', { class: 'meta' }, s.name + ' · ' + (unbuilt ? '공사 전' : 'Lv' + b.level))));
     });
     // 지금 단계 자리 중 빈 곳 → 분야를 추가하면 지어진다
     for (var e = built.length; e < stage.slots; e++) {
@@ -373,7 +375,8 @@
       Store.saveTown(t);
       render();
       document.getElementById('term').focus();
-      UI.toast(up ? subject.building + ' Lv' + up.from + ' → Lv' + up.to + '!' : '벽돌 +1 · ' + subject.building);
+      UI.toast(!up ? '벽돌 +1 · ' + subject.building
+        : up.from === 0 ? subject.building + ' 완공!' : subject.building + ' Lv' + up.from + ' → Lv' + up.to + '!');
     } },
       h('label', { class: 'field', for: 'term' }, h('span', null, '용어'), term),
       h('label', { class: 'field', for: 'desc' }, h('span', null, '설명'), desc),
@@ -391,6 +394,7 @@
     for (var i = 0; i < p.need; i++) cells.appendChild(h('i', { class: i < p.have ? 'on' : '' }));
     var vuln = Town.vulnerableCards(subject.name, cards).length;
     var line = !open ? '마을이 자라면 지어져요. 벽돌은 미리 쌓여요 · ' + b.bricks + '장'
+      : b.level === 0 ? '공사 전이에요. 첫 벽돌을 쌓으면 완공돼요'
       : p.max ? '최고 레벨이에요 · 벽돌 ' + b.bricks + '장'
       : vuln && p.have >= p.need ? '취약점 ' + vuln + '개를 패치해야 레벨업해요'
       : p.have + ' / ' + p.need + ' · 다음 레벨까지 ' + Math.max(0, p.need - p.have) + '장';
@@ -657,7 +661,7 @@
     r.events.forEach(function (e) {
       var name = Town.subjectInfo(e.subject).building;
       if (e.type === 'levelup') list.appendChild(h('li', null, h('span', { class: 'ic up', 'aria-hidden': 'true' }, '↑'),
-        h('div', null, h('b', null, name + ' Lv' + e.from + ' → Lv' + e.to), h('span', null, '벽돌을 채웠어요'))));
+        h('div', null, h('b', null, e.from === 0 ? name + ' 완공 · Lv' + e.to : name + ' Lv' + e.from + ' → Lv' + e.to), h('span', null, '벽돌을 채웠어요'))));
       if (e.type === 'patch') list.appendChild(h('li', null, h('span', { class: 'ic patch', 'aria-hidden': 'true' }, '✓'),
         h('div', null, h('b', null, '패치 완료 · ' + name), h('span', null, josa(e.term, '을', '를') + ' 다시 맞혔어요'))));
       if (e.type === 'vuln') list.appendChild(h('li', null, h('span', { class: 'ic warn', 'aria-hidden': 'true' }, '!'),
