@@ -1110,3 +1110,12 @@ html { scroll-padding-bottom: 80px; }
   .app { margin-top: calc(var(--hud-h) + 12px); height: calc(100vh - var(--hud-h) - 24px); }
   .w-buildings { top: var(--hud-h); }
 }
+/* 살짝 비치는 상태 막대·게임 창 (뒤 풍경을 흐리게 비춤, 글자 대비는 유지) */
+@media (min-width: 1000px) {
+  .w-hud { background: rgba(20, 83, 45, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  #world.night .w-hud { background: rgba(11, 34, 21, .8); }
+  .app { background: rgba(20, 83, 45, .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  body.raid-mode .app { background: rgba(15, 42, 27, .88); }
+  .tabbar { background: rgba(255, 255, 255, .92); }
+  .raid-mode .tabbar { background: rgba(11, 34, 21, .92); }
+}
