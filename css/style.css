@@ -232,6 +232,7 @@ body.raid-mode { background: var(--raid-bg); }
 .stage-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; }
 .stage-list li.now { background: #FBF0C2; }
 .stage-list li.past { opacity: .55; }
+.stage-list li.hidden-stage { opacity: .45; }
 .stage-list b { display: block; font-size: 14px; }
 .stage-list .muted { font-size: 12.5px; }
 .stage-emoji { font-size: 22px; width: 28px; text-align: center; }

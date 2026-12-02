@@ -18,7 +18,7 @@
   };
   var timer = null;
   var SCORE = { correct: 2, patchBonus: 3, wrong: -3 };   // 보안 점수(방패) 변화량
-  var STAGE_EMOJI = ['🌾', '🏘️', '🏗️', '🏙️', '🛡️'];    // 시골 마을 · 읍내 · 신도시 · 스마트 시티 · 시큐어 시티
+  var STAGE_EMOJI = ['🌾', '🏘️', '🏢', '🏙️', '🛡️'];    // 시골 마을 · 읍내 · 신도시 · 스마트 시티 · 시큐어 시티
   var RAID_TIPS = [
     '습격 문제는 직접 입력이에요. 용어는 철자까지 정확히 외워 두세요.',
     '금 간 건물은 습격 때 점거당할 수 있어요. 습격 전에 복습으로 취약점부터 패치하세요.',
@@ -30,6 +30,7 @@
   /* ---------- 공통 ---------- */
   function go(tab) {
     if (tab !== 'raid') state.raidResult = null;   // 다른 화면으로 가면 습격 결과는 닫는다
+    state.showStages = false;                      // 단계 안내는 마을에 들어올 때마다 접힌 채로
     state.tab = tab;
     render();
     window.scrollTo(0, 0);
@@ -257,8 +258,14 @@
     // 윗줄: 단계 + 설정 버튼 / 아랫줄: 마을 이름 + 불·방패 (서로 겹치지 않게 줄을 나눈다)
     // 단계 이름 옆 아이콘을 누르면 5단계 안내가 펼쳐진다
     var stageInfo = h('section', { class: 'card stage-info', id: 'stage-info', hidden: !state.showStages },
-      h('p', { class: 'stage-lead' }, Town.STAGES.map(function (s) { return s.name; }).join(' → ') + ', ' + Town.STAGES.length + '단계로 자라요.'),
+      h('p', { class: 'stage-lead' }, '마을은 ' + Town.STAGES.length + '단계로 자라요. 다음 단계까지만 미리 보여요.'),
       h('ol', { class: 'stage-list' }, Town.STAGES.map(function (s) {
+        // 다음 단계보다 먼 단계는 이름과 조건을 감춘다
+        if (s.step > stage.step + 1) {
+          return h('li', { class: 'hidden-stage' },
+            h('span', { class: 'stage-emoji', 'aria-hidden': 'true' }, '🔒'),
+            h('span', null, h('b', null, s.step + '. ???'), h('span', { class: 'muted' }, '앞 단계를 달성하면 공개돼요')));
+        }
         var n = s.need;
         var cond = !n ? '시작' : ['레벨 합계 ' + n.level].concat(
           n.raidWins ? ['습격 방어 ' + n.raidWins + '회'] : [], n.streak ? ['연속 공부 ' + n.streak + '일'] : [], n.shield ? ['방패 ' + n.shield] : []).join(' + ');
