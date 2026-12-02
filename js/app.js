@@ -16,6 +16,7 @@
     result: null       // 방금 끝난 점검 결과
   };
   var timer = null;
+  var SCORE = { correct: 2, patchBonus: 3, wrong: -3 };   // 보안 점수(방패) 변화량
 
   /* ---------- 공통 ---------- */
   function go(tab) {
@@ -136,8 +137,27 @@
         rule('#D98E5B', '▤', '벽돌과 레벨', '벽돌 5장마다 건물이 1레벨씩 올라가요. 최고 레벨은 5예요.'),
         rule('#F2994A', '!', '취약점', '틀린 카드가 남아 있는 건물은 패치하기 전까지 레벨업이 멈춰요.'),
         rule('#6B4F3A', '★', '숙련도 별', '맞힐 때마다 별이 하나씩 늘고, 틀리면 0개가 돼요. 별이 많을수록 복습 간격이 3일 · 7일 · 14일로 길어져요.'),
-        rule('#5BA845', '+', '코인과 보안 점수', '5초 안에 맞히면 코인 보너스! 보안 점수는 정답이면 +2, 오답이면 −3이에요.'),
+        rule('#D9A93A', '●', '코인', '정답이면 2코인, 5초 안에 맞히면 5코인이에요. 코인은 앞으로 꾸미기에 쓸 수 있게 할 예정이에요.'),
         rule('#14532D', '↑', '마을 성장', '건물 레벨 합계가 10이 되면 시골 마을이 읍내로 자라요. 새 건물과 해커 습격(준비 중)이 열려요.'))));
+
+    // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
+    var row = function (what, value, good) {
+      return h('tr', null, h('td', null, what), h('td', { class: good ? 'up' : 'down' }, value));
+    };
+    frag.appendChild(h('section', { class: 'card about' },
+      h('h2', null, '불과 방패 올리기'),
+      h('div', { class: 'stat-head' }, art('flame'), h('b', null, '불 · 연속 공부일')),
+      h('table', { class: 'value-table' }, h('tbody', null,
+        row('노트를 1장 이상 쓰거나 점검을 끝낸 날', '+1일', true),
+        row('같은 날 또 공부 (하루에 한 번만 올라요)', '+0', true),
+        row('하루를 건너뛰면', '1일부터 다시', false))),
+      h('div', { class: 'stat-head' }, art('shield'), h('b', null, '방패 · 보안 점수 (0~100, 처음 60)')),
+      h('table', { class: 'value-table' }, h('tbody', null,
+        row('점검에서 정답', '+' + SCORE.correct, true),
+        row('복습으로 취약점 패치 (틀렸던 카드를 다시 맞힘)', '+' + (SCORE.correct + SCORE.patchBonus), true),
+        row('해커 습격 방어 성공 (준비 중)', '+10 예정', true),
+        row('점검에서 오답', '−' + Math.abs(SCORE.wrong), false))),
+      h('p', { class: 'muted' }, '불과 방패가 높을수록 받을 수 있는 보상은 준비 중이에요.')));
 
     frag.appendChild(h('section', { class: 'card about beige' },
       h('h2', null, '알아 두세요'),
@@ -215,8 +235,12 @@
     var due = Quiz.dueCards(cards);
 
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('button', { class: 'settings-btn', type: 'button', 'aria-label': '마을 설정 (이름·지킴이 바꾸기, 타이틀 화면)', title: '마을 설정', onclick: openSettings }, art('gear')));
-    frag.appendChild(header(stage.step + '단계 · ' + stage.name, townTitle(town),
+    // 윗줄: 단계 + 설정 버튼 / 아랫줄: 마을 이름 + 불·방패 (서로 겹치지 않게 줄을 나눈다)
+    frag.appendChild(h('div', { class: 'topbar' },
+      h('p', { class: 'eyebrow' }, stage.step + '단계 · ' + stage.name),
+      h('button', { class: 'settings-btn', type: 'button', 'aria-label': '마을 설정 (이름·지킴이 바꾸기, 타이틀 화면)', title: '마을 설정', onclick: openSettings }, art('gear'))));
+    frag.appendChild(h('header', { class: 'head' },
+      h('h1', { class: 'title' }, townTitle(town)),
       h('div', { class: 'pills' },
         h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
         h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)))));
@@ -437,8 +461,8 @@
           h('h3', null, a.correct ? '정답! ' + a.seconds + '초 만에 맞혔어요'
             : q.type === 'term' ? '아쉬워요, 초록색 보기가 정답이에요' : '아쉬워요, 정답은 "' + q.card.term + '"'),
           h('p', null, a.correct
-            ? Town.subjectInfo(q.card.subject).building + ' 벽돌 +1 · 코인 +' + a.coins
-            : Town.subjectInfo(q.card.subject).building + '에 취약점이 생겼어요. 내일 다시 나와요'))));
+            ? (a.patched ? '취약점 패치! ' : '') + Town.subjectInfo(q.card.subject).building + ' 벽돌 +1 · 코인 +' + a.coins + ' · 방패 +' + a.delta
+            : Town.subjectInfo(q.card.subject).building + '에 취약점이 생겼어요. 방패 ' + a.delta + ' · 내일 다시 나와요'))));
       var last = s.index === total - 1;
       frag.appendChild(h('button', { class: 'btn', type: 'button', onclick: last ? finishCheck : nextQuestion }, last ? '결과 보기' : '다음 문제'));
     } else {
@@ -461,22 +485,23 @@
 
     var ev = Quiz.applyResult(q.card, correct);
     if (ev) s.events.push(ev);
+    var patched = !!(ev && ev.type === 'patch');
+    // 보안 점수: 정답 +2, 취약점을 패치하면(복습 성공) +3 더, 오답 −3
+    var delta = correct ? SCORE.correct + (patched ? SCORE.patchBonus : 0) : SCORE.wrong;
     var town = Store.loadTown();
     if (correct) {
       coins = seconds <= 5 ? 5 : 2;
       s.correct++;
       s.coins += coins;
-      s.score += 2;
       var up = Town.addBricks(town, q.card.subject, 1, Store.loadCards());
       if (up) s.events.push(up);
-    } else {
-      s.score -= 3;
     }
+    s.score += delta;
     town.coins += coins;
-    town.securityScore = Math.max(0, Math.min(100, town.securityScore + (correct ? 2 : -3)));
+    town.securityScore = Math.max(0, Math.min(100, town.securityScore + delta));
     Store.saveTown(town);
 
-    s.answered = { given: given, correct: correct, seconds: seconds, coins: coins };
+    s.answered = { given: given, correct: correct, seconds: seconds, coins: coins, patched: patched, delta: delta };
     render();
   }
 
