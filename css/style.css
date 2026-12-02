@@ -246,6 +246,30 @@ body.raid-mode { background: var(--raid-bg); }
 .fold[open] > summary { margin-bottom: 10px; }
 .fold[open] > summary::after { content: '접기 ▴'; }
 
+/* 습격에 뚫린 날: 마을이 한 번 흔들리고, 금 간 선이 겹쳐 보인다 */
+.town.shaken {
+  position: relative;
+  box-shadow: inset 0 0 0 2px var(--warn);
+  animation: town-shake .7s ease-in-out 2;
+}
+.town.shaken::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 47%, rgba(140, 70, 30, .55) 48%, transparent 49.5%) 0 0 / 60% 55% no-repeat,
+    linear-gradient(60deg, transparent 48%, rgba(140, 70, 30, .5) 49%, transparent 50.5%) 100% 100% / 55% 50% no-repeat;
+}
+@keyframes town-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-.4deg); }
+  40% { transform: translateX(4px) rotate(.4deg); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
 .goal-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .goal-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--brown); font-weight: 700; }
 .goal-chip.done { background: var(--good-tint); color: #2F6B22; }

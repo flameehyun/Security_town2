@@ -125,14 +125,23 @@
   function saveTown(t) { writeRaw(TOWN_KEY, JSON.stringify(t)); }
 
   // 오늘 공부했음을 기록하고 연속 공부일을 갱신한다.
+  // 꾸준함 보너스: 연속 공부 7일마다 방패 +5, 30일마다 +15 (30의 배수 날은 +15만)
+  var STREAK_BONUS = { week: 5, month: 15 };
+
+  // 오늘 공부했음을 기록한다. 연속 공부일이 보너스 날에 닿으면 { streak, bonus }를 돌려준다.
   function markStudied(town) {
     var t = today();
-    if (town.lastStudyDate === t) return;
+    if (town.lastStudyDate === t) return null;
     town.streak = town.lastStudyDate === addDays(t, -1) ? town.streak + 1 : 1;
     town.lastStudyDate = t;
+    var bonus = town.streak % 30 === 0 ? STREAK_BONUS.month : town.streak % 7 === 0 ? STREAK_BONUS.week : 0;
+    if (!bonus) return null;
+    town.securityScore = Math.min(100, (town.securityScore || 0) + bonus);
+    return { streak: town.streak, bonus: bonus };
   }
 
   window.Store = {
+    STREAK_BONUS: STREAK_BONUS,
     today: today,
     addDays: addDays,
     loadCards: loadCards,

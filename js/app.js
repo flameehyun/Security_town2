@@ -20,6 +20,10 @@
   var SCORE = { correct: 2, patchBonus: 3, wrong: -3 };   // 보안 점수(방패) 변화량
   var STAGE_EMOJI = ['🌾', '🏘️', '🏢', '🌇', null];     // 시골 마을 · 읍내 · 신도시 · 스마트 시티 · 시큐어 시티(전용 그림)
 
+  function streakMessage(s) {
+    return '연속 공부 ' + s.streak + '일! ' + (s.streak % 30 === 0 ? '한 달' : '일주일') + ' 개근 보너스 방패 +' + s.bonus;
+  }
+
   // 단계 아이콘: 1~4단계는 이모티콘, 시큐어 시티는 방패와 성채를 합친 전용 그림
   function stageIcon(step, cls) {
     var emoji = STAGE_EMOJI[step - 1];
@@ -176,6 +180,8 @@
       h('div', { class: 'stat-head' }, art('shield'), h('b', null, '방패 · 보안 점수 (0~100, 처음 50 = 기본 보안 상태)')),
       h('table', { class: 'value-table' }, h('tbody', null,
         row('점검에서 정답', '+' + SCORE.correct, true),
+        row('연속 공부 7일마다 (일주일 개근)', '+' + Store.STREAK_BONUS.week, true),
+        row('연속 공부 30일마다 (한 달 개근)', '+' + Store.STREAK_BONUS.month, true),
         row('복습으로 취약점 패치 (틀렸던 카드를 다시 맞힘)', '+' + (SCORE.correct + SCORE.patchBonus), true),
         row('해커 습격 방어 성공 (+ 코인 50, 기념비)', '+' + RAID.winScore, true),
         row('해커 습격 방어 실패', '−' + Math.abs(RAID.loseScore), false),
@@ -310,7 +316,8 @@
     }
 
     // 마을 격자
-    var grid = h('section', { class: 'town stage-' + stage.step, 'aria-label': stage.name });
+    var shaken = town.shakenOn === Store.today();   // 오늘 습격에 뚫렸다 → 마을이 흔들리고 금이 간다
+    var grid = h('section', { class: 'town stage-' + stage.step + (shaken ? ' shaken' : ''), 'aria-label': stage.name + (shaken ? ', 습격으로 흔들림' : '') });
     var vulnNames = [];
     var built = Town.built(town);
     built.forEach(function (s) {
@@ -358,6 +365,7 @@
     // 오늘 할 일
     var vulnCount = cards.filter(function (c) { return c.vulnerable; }).length;
     var todo = h('ul', { class: 'todo' });
+    if (shaken) todo.appendChild(h('li', null, h('span', { class: 'dot warn' }), '해커 습격에 뚫려 마을이 흔들렸어요 · 복습으로 다시 다져요'));
     if (town.occupied) todo.appendChild(h('li', null, h('span', { class: 'dot warn' }),
       Town.subjectInfo(town.occupied).building + ' 점거됨 · ' + town.occupied + ' 점검에서 맞히면 되찾아요'));
     if ((town.decorations || []).length) todo.appendChild(h('li', null, h('span', { class: 'dot good' }),
@@ -422,11 +430,12 @@
       Store.addCard({ term: term.value, desc: desc.value, certTag: cert.value, subject: state.noteSubject });
       var t = Store.loadTown();
       var up = Town.addBricks(t, state.noteSubject, 1, Store.loadCards());
-      Store.markStudied(t);
+      var streak = Store.markStudied(t);
       Store.saveTown(t);
       render();
       document.getElementById('term').focus();
-      UI.toast(!up ? '벽돌 +1 · ' + subject.building
+      UI.toast(streak ? streakMessage(streak)
+        : !up ? '벽돌 +1 · ' + subject.building
         : up.from === 0 ? subject.building + ' 완공!' : subject.building + ' Lv' + up.from + ' → Lv' + up.to + '!');
     } },
       h('label', { class: 'field', for: 'term' }, h('span', null, '용어'), term),
@@ -673,9 +682,11 @@
   function finishCheck() {
     var s = state.session;
     var town = Store.loadTown();
-    Store.markStudied(town);
+    var streak = Store.markStudied(town);
     Store.saveTown(town);
-    state.result = { total: s.questions.length, correct: s.correct, coins: s.coins, score: s.score, events: mergeEvents(s.events) };
+    var events = mergeEvents(s.events);
+    if (streak) events.unshift({ type: 'streak', streak: streak.streak, bonus: streak.bonus });
+    state.result = { total: s.questions.length, correct: s.correct, coins: s.coins, score: s.score + (streak ? streak.bonus : 0), events: events };
     state.session = null;
     go('result');
   }
@@ -719,6 +730,8 @@
         h('div', null, h('b', null, e.from === 0 ? name + ' 완공 · Lv' + e.to : name + ' Lv' + e.from + ' → Lv' + e.to), h('span', null, '벽돌을 채웠어요'))));
       if (e.type === 'patch') list.appendChild(h('li', null, h('span', { class: 'ic patch', 'aria-hidden': 'true' }, '✓'),
         h('div', null, h('b', null, '패치 완료 · ' + name), h('span', null, josa(e.term, '을', '를') + ' 다시 맞혔어요'))));
+      if (e.type === 'streak') list.appendChild(h('li', null, h('span', { class: 'ic up', 'aria-hidden': 'true' }, art('flame')),
+        h('div', null, h('b', null, '연속 공부 ' + e.streak + '일 보너스'), h('span', null, '꾸준히 공부해서 방패 +' + e.bonus))));
       if (e.type === 'freed') list.appendChild(h('li', null, h('span', { class: 'ic patch', 'aria-hidden': 'true' }, '⚑'),
         h('div', null, h('b', null, name + ' 되찾음'), h('span', null, '해커를 몰아냈어요'))));
       if (e.type === 'vuln') list.appendChild(h('li', null, h('span', { class: 'ic warn', 'aria-hidden': 'true' }, '!'),
@@ -735,7 +748,7 @@
   /* ---------- 해커 습격 ---------- */
   // 규칙: 읍내부터 7일마다 한 번. 직접 입력 최대 10문제, 2분 안에 70% 이상 막으면 방어 성공.
   // 연습 습격은 언제든 할 수 있고 보상·벌칙이 없다.
-  var RAID = { size: 10, pass: 0.7, seconds: 120, minCards: 5, cooldown: 7, winScore: 10, winCoins: 50, loseScore: -5 };
+  var RAID = { size: 10, pass: 0.7, seconds: 120, minCards: 5, cooldown: 7, winScore: 10, winCoins: 50, loseScore: -10 };
   var GANGS = ['피싱 단', '랜섬웨어 단', '디도스 단', 'SQL 인젝션 단'];
 
   function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
@@ -878,7 +891,8 @@
     if (!r.practice) {
       var town = Store.loadTown();
       town.lastRaidDate = Store.today();
-      Store.markStudied(town);
+      var streak = Store.markStudied(town);
+      if (streak) setTimeout(function () { UI.toast(streakMessage(streak)); }, 300);
       if (win) {
         town.securityScore = Math.min(100, town.securityScore + RAID.winScore);
         town.coins += RAID.winCoins;
@@ -892,7 +906,8 @@
         var cracked = built.filter(function (s) { return Town.vulnerableCards(s.name, cards).length; });
         var target = (cracked.length ? cracked : built)[0];
         if (target) town.occupied = target.name;
-        result.rewards = ['방패 ' + RAID.loseScore].concat(target ? [target.building + ' 점거됨 · 그 분야 점검에서 맞히면 되찾아요'] : []);
+        town.shakenOn = Store.today();   // 오늘 하루 마을이 흔들리고 금이 간 모습으로 보인다
+        result.rewards = ['방패 ' + RAID.loseScore + ' · 마을이 흔들려 성벽에 금이 갔어요'].concat(target ? [target.building + ' 점거됨 · 그 분야 점검에서 맞히면 되찾아요'] : []);
       }
       Store.saveTown(town);
     }
