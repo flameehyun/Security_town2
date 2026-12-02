@@ -7,7 +7,9 @@
   var tabs = document.querySelectorAll('.tab');
 
   var state = {
-    tab: 'town',
+    tab: 'title',      // 앱을 열면 항상 게임 타이틀 화면부터
+    onboardChar: 'guard',
+    onboardName: '',
     noteSubject: Town.SUBJECTS[0].key,
     showAllNotes: false,
     session: null,     // 진행 중인 점검
@@ -26,13 +28,14 @@
     clearInterval(timer);
     screen.textContent = '';
     document.body.classList.toggle('raid-mode', state.tab === 'raid');
+    document.body.classList.toggle('no-tabs', state.tab === 'title' || state.tab === 'onboard');
     var activeTab = state.tab === 'result' ? 'check' : state.tab;
     tabs.forEach(function (t) {
       var on = t.dataset.tab === activeTab;
       t.classList.toggle('active', on);
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
-    var view = { town: renderTown, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid }[state.tab];
+    var view = { title: renderTitle, onboard: renderOnboard, town: renderTown, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid }[state.tab];
     screen.appendChild(view());
   }
 
@@ -53,6 +56,76 @@
     return cards.filter(function (c) { return c.createdAt.slice(0, 10) === t; });
   }
 
+  // 받침에 따라 조사를 고른다 (방범대원과 / 잠금이와, 방범대원이 / 잠금이가)
+  function josa(word, withFinal, withoutFinal) {
+    var code = word.charCodeAt(word.length - 1) - 0xAC00;
+    var hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
+    return word + (hasFinal ? withFinal : withoutFinal);
+  }
+  function withJosa(word) { return josa(word, '과', '와'); }
+
+  /* ---------- 타이틀 (게임 메인 화면) ---------- */
+  function renderTitle() {
+    var town = Store.loadTown();
+    var started = !!town.character;
+    var scene = h('div', { class: 'title-scene' }, art('scene', 'scene-bg'),
+      h('div', { class: 'scene-chars' },
+        UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
+
+    var frag = document.createDocumentFragment();
+    frag.appendChild(h('section', { class: 'title-screen' },
+      h('p', { class: 'eyebrow' }, '보안·IT 공부 마을 키우기'),
+      h('h1', { class: 'logo' }, '시큐어 타운'),
+      h('p', { class: 'tagline' }, '공부한 만큼 마을이 자라고, 복습한 만큼 단단해져요'),
+      scene,
+      started
+        ? h('div', { class: 'title-actions' },
+            h('button', { class: 'btn lemon big', type: 'button', onclick: function () { go('town'); } }, '이어하기'),
+            h('p', { class: 'title-sub' }, town.name + ' · ' + Town.stage(town).name + ' · 연속 ' + town.streak + '일'))
+        : h('div', { class: 'title-actions' },
+            h('button', { class: 'btn lemon big', type: 'button', onclick: function () { go('onboard'); } }, '시작하기'),
+            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'))));
+    return frag;
+  }
+
+  /* ---------- 첫 설정: 지킴이 + 마을 이름 ---------- */
+  function renderOnboard() {
+    var frag = document.createDocumentFragment();
+    frag.appendChild(header('시작하기', '함께할 지킴이를 골라요'));
+    frag.appendChild(h('p', { class: 'lead' }, '고른 친구가 점검 결과에 맞춰 같이 웃고 울어요. 나중에 바꿀 수 있어요.'));
+
+    var group = h('div', { class: 'choices', role: 'radiogroup', 'aria-label': '지킴이' });
+    UI.CHARACTERS.forEach(function (c) {
+      var on = c.key === state.onboardChar;
+      group.appendChild(h('button', {
+        class: 'choice', type: 'button', role: 'radio', 'aria-checked': String(on),
+        onclick: function () { state.onboardChar = c.key; render(); }
+      }, UI.character(c.key, 'happy', 'choice-art'),
+        h('span', null, h('b', null, c.name), h('span', { class: 'muted' }, c.desc))));
+    });
+    frag.appendChild(group);
+
+    var info = UI.characterInfo(state.onboardChar);
+    var name = h('input', { class: 'input', id: 'town-name', maxlength: 20, autocomplete: 'off', placeholder: '예: 블루의 시큐어 타운', value: state.onboardName,
+      oninput: function () { state.onboardName = name.value; } });
+    var error = h('p', { class: 'form-error on-dark', role: 'alert' });
+    frag.appendChild(h('form', { class: 'onboard-form', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var value = name.value.trim();
+      if (!value) { error.textContent = '마을 이름을 지어 주세요.'; name.focus(); return; }
+      var town = Store.loadTown();
+      town.name = value.slice(0, 20);
+      town.character = state.onboardChar;
+      Store.saveTown(town);
+      go('town');
+      UI.toast('마을이 생겼어요! 첫 노트를 써 볼까요?');
+    } },
+      h('label', { class: 'field', for: 'town-name' }, h('span', { class: 'on-dark' }, '마을 이름'), name),
+      error,
+      h('button', { class: 'btn lemon big', type: 'submit' }, withJosa(info.name) + ' 마을 만들기')));
+    return frag;
+  }
+
   /* ---------- 마을 ---------- */
   function renderTown() {
     var town = Store.loadTown();
@@ -62,7 +135,7 @@
     var due = Quiz.dueCards(cards);
 
     var frag = document.createDocumentFragment();
-    frag.appendChild(header(stage.step + '단계 · ' + stage.name, town.name,
+    frag.appendChild(header(stage.step + '단계 · ' + stage.name, town.name || '나의 시큐어 타운',
       h('div', { class: 'pills' },
         h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
         h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)))));
@@ -363,9 +436,15 @@
     var r = state.result;
     if (!r) { state.tab = 'check'; return renderCheck(); }
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('div', { class: 'result-hero' }, art('shieldBig'),
+    var town = Store.loadTown();
+    var good = r.correct * 2 >= r.total;   // 절반 이상 맞히면 지킴이가 웃는다
+    var buddy = UI.characterInfo(town.character);
+    frag.appendChild(h('div', { class: 'result-hero' },
+      h('div', { class: 'hero-art' }, art('shieldBig', 'hero-shield'), UI.character(buddy.key, good ? 'happy' : 'sad', 'hero-char')),
       h('h1', null, '점검 완료!'),
-      h('p', null, r.correct === r.total ? '마을이 빈틈없이 단단해졌어요' : '마을이 조금 더 단단해졌어요')));
+      h('p', null, r.correct === r.total ? '마을이 빈틈없이 단단해졌어요'
+        : good ? '마을이 조금 더 단단해졌어요'
+        : josa(buddy.name, '이', '가') + ' 걱정하고 있어요. 내일 복습으로 패치해요')));
     frag.appendChild(h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('b', null, r.correct + '/' + r.total), h('span', null, '맞힌 문제')),
       h('div', { class: 'stat' }, h('b', null, '+' + r.coins), h('span', null, '코인')),
@@ -377,9 +456,9 @@
       if (e.type === 'levelup') list.appendChild(h('li', null, h('span', { class: 'ic up', 'aria-hidden': 'true' }, '↑'),
         h('div', null, h('b', null, name + ' Lv' + e.from + ' → Lv' + e.to), h('span', null, '벽돌을 채웠어요'))));
       if (e.type === 'patch') list.appendChild(h('li', null, h('span', { class: 'ic patch', 'aria-hidden': 'true' }, '✓'),
-        h('div', null, h('b', null, '패치 완료 · ' + name), h('span', null, e.term + '을(를) 다시 맞혔어요'))));
+        h('div', null, h('b', null, '패치 완료 · ' + name), h('span', null, josa(e.term, '을', '를') + ' 다시 맞혔어요'))));
       if (e.type === 'vuln') list.appendChild(h('li', null, h('span', { class: 'ic warn', 'aria-hidden': 'true' }, '!'),
-        h('div', null, h('b', null, '새 취약점 · ' + name), h('span', null, e.term + '을(를) 틀렸어요. 내일 다시 나와요'))));
+        h('div', null, h('b', null, '새 취약점 · ' + name), h('span', null, josa(e.term, '을', '를') + ' 틀렸어요. 내일 다시 나와요'))));
     });
     if (!r.events.length) list.appendChild(h('li', null, h('span', { class: 'muted' }, '벽돌이 쌓였어요. 조금만 더 모으면 레벨업!')));
     frag.appendChild(h('section', { class: 'card' }, h('h2', { class: 'card-title' }, '마을 변화'), list));

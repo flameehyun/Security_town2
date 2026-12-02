@@ -84,7 +84,8 @@
   /* ---------- 마을 ---------- */
   function defaultTown() {
     return {
-      name: '나의 시큐어 타운',
+      name: '',
+      character: null,   // 'guard' | 'cat' | 'lock' — 정해지지 않았으면 첫 설정 화면으로 간다
       coins: 0,
       securityScore: 60,
       streak: 0,
