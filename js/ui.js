@@ -59,6 +59,15 @@
       '<rect x="12" y="24" width="40" height="28" fill="#F3E3C3" stroke="#B49A6E" stroke-width="2"/>' +
       '<rect x="18" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/><rect x="36" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/>' +
       '<rect x="27" y="41" width="10" height="11" fill="#8A5A3B"/><circle cx="32" cy="18" r="3" fill="#F6E27A"/></svg>',
+    // 지킴이 뒤 기초 마을: 겹친 산 + 언덕 + 밭 고랑
+    mountains:
+      '<svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax meet">' +
+      '<path d="M0 150 70 52l46 54 44-70 70 96 40-46 90 64v20H0z" fill="#7FA88F"/>' +
+      '<path d="M160 36l-14 20 10-4 8 8 6-10 8 6z" fill="#E8F0EA"/>' +
+      '<path d="M0 160c40-34 90-44 140-30s90 4 130-14 70-6 90 10v44H0z" fill="#8DC36E"/>' +
+      '<path d="M0 170c60-26 120-30 180-18s130 4 180-6v24H0z" fill="#79B65C"/>' +
+      '<g stroke="#6AA44F" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M40 160l60-12M60 166l64-12M250 160l60-10M270 166l58-10"/></g>' +
+      '</svg>',
     // 시큐어 시티: 돌 성벽 + 탑 + 앞쪽의 큰 방패
     fortress:
       '<svg viewBox="0 0 48 48"><path d="M4 44V22h5v-4h5v4h5v-4h4v26zM25 44V18h4v-4h5v4h4v-4h5v30z" fill="#8E97A3" stroke="#4C5562" stroke-width="2" stroke-linejoin="round"/>' +

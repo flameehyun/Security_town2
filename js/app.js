@@ -150,9 +150,8 @@
       }
       world.appendChild(row);
       world.appendChild(h('div', { class: 'w-chars' },
-        // 지킴이 뒤에 흐릿한 마을 (배경용)
-        h('div', { class: 'w-village', 'aria-hidden': 'true' },
-          art('lab', 'v1'), art('tree', 'v2'), art('tower', 'v3'), art('lab', 'v4'), art('tree', 'v5')),
+        // 지킴이 뒤 기초 마을: 산으로 구분된 언덕 (배경용)
+        h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
         UI.character(town.character, 'happy', 'w-char'),
         night ? h('span', { class: 'w-hackers' }, art('hackers')) : null));
     } else {
