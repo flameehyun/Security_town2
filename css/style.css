@@ -1025,3 +1025,76 @@ html { scroll-padding-bottom: 80px; }
   .w-bld { width: 128px; }
   .w-bld .w-art { width: 112px; height: 98px; }
 }
+
+/* =========================================================
+   PC 배치 v2: 게임 창 가운데 · 왼쪽에 분야 건물 세로 정렬 · 오른쪽에 지킴이와 풍경
+   위 상태 막대는 게임 창과 같은 폭·같은 줄 (이름 왼쪽, 단계·불·방패·코인 오른쪽)
+   ========================================================= */
+@media (min-width: 1000px) {
+  :root { --panel-w: clamp(500px, 42vw, 760px); --hud-h: 58px; --side: calc((100vw - var(--panel-w)) / 2); }
+
+  /* 상태 막대: 게임 창 바로 위, 같은 폭 */
+  .w-hud {
+    top: 12px; left: 50%; right: auto; transform: translateX(-50%);
+    width: var(--panel-w); height: var(--hud-h);
+    padding: 0 16px 0 10px; gap: 10px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
+  }
+  .w-name { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .w-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .w-stats { margin: 0; gap: 6px; }
+  .w-stage { font-size: 15px; white-space: nowrap; }
+
+  /* 게임 창: 가운데 */
+  .app {
+    margin: calc(12px + var(--hud-h) + 10px) auto 0;
+    height: calc(100vh - var(--hud-h) - 34px);
+  }
+
+  /* 왼쪽: 분야 건물을 세로로 (많으면 2열) */
+  .w-buildings {
+    left: 0; right: auto; top: calc(12px + var(--hud-h)); bottom: 0;
+    width: var(--side);
+    display: grid; grid-template-columns: repeat(auto-fit, 120px);
+    justify-content: center; align-content: center;
+    gap: 12px 14px; padding: 16px 12px; overflow-y: auto;
+  }
+  .w-bld, .w-plot { width: 120px; }
+  .w-bld .w-art { width: 88px; height: 76px; }
+  .w-plot { height: 96px; }
+
+  /* 오른쪽: 지킴이(습격 중엔 해커)와 풍경 */
+  .w-chars {
+    left: auto; right: 0; bottom: 10%;
+    width: var(--side);
+    justify-content: center;
+  }
+  .w-char { width: 120px; height: 120px; }
+  .w-sun { left: auto; right: calc(var(--side) / 2 - 42px); top: 18%; }
+  .w-cloud.c1 { left: 4%; top: 12%; }
+  .w-cloud.c2 { left: auto; right: 6%; top: 34%; }
+
+  /* 게임 창 양옆이 낮·밤으로 바뀌는 것이 잘 보이게 가장자리를 부드럽게 */
+  #world::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .08) 100%);
+  }
+  #world.night::after { background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .35) 100%); }
+
+  .toast { right: 50%; }
+  .test-badge { top: auto; bottom: 12px; left: 12px; }
+}
+@media (min-width: 1600px) {
+  :root { --panel-w: clamp(500px, 40vw, 760px); --panel-gap: 0px; }
+  .w-bld, .w-plot { width: 136px; }
+  .w-bld .w-art { width: 104px; height: 90px; }
+  .w-buildings { grid-template-columns: repeat(auto-fit, 136px); }
+}
+@media (min-width: 1000px) {
+  .w-name { font-size: 19px; }
+  .w-hud .pill { padding: 3px 8px; font-size: 13px; }
+  .w-hud .pill svg { width: 15px; height: 15px; }
+  .w-buddy { width: 38px; height: 38px; flex-shrink: 0; }
+  .w-buddy svg { width: 34px; height: 34px; }
+}

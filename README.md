@@ -2,7 +2,7 @@
 
 보안·IT 개념 문제를 풀수록 마을이 자라는 학습 게임. 로그인 없이 브라우저에서 바로 플레이합니다.
 
-- 플레이: https://flameehyun.github.io/secure-town/ (휴대폰은 한 화면, PC는 왼쪽에 내 마을 + 오른쪽 게임 창)
+- 플레이: https://flameehyun.github.io/secure-town/ (휴대폰은 한 화면, PC는 가운데 게임 창 · 왼쪽 분야 건물 · 오른쪽 지킴이)
 - 테스트 기록: [TESTING.md](TESTING.md)
 
 ## 한 판

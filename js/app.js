@@ -111,11 +111,13 @@
       world.appendChild(h('div', { class: 'w-hud' },
         h('span', { class: 'w-buddy' }, UI.character(buddy.key, 'happy')),
         h('b', { class: 'w-name' }, townTitle(town)),
-        h('span', { class: 'w-stage' }, stageIcon(stage.step, 'w-stage-icon'), stage.step + '단계 · ' + stage.name),
-        h('span', { class: 'w-stats' },
-          h('span', { class: 'pill' }, art('flame'), town.streak + '일'),
-          h('span', { class: 'pill' }, art('shield'), String(town.securityScore)),
-          h('span', { class: 'pill' }, '● ' + town.coins))));
+        // 오른쪽 정렬: 단계 + 불·방패·코인
+        h('span', { class: 'w-right' },
+          h('span', { class: 'w-stage', title: stage.step + '단계' }, stageIcon(stage.step, 'w-stage-icon'), stage.name),
+          h('span', { class: 'w-stats' },
+            h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
+            h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)),
+            h('span', { class: 'pill', title: '코인' }, '● ' + town.coins)))));
     }
 
     world.appendChild(h('div', { class: 'w-sky' }, h('span', { class: 'w-sun' }), h('span', { class: 'w-cloud c1' }), h('span', { class: 'w-cloud c2' })));
