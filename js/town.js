@@ -8,10 +8,10 @@
   //  level: 바로 앞 단계 건물 자리들의 레벨 합계, raidWins: 습격 방어 횟수, streak: 연속 공부일, shield: 보안 점수
   var STAGES = [
     { step: 1, name: '시골 마을', slots: 6, need: null },
-    { step: 2, name: '읍내', slots: 8, need: { level: 10 } },
-    { step: 3, name: '신도시', slots: 10, need: { level: 18, raidWins: 1 } },
-    { step: 4, name: '스마트 시티', slots: 12, need: { level: 28, shield: 70 } },
-    { step: 5, name: '시큐어 시티', slots: 12, need: { level: 40, shield: 85 } }
+    { step: 2, name: '읍내', slots: 8, need: { level: 8 } },
+    { step: 3, name: '신도시', slots: 10, need: { level: 15, raidWins: 1 } },
+    { step: 4, name: '스마트 시티', slots: 12, need: { level: 24, shield: 70 } },
+    { step: 5, name: '시큐어 시티', slots: 12, need: { level: 34, shield: 85 } }
   ];
   var SLOTS = { 1: 6, 2: 8 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
   var NAME_MAX = 12;          // 분야 이름 최대 글자 수
@@ -204,10 +204,21 @@
     return list;
   }
 
-  // 지금 단계. 한 번 오른 단계는 내려가지 않는다(town.stageReached에 기록).
+  // 지금 단계: 매번 1단계부터 조건을 다시 따져서 정한다 → 방패가 떨어지면 단계도 내려갈 수 있다.
+  // 단, 이미 올랐던 단계는 방패가 기준보다 SHIELD_GRACE 넘게 떨어질 때만 내려간다 (경계에서 깜빡이지 않게).
+  // 건물 레벨·습격 방어 횟수는 줄지 않으므로, 단계가 내려가는 이유는 방패(보안 점수)다.
+  var SHIELD_GRACE = 5;
   function stage(town) {
-    var i = Math.max(1, Math.min(STAGES.length, town.stageReached || 1)) - 1;
-    while (i + 1 < STAGES.length && checks(town, STAGES[i], STAGES[i + 1]).every(function (c) { return c.done; })) i++;
+    var prev = Math.max(1, Math.min(STAGES.length, town.stageReached || 1));
+    var i = 0;
+    while (i + 1 < STAGES.length) {
+      var had = i + 2 <= prev;   // 올라갈 단계가 이미 가 봤던 단계인가
+      var ok = checks(town, STAGES[i], STAGES[i + 1]).every(function (c) {
+        return c.done || (had && c.key === 'shield' && c.have >= c.goal - SHIELD_GRACE);
+      });
+      if (!ok) break;
+      i++;
+    }
     town.stageReached = i + 1;
     var cur = STAGES[i], next = STAGES[i + 1] || null;
     return { step: cur.step, name: cur.name, slots: cur.slots, next: next ? next.name : null,
@@ -229,6 +240,7 @@
     SLOTS: SLOTS,
     NAME_MAX: NAME_MAX,
     SUBJECT_MAX: SUBJECT_MAX,
+    SHIELD_GRACE: SHIELD_GRACE,
     subjects: subjects,
     subjectInfo: subjectInfo,
     addSubject: addSubject,

@@ -40,7 +40,7 @@
     return s >= 7 ? 3 : s >= 3 ? 2 : 1;
   }
   var STAGE_EMOJI = ['🌾', '🏘️', '🏢', '🌇', null];     // 시골 마을 · 읍내 · 신도시 · 스마트 시티 · 시큐어 시티(전용 그림)
-  // 습격 규칙: 읍내부터 7일마다 한 번. 직접 입력 최대 10문제, 제한 시간 안에 절반(50%) 이상 막으면 방어 성공.
+  // 습격 규칙: 시골 마을은 건물 4개를 지으면 첫 습격 한 번, 읍내부터는 불규칙하게(최소 3일 뒤, 늦어도 7일 안). 직접 입력 최대 10문제, 절반(50%) 이상 막으면 방어 성공.
   var RAID = { size: 10, pass: 0.5, minCards: 5, cooldown: 7, winScore: 10, winCoins: 50, loseScore: -10 };
   var GANGS = ['피싱 단', '랜섬웨어 단', '디도스 단', 'SQL 인젝션 단'];
   var SHOP = [
@@ -689,7 +689,7 @@
         h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
         h('li', null, h('b', null, '마을 보기'), '맞힌 만큼 그 분야 건물에 벽돌이 쌓여 건물이 자라요. 틀리면 그 건물에 금(취약점)이 가요.'),
         h('li', null, h('b', null, '오답 노트'), '틀린 문제는 오답 노트에 자동으로 쌓여요. 다시 풀어서 맞히면 패치 완료! 내가 공부한 개념을 문제로 추가할 수도 있어요.'),
-        h('li', null, h('b', null, '해커 습격'), '마을이 읍내가 되면 7일마다 해커가 와요. 코인으로 산 아이템으로 대비하세요. 연습 습격은 언제든 할 수 있어요.'))));
+        h('li', null, h('b', null, '해커 습격'), '건물을 4개 지으면 해커가 처음 찾아오고, 읍내부터는 언제 올지 몰라요(늦어도 7일 안). 코인으로 산 아이템으로 대비하세요. 연습 습격은 언제든 할 수 있어요.'))));
 
     var rule = function (color, mark, title, text) {
       return h('li', null, h('span', { class: 'ic', style: { background: color }, 'aria-hidden': 'true' }, mark), h('span', null, h('b', null, title), text));
@@ -1019,6 +1019,10 @@
     if (stage.step > before) {   // 방금 단계가 올랐다
       Store.saveTown(town);
       setTimeout(function () { UI.toast(stage.name + '(으)로 성장했어요! 건물 자리가 ' + stage.slots + '칸이 됐어요'); }, 0);
+    } else if (stage.step < before) {   // 방패가 떨어져 단계가 내려갔다
+      Store.saveTown(town);
+      var lostTo = Town.STAGES[before - 1];
+      setTimeout(function () { UI.toast('방패가 떨어져 ' + stage.name + '(으)로 내려왔어요 · 방패 ' + ((lostTo.need && lostTo.need.shield) || '') + ' 이상이면 다시 ' + lostTo.name + '!'); }, 0);
     }
 
     var frag = document.createDocumentFragment();
@@ -1033,7 +1037,7 @@
           stageIcon(s.step, 'stage-emoji'),
           h('span', null, h('b', null, s.step + '. ' + s.name + (s.step === stage.step ? ' · 지금' : '')), h('span', { class: 'muted' }, cond + ' · 건물 ' + s.slots + '칸')));
       })),
-      h('p', { class: 'muted' }, '한 번 오른 단계는 내려가지 않아요.'));
+      h('p', { class: 'muted' }, '방패(보안 점수)가 기준보다 ' + Town.SHIELD_GRACE + ' 넘게 떨어지면 단계가 내려가요. 꾸준히 공부해서 마을을 지켜요!'));
     frag.appendChild(h('div', { class: 'topbar' },
       h('button', { class: 'stage-btn', type: 'button', 'aria-expanded': String(!!state.showStages), 'aria-controls': 'stage-info',
         onclick: function () { state.showStages = !state.showStages; stageInfo.hidden = !state.showStages; this.setAttribute('aria-expanded', String(state.showStages)); } },
@@ -1652,7 +1656,7 @@
       shield: { icon: art('shield'), value: String(town.securityScore), title: '🛡 보안 점수(방패) ' + town.securityScore + ' / 100',
         lines: ['마을의 방어력이에요 · 정답 +' + SCORE.correct + ', 오답 노트 고치면 +' + SCORE.patchBonus + ' 더, 오답 ' + SCORE.wrong,
           '습격 방어 +' + RAID.winScore + ' · 습격에 뚫리면 ' + RAID.loseScore,
-          '스마트 시티는 70, 시큐어 시티는 85 이상 필요'] },
+          '스마트 시티는 70, 시큐어 시티는 85 이상 필요 · 기준보다 ' + Town.SHIELD_GRACE + ' 넘게 떨어지면 단계가 내려가요'] },
       coin: { icon: h('span', { class: 'coin-dot', 'aria-hidden': 'true' }), value: String(town.coins), title: '● 코인 ' + town.coins,
         lines: ['정답 2개 (보너스 시간 안이면 5개), 콤보 보너스, 오늘의 미션, 습격 방어로 모아요',
           '습격 상점에서 방어 방패(30)·시간 연장(20)을 살 수 있어요'] }
@@ -1878,16 +1882,25 @@
   /* ---------- 해커 습격 ---------- */
   function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
 
+  // 습격 시기
+  //  · 시골 마을: 건물을 4개 지으면(Lv1 이상) 첫 습격이 한 번 찾아온다
+  //  · 읍내부터: 지난 습격 뒤 최소 3일은 조용하고, 그다음부터는 날마다 35% 확률로 불쑥 (늦어도 7일째엔 반드시)
+  //    같은 날에는 언제 들어와도 결과가 같다 (날짜로 정하는 확률)
+  var RAID_FIRST_BUILDINGS = 4, RAID_MIN_GAP = 3, RAID_CHANCE = 0.35;
   function raidStatus(town) {
-    var unlocked = Town.stage(town).step >= 2;
-    var since = town.lastRaidDate ? daysBetween(town.lastRaidDate, Store.today()) : RAID.cooldown;
-    var week = Math.floor(Date.parse(Store.today()) / (7 * 864e5));
-    return {
-      unlocked: unlocked,
-      ready: unlocked && since >= RAID.cooldown,
-      daysLeft: Math.max(0, RAID.cooldown - since),
-      gang: GANGS[week % GANGS.length]
-    };
+    var step = Town.stage(town).step;
+    var builtCount = Town.built(town).filter(function (s) { return Town.building(town, s.name).level > 0; }).length;
+    var today = Store.today();
+    var since = town.lastRaidDate ? daysBetween(town.lastRaidDate, today) : RAID.cooldown;
+    var gang = GANGS[Math.floor(Date.parse(today) / 864e5) % GANGS.length];
+    if (step < 2) {
+      var first = !town.lastRaidDate;
+      return { unlocked: first && builtCount >= RAID_FIRST_BUILDINGS, ready: first && builtCount >= RAID_FIRST_BUILDINGS,
+        firstWave: first, builtCount: builtCount, needBuildings: RAID_FIRST_BUILDINGS, daysLeft: null, gang: gang };
+    }
+    var roll = seeded(today + '|' + (town.lastRaidDate || 'none'))();
+    var ready = since >= RAID.cooldown || (since >= RAID_MIN_GAP && roll < RAID_CHANCE);
+    return { unlocked: true, ready: ready, quietDays: Math.max(0, RAID_MIN_GAP - since), maxDays: Math.max(0, RAID.cooldown - since), gang: gang };
   }
 
   function startRaid(practice) {
@@ -1926,10 +1939,24 @@
         h('button', { class: 'btn warn', type: 'button', style: { marginTop: '14px' }, 'data-autofocus': true, onclick: function () { startRaid(false); } }, '방어 시작')));
     } else {
       var lv = Town.stage(town).checks[0];
+      var lockTitle, lockText;
+      if (!st.unlocked && st.firstWave) {
+        lockTitle = '건물 ' + st.needBuildings + '개를 지으면 해커가 처음 찾아와요';
+        lockText = '지금 지은 건물 ' + st.builtCount + ' / ' + st.needBuildings + '개 · 분야마다 첫 벽돌을 쌓으면 건물이 지어져요.';
+      } else if (!st.unlocked) {
+        lockTitle = '읍내가 되면 해커가 다시 찾아와요';
+        lockText = (lv ? '건물 레벨 합계 ' + lv.have + ' / ' + lv.goal + ' · ' : '') + '그동안 오답 노트로 방어벽을 다져요.';
+      } else if (st.quietDays > 0) {
+        lockTitle = '앞으로 ' + st.quietDays + '일은 조용해요';
+        lockText = '그 뒤로는 언제 올지 몰라요 · 늦어도 ' + st.maxDays + '일 안에는 찾아와요. 해커는 내가 틀렸던 문제와 어려운 문제를 노려요.';
+      } else {
+        lockTitle = '오늘은 조용해요… 하지만 언제든 올 수 있어요';
+        lockText = '늦어도 ' + st.maxDays + '일 안에는 찾아와요 · 날마다 들어와서 확인해요. 해커는 내가 틀렸던 문제와 어려운 문제를 노려요.';
+      }
       frag.appendChild(header('경고 · 아직은 조용해요', '해커 습격'));
       frag.appendChild(h('section', { class: 'raid-lock' }, art('hackers'),
-        h('h2', null, !st.unlocked ? '읍내가 되면 해커가 찾아와요' : '다음 습격까지 ' + st.daysLeft + '일'),
-        h('p', null, !st.unlocked && lv ? '건물 레벨 합계 ' + lv.have + ' / ' + lv.goal + ' · 마을을 키워서 방어 준비를 하세요.' : '해커는 내가 틀렸던 문제와 어려운 문제를 노려요. 그동안 연습 습격과 오답 노트로 방어벽을 다져요.'),
+        h('h2', null, lockTitle),
+        h('p', null, lockText),
         h('button', { class: 'btn outline', type: 'button', style: { marginTop: '14px' }, 'data-autofocus': true, onclick: function () { startRaid(true); } }, '연습 습격 해 보기 (보상 없음)')));
     }
 
