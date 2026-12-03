@@ -671,7 +671,7 @@
     frag.appendChild(header('게임 설명', '시큐어 타운 사용 설명서'));
 
     frag.appendChild(h('section', { class: 'card about' },
-      h('h2', null, '왜 만들었나요'),
+      h('h2', { class: 'about-head' }, h('span', { class: 'about-ic', 'aria-hidden': 'true' }, '💭'), '왜 만들었나요'),
       h('p', null, '부트캠프에서 보안·IT를 배우며 매일 필기를 정리했지만, 정리한 노트를 다시 펴 보는 날은 거의 없었어요. 정리와 복습이 따로 놀면 복습은 자꾸 미뤄지더라고요.'),
       h('p', null, '그래서 개념 문제를 풀수록 마을이 자라고, 틀린 문제는 오답 노트에 쌓여 다시 풀게 되는 게임을 만들었어요.'),
       h('p', null, '보안 엔지니어를 꿈꾸는 만큼 마을을 지키는 일을 시스템을 지키는 일에 빗댔어요. 틀린 개념은 취약점, 다시 맞히는 복습은 패치예요.')));
@@ -679,11 +679,13 @@
     // 첫 카드(왜 만들었나요)만 펼쳐 두고, 나머지는 제목을 눌러야 열린다
     var fold = function (title, cls) {
       var children = Array.prototype.slice.call(arguments, 2);
-      return h('details', { class: 'card about fold' + (cls ? ' ' + cls : '') }, h('summary', null, title), children);
+      var ICON = { '이렇게 놀아요': '🎮', '마을 규칙': '📜', '불과 방패 올리기': '🔥', '알아 두세요': '💡' };
+      return h('details', { class: 'card about fold' + (cls ? ' ' + cls : '') },
+        h('summary', null, h('span', { class: 'about-head' }, h('span', { class: 'about-ic', 'aria-hidden': 'true' }, ICON[title] || '📘'), title)), children);
     };
     frag.appendChild(fold('이렇게 놀아요', null,
       h('ol', { class: 'steps' },
-        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스·정보보안 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
+        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
         h('li', null, h('b', null, '마을 보기'), '맞힌 만큼 그 분야 건물에 벽돌이 쌓여 건물이 자라요. 틀리면 그 건물에 금(취약점)이 가요.'),
         h('li', null, h('b', null, '오답 노트'), '틀린 문제는 오답 노트에 자동으로 쌓여요. 다시 풀어서 맞히면 패치 완료! 내가 공부한 개념을 문제로 추가할 수도 있어요.'),
         h('li', null, h('b', null, '해커 습격'), '마을이 읍내가 되면 7일마다 해커가 와요. 코인으로 산 아이템으로 대비하세요. 연습 습격은 언제든 할 수 있어요.'))));

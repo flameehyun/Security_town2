@@ -2499,3 +2499,15 @@ body.raid-mode .eyebrow { color: #FF8A80 !important; }
   #world.night .w-bld b { background: rgba(30, 36, 56, .9) !important; color: #E9ECFF; border-color: #3A4466 !important; }
 }
 .reduce-motion #world.night::after { animation: none; }
+
+/* 게임 설명: 주제마다 아이콘 */
+.about-head { display: inline-flex; align-items: center; gap: 10px; }
+.about-ic {
+  flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; line-height: 1;
+  background: var(--mint); border: 2px solid #BFDDB5; box-shadow: 0 2px 0 #BFDDB5;
+}
+.about h2.about-head { display: flex; }
+.fold:nth-of-type(2) .about-ic { background: #FFF3C9; border-color: #EFD883; box-shadow: 0 2px 0 #EFD883; }
+.fold:nth-of-type(3) .about-ic { background: #EDE6FA; border-color: #CFC3EE; box-shadow: 0 2px 0 #CFC3EE; }
+.fold:nth-of-type(4) .about-ic { background: #FFE9DC; border-color: #F6C9AE; box-shadow: 0 2px 0 #F6C9AE; }
+.fold:nth-of-type(5) .about-ic { background: #DFF0FA; border-color: #B5D8EC; box-shadow: 0 2px 0 #B5D8EC; }
