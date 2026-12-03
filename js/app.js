@@ -147,6 +147,36 @@
     state.bubble = { ctx: ctx, text: text };
     return text;
   }
+  /* ---------- 건물 성장 연출 ----------
+     레벨이 오를수록 건물이 커지고 장식이 붙는다.
+     Lv1 잔디 언덕 · Lv2 꽃 · Lv3 깃발 · Lv4 창문 불빛 · Lv5 반짝이와 금빛
+     아래 벽돌 5칸은 다음 레벨까지 얼마나 남았는지 (최고 레벨이면 금색) */
+  function growDecor(box, level) {
+    box.classList.add('grow', 'lv-' + level);
+    if (level < 1) return box;
+    box.insertBefore(h('span', { class: 'g-mound', 'aria-hidden': 'true' }), box.firstChild);
+    if (level >= 5) box.insertBefore(h('span', { class: 'g-glow', 'aria-hidden': 'true' }), box.firstChild);
+    if (level >= 2) box.appendChild(h('span', { class: 'g-flower', 'aria-hidden': 'true' }, h('i'), h('i')));
+    if (level >= 3) box.appendChild(h('span', { class: 'g-flag', 'aria-hidden': 'true' }));
+    if (level >= 4) box.appendChild(h('span', { class: 'g-lights', 'aria-hidden': 'true' }));
+    if (level >= 5) box.appendChild(h('span', { class: 'g-spark', 'aria-hidden': 'true' }, h('i', null, '✦'), h('i', null, '✦'), h('i', null, '✦')));
+    return box;
+  }
+  function brickDots(town, subject) {
+    var b = Town.building(town, subject);
+    var p = Town.progress(town, subject);
+    var lit;
+    if (p.max) lit = 5;
+    else if (b.level === 0) lit = 0;
+    else {
+      var from = b.level === 1 ? 1 : (b.level - 1) * Town.BRICKS_PER_LEVEL;
+      lit = Math.max(0, Math.min(4, Math.floor((p.have - from) / (p.need - from) * 5)));
+    }
+    var row = h('span', { class: 'g-dots' + (p.max ? ' max' : ''), 'aria-hidden': 'true' });
+    for (var i = 0; i < 5; i++) row.appendChild(h('i', i < lit ? { class: 'on' } : null));
+    return row;
+  }
+
   var bubbleShown = {};   // 말풍선 자리별로 마지막에 보인 멘트 (같은 멘트면 다시 튀지 않게)
   function speechBubble(town, night, cls) {
     var text = pickLine(town, night, false);
@@ -200,9 +230,10 @@
           'aria-label': s.building + ', ' + s.name + (b.level === 0 ? ' 공사 전' : ' 레벨 ' + b.level) + (vuln ? ', 취약점 ' + vuln + '개' : '') + ' · ' + s.name + ' 점검 시작',
           onclick: function () { if (!state.raid) startCheck({ subject: s.name }); } },
           occupied ? h('span', { class: 'badge occupied' }, '☠') : vuln ? h('span', { class: 'badge warn' }, '!') : null,
-          h('div', { class: 'w-art' }, art(s.art), vuln ? art('crack', 'w-crack') : null),
+          growDecor(h('div', { class: 'w-art' }, art(s.art), vuln ? art('crack', 'w-crack') : null), b.level),
           h('b', null, s.building),
-          h('span', null, (b.level === 0 ? '공사 전' : 'Lv' + b.level) + ' · ' + s.name)));
+          h('span', { class: 'w-meta' }, (b.level === 0 ? '공사 전' : 'Lv' + b.level) + ' · ' + s.name),
+          brickDots(town, s.name)));
       });
       // 빈 땅(분야 추가)과 다음 단계에서 열리는 자리
       for (var e = built.length; e < stage.slots; e++) {
@@ -668,7 +699,7 @@
       var b = Town.building(town, s.name);
       var vuln = Town.vulnerableCards(s.name, all).length;
       if (vuln) vulnNames.push(s.building);
-      var artBox = h('div', { class: 'art', style: { position: 'relative' } }, art(s.art));
+      var artBox = growDecor(h('div', { class: 'art', style: { position: 'relative' } }, art(s.art)), b.level);
       if (vuln) {
         var crack = art('crack');
         crack.style.position = 'absolute';
@@ -686,7 +717,8 @@
         'aria-label': s.building + ', ' + s.name + (unbuilt ? ' 공사 전' : ' 레벨 ' + b.level) + (vuln ? ', 취약점 있음' : '') + ' · 누르면 이 분야 점검',
         onclick: function () { startCheck({ subject: s.name }); }
       }, badge, artBox, h('span', { class: 'name' }, s.building),
-        h('span', { class: 'meta' }, s.name + ' · ' + (occupied ? '점거됨' : unbuilt ? '공사 전' : 'Lv' + b.level))));
+        h('span', { class: 'meta' }, s.name + ' · ' + (occupied ? '점거됨' : unbuilt ? '공사 전' : 'Lv' + b.level)),
+        brickDots(town, s.name)));
     });
     // 지금 단계 자리 중 빈 곳 → 분야를 추가하면 지어진다
     for (var e = built.length; e < stage.slots; e++) {
@@ -904,7 +936,7 @@
       var input = h('input', { class: 'input', id: 'answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!s.answered, 'data-autofocus': !s.answered });
       if (s.answered) input.value = s.answered.given;
       frag.appendChild(h('form', { class: 'options', onsubmit: function (e) { e.preventDefault(); if (!s.answered) answer(input.value); } },
-        h('label', { class: 'field', for: 'answer', style: { marginBottom: 0 } }, h('span', { style: { color: '#fff' } }, '정답 입력'), input),
+        h('label', { class: 'field', for: 'answer', style: { marginBottom: 0 } }, h('span', { class: 'answer-label' }, '정답 입력'), input),
         s.answered ? null : h('button', { class: 'btn lemon', type: 'submit' }, '확인 (Enter)')));
     } else {
       var opts = h('div', { class: 'options' + (q.type === 'meaning' ? ' short' : ''), role: 'group', 'aria-label': '보기 (숫자키 1~4)' });
@@ -1028,6 +1060,7 @@
     town.securityScore = Math.max(0, Math.min(100, town.securityScore + delta));
     Store.saveTown(town);
 
+    if (correct) s.brickTotal = (s.brickTotal || 0) + bricks;   // 결과 화면 보상 카드용
     s.answered = { given: given, correct: correct, seconds: seconds, coins: coins, patched: patched, delta: delta,
       combo: correct ? s.combo : 0, comboBonus: correct ? comboBonus : 0, bricks: correct ? bricks : 0, at: Date.now() };
     render();
@@ -1061,7 +1094,7 @@
     var events = mergeEvents(s.events);
     if (streak) events.unshift({ type: 'streak', streak: streak.streak, bonus: streak.bonus });
     if ((s.bestCombo || 0) >= 3) events.unshift({ type: 'combo', best: s.bestCombo, perfect: perfect });
-    state.result = { opts: s.opts, pass: pass, need: need, total: s.questions.length, correct: s.correct, coins: s.coins, score: s.score + (streak ? streak.bonus : 0), events: events };
+    state.result = { opts: s.opts, pass: pass, need: need, total: s.questions.length, correct: s.correct, coins: s.coins, bricks: s.brickTotal || 0, bestCombo: s.bestCombo || 0, score: s.score + (streak ? streak.bonus : 0), events: events };
     state.session = null;
     go('result');
   }
@@ -1079,6 +1112,56 @@
     return out;
   }
 
+  /* ---------- 결과 연출: 도장 · 별 · 색종이 · 숫자 올라가기 ---------- */
+  function motionOff() { return !!settings().reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function stamp(text, win) {
+    return h('div', { class: 'stamp ' + (win ? 'win' : 'lose'), 'aria-hidden': 'true' }, h('span', null, text));
+  }
+  function starRow(lit) {
+    var row = h('div', { class: 'result-stars', role: 'img', 'aria-label': '별 ' + lit + '개' });
+    for (var i = 0; i < 3; i++) row.appendChild(h('span', { class: i < lit ? 'on' : 'off', style: { animationDelay: (0.35 + i * 0.22) + 's' } }, '★'));
+    return row;
+  }
+  function confetti() {
+    if (motionOff()) return null;
+    var box = h('div', { class: 'confetti', 'aria-hidden': 'true' });
+    var colors = ['#F2907F', '#FFE48F', '#8CC084', '#DCD3F4', '#FFC3A0', '#A8D8EA'];
+    for (var i = 0; i < 26; i++) {
+      box.appendChild(h('i', { style: {
+        left: (Math.random() * 100) + '%', background: colors[i % colors.length],
+        animationDelay: (Math.random() * 1.2) + 's', animationDuration: (2.2 + Math.random() * 1.6) + 's',
+        width: (6 + Math.random() * 5) + 'px', height: (9 + Math.random() * 6) + 'px'
+      } }));
+    }
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 4200);   // 한 번만 내리고 사라진다
+    return box;
+  }
+  // 보상 숫자가 0부터 톡톡 올라간다 (효과 줄이기면 바로 최종값)
+  function countUp(el, to, prefix) {
+    el.textContent = prefix + to;
+    if (motionOff() || !to) return el;
+    var start = null, dur = 700;
+    el.textContent = prefix + '0';
+    requestAnimationFrame(function step(t) {
+      if (!el.isConnected && start !== null) return;
+      if (start === null) start = t;
+      var p = Math.min(1, (t - start) / dur);
+      el.textContent = prefix + Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    });
+    return el;
+  }
+  function rewardCard(icon, value, label, cls) {
+    var num = h('b');
+    if (typeof value === 'number') countUp(num, Math.abs(value), value < 0 ? '−' : '+'); else num.textContent = value;
+    return h('div', { class: 'stat reward ' + (cls || '') }, h('span', { class: 'r-ic', 'aria-hidden': 'true' }, icon), num, h('span', null, label));
+  }
+  function comboMeter(best, total) {
+    var cells = h('div', { class: 'combo-meter', 'aria-hidden': 'true' });
+    for (var i = 1; i <= total; i++) cells.appendChild(h('i', { class: (i <= best ? 'on' : '') + (i === 3 || i === 5 ? ' mark' : '') + (i === best && best >= 3 ? ' fire' : '') }));
+    return cells;
+  }
+
   /* ---------- 결과 ---------- */
   function renderResult() {
     var r = state.result;
@@ -1087,17 +1170,27 @@
     var town = Store.loadTown();
     var good = r.pass;   // 통과하면 지킴이가 웃는다
     var buddy = UI.characterInfo(town.character);
-    frag.appendChild(h('div', { class: 'result-hero' + (good ? ' win' : '') },
-      h('div', { class: 'hero-art' }, art(good ? 'shieldBig' : 'hackers', 'hero-shield'), UI.character(buddy.key, good ? 'happy' : 'sad', 'hero-char')),
+    // 별: 통과 1개 · 9개 이상 2개 · 전부 3개
+    var lit = !good ? 0 : r.correct === r.total ? 3 : r.correct >= r.total - 1 ? 2 : 1;
+    if (good) { var cf = confetti(); if (cf) frag.appendChild(cf); }
+    frag.appendChild(h('div', { class: 'result-hero' + (good ? ' win' : ' lose') },
+      h('div', { class: 'hero-art' }, art(good ? 'shieldBig' : 'hackers', 'hero-shield'), UI.character(buddy.key, good ? 'happy' : 'sad', 'hero-char'),
+        stamp(good ? (lit === 3 ? '완벽!' : '통과!') : '아쉬워요', good)),
+      starRow(lit),
       h('h1', null, good ? '점검 통과!' : '점검 실패'),
       h('p', null, (good ? r.need + '개 이상 맞혀 통과했어요. ' : '통과 기준 ' + r.need + '개에 못 미쳤어요. ') +
         (r.correct === r.total ? '마을이 빈틈없이 단단해졌어요'
         : good ? '마을이 조금 더 단단해졌어요'
         : josa(buddy.name, '이', '가') + ' 걱정하고 있어요. 다시 도전해요'))));
-    frag.appendChild(h('div', { class: 'stats' },
-      h('div', { class: 'stat' }, h('b', null, r.correct + '/' + r.total), h('span', null, '맞힌 문제')),
-      h('div', { class: 'stat' }, h('b', null, '+' + r.coins), h('span', null, '코인')),
-      h('div', { class: 'stat' }, h('b', null, (r.score >= 0 ? '+' : '') + r.score), h('span', null, '보안 점수'))));
+    frag.appendChild(h('div', { class: 'stats rewards' },
+      rewardCard('✔', r.correct + '/' + r.total, '맞힌 문제', 'r-check'),
+      rewardCard(h('span', { class: 'coin' }), r.coins, '코인', 'r-coin'),
+      rewardCard('🧱', r.bricks || 0, '벽돌', 'r-brick'),
+      rewardCard(art('shield'), r.score, '보안 점수', r.score < 0 ? 'r-shield minus' : 'r-shield')));
+    if (r.bestCombo >= 1) frag.appendChild(h('section', { class: 'card combo-card' },
+      h('div', { class: 'row' }, h('b', { class: 'card-title', style: { margin: 0 } }, '최고 연속 정답 ' + r.bestCombo),
+        h('span', { class: 'muted' }, r.bestCombo >= 5 ? '5연속 보너스 +5' : r.bestCombo >= 3 ? '3연속 보너스 +2' : '3연속부터 보너스')),
+      comboMeter(r.bestCombo, r.total)));
 
     var list = h('ul', { class: 'changes' });
     var vulns = r.events.filter(function (e) { return e.type === 'vuln'; });
@@ -1332,11 +1425,13 @@
     var r = state.raidResult;
     var buddy = UI.characterInfo(Store.loadTown().character);
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('div', { class: 'result-hero' + (r.win ? ' win' : '') },
-      h('div', { class: 'hero-art' }, art(r.win ? 'shieldBig' : 'hackers', 'hero-shield'), UI.character(buddy.key, r.win ? 'happy' : 'sad', 'hero-char')),
+    if (r.win) { var cf = confetti(); if (cf) frag.appendChild(cf); }
+    frag.appendChild(h('div', { class: 'result-hero' + (r.win ? ' win' : ' lose') },
+      h('div', { class: 'hero-art' }, art(r.win ? 'shieldBig' : 'hackers', 'hero-shield'), UI.character(buddy.key, r.win ? 'happy' : 'sad', 'hero-char'),
+        stamp(r.win ? '방어!' : '뚫렸어요', r.win)),
       h('h1', null, r.win ? '방어 성공!' : '방어 실패'),
       h('p', null, (r.win ? josa(r.gang, '을', '를') + ' 막아 냈어요' : r.gang + '에게 뚫렸어요' + (r.timedOut ? ' · 시간 초과' : '')) + (r.practice ? ' · 연습이라 마을은 그대로예요' : ''))));
-    frag.appendChild(h('div', { class: 'stats' },
+    frag.appendChild(h('div', { class: 'stats rewards' },
       h('div', { class: 'stat' }, h('b', null, r.blocked + '/' + r.total), h('span', null, '막아낸 공격')),
       h('div', { class: 'stat' }, h('b', null, String(r.need)), h('span', null, '성공 기준')),
       h('div', { class: 'stat' }, h('b', null, r.practice ? '연습' : r.win ? '+' + RAID.winScore : String(RAID.loseScore)), h('span', null, '방패'))));
