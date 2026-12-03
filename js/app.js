@@ -293,7 +293,7 @@
         rule('#E07B39', '🔥', '콤보와 매일 가속', '한 판 안에서 3연속 정답이면 코인 +2, 5연속이면 +5, 전부 맞히면 방패 +' + PERFECT_SHIELD + '. 매일 이어서 풀면 연속 3일부터 정답 벽돌이 2장, 7일부터 3장이 돼서 마을이 더 빨리 자라요.'),
         rule('#D9A93A', '●', '코인과 상점', '정답이면 2코인, 빨리 맞히면 5코인이에요. 코인으로 습격 아이템(방어 방패·시간 연장)을 살 수 있어요.'),
         rule('#F2994A', '☠', '해커 습격', '제한 시간 안에 직접 입력 문제(최대 10개)를 70% 이상 맞히면 방어 성공! 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요.'),
-        rule('#3D7A2C', '⌨', '키보드로 하기', '보기는 숫자키 1~4, 다음 문제는 Enter, 직접 입력은 입력 후 Enter. 버튼 사이는 Tab으로 이동해요.'))));
+        rule('#3D7A2C', '⌨', '키보드로 하기', '보기는 숫자키 1~4, 다음 문제는 Enter나 아무 숫자키, 직접 입력은 입력 후 Enter. 버튼 사이는 Tab으로 이동해요.'))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
     var row = function (what, value, good) {
@@ -828,7 +828,7 @@
     frag.appendChild(h('div', { class: 'row play-status' },
       h('span', null, '맞힌 문제 ', h('b', null, String(s.correct)), ' · 통과 기준 ' + need + '개',
         (s.combo || 0) >= 2 ? h('span', { class: 'combo' }, ' 🔥 ' + s.combo + '콤보') : null),
-      h('span', null, q.type === 'input' ? '입력 후 Enter' : '숫자키 1~4 · Enter 다음')));
+      h('span', null, q.type === 'input' ? '입력 후 Enter' : '숫자키 1~4로 답 · 숫자키나 Enter로 다음')));
 
     frag.appendChild(h('section', { class: 'card' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), h('span', { class: 'tag' }, q.label)),
@@ -867,7 +867,7 @@
               Town.subjectInfo(q.card.subject).building + ' 벽돌 +' + a.bricks + (a.bricks > 1 ? ' (매일 공부 가속)' : '') + ' · 코인 +' + a.coins + ' · 방패 +' + a.delta
             : '오답 노트에 담았어요 · 방패 ' + a.delta))));
       var last = s.index === total - 1;
-      frag.appendChild(h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: last ? finishCheck : nextQuestion }, (last ? '결과 보기' : '다음 문제') + ' (Enter)'));
+      frag.appendChild(h('button', { class: 'btn next-btn', type: 'button', 'data-autofocus': true, onclick: last ? finishCheck : nextQuestion }, (last ? '결과 보기' : '다음 문제') + ' (Enter)'));
     } else {
       s.startedAt = s.startedAt || Date.now();
       timer = setInterval(function () {
@@ -898,7 +898,7 @@
         h('li', null, h('b', null, '보상 '), '정답마다 벽돌 · 코인 2 (' + settings().bonusSeconds + '초 안이면 5)'),
         h('li', null, h('b', null, '콤보 '), '3연속 정답 코인 +2, 5연속 +5, 한 판 전부 정답이면 방패 +' + PERFECT_SHIELD),
         h('li', null, h('b', null, '매일 가속 '), '연속 공부 3일부터 정답 벽돌 2장, 7일부터 3장 · 지금 ' + brickBoost(Store.loadTown()) + '장'),
-        h('li', null, h('b', null, '조작 '), '숫자키 1~4 또는 클릭으로 답하고 Enter로 다음 문제')),
+        h('li', null, h('b', null, '조작 '), '숫자키 1~4 또는 클릭으로 답하고 숫자키나 Enter로 다음 문제')),
       h('div', { class: 'btn-row', style: { marginTop: 0 } },
         h('button', { class: 'btn slim', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '전체 점검 시작'),
         h('button', { class: 'btn slim outline', type: 'button', disabled: !wrongCount, onclick: function () { startCheck({ onlyWrong: true }); } }, '오답만 ' + wrongCount + '개'))));
@@ -963,7 +963,7 @@
     Store.saveTown(town);
 
     s.answered = { given: given, correct: correct, seconds: seconds, coins: coins, patched: patched, delta: delta,
-      combo: correct ? s.combo : 0, comboBonus: correct ? comboBonus : 0, bricks: correct ? bricks : 0 };
+      combo: correct ? s.combo : 0, comboBonus: correct ? comboBonus : 0, bricks: correct ? bricks : 0, at: Date.now() };
     render();
   }
 
@@ -1332,9 +1332,16 @@
     var p = playing();
     if (p && (e.key === 'p' || e.key === 'P' || e.key === 'ㅔ')) { e.preventDefault(); if (p.pausedAt) resume(); else pause(); return; }
     if (p && p.pausedAt) return;   // 멈춘 동안에는 답을 받지 않는다
-    if (state.tab === 'check' && state.session && !state.session.answered && /^[1-4]$/.test(e.key)) {
-      var btn = screen.querySelector('.option[data-key="' + e.key + '"]');
-      if (btn) { e.preventDefault(); btn.click(); }
+    if (state.tab === 'check' && state.session && /^[1-4]$/.test(e.key)) {
+      var s = state.session;
+      if (!s.answered) {
+        var btn = screen.querySelector('.option[data-key="' + e.key + '"]');
+        if (btn) { e.preventDefault(); btn.click(); }
+      } else if (Date.now() - (s.answered.at || 0) > 400) {
+        // 답을 본 뒤 숫자키를 한 번 더 누르면 다음 문제로 (연타로 해설을 건너뛰지 않게 0.4초 뒤부터)
+        var next = screen.querySelector('.next-btn');
+        if (next) { e.preventDefault(); next.click(); }
+      }
     }
   });
 
