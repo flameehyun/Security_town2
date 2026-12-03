@@ -33,6 +33,6 @@
 
 ## 파일
 
-`index.html` 화면 뼈대 · `css/style.css` 스타일·효과 · `js/storage.js` 저장·복구·기록 · `js/bank.js` 기본 문제 72개 · `js/quiz.js` 출제·채점 · `js/town.js` 건물·성장 · `js/ui.js` 화면 도우미 · `js/app.js` 화면과 흐름
+`index.html` 화면 뼈대 · `css/style.css` 스타일·효과 · `js/storage.js` 저장·복구·기록 · `js/bank.js` 기본 문제 72개 · `js/quiz.js` 출제·채점 · `js/town.js` 건물·성장 · `js/ui.js` 화면 도우미 · `js/sound.js` 효과음(Web Audio, 파일 없음) · `js/app.js` 화면과 흐름
 
 사용자 입력은 `textContent`로만 출력(XSS 방지). 서버 전송·비밀값 없음.
