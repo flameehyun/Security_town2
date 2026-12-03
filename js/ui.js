@@ -258,11 +258,11 @@
       return '<svg viewBox="0 0 120 120">' + shadow +
         '<path d="M36 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="#B4C0CA" stroke-width="12"/>' +
         '<path d="M42 30a18 18 0 0 1 12-10" fill="none" stroke="#E3E9EE" stroke-width="4" stroke-linecap="round"/>' +
-        '<ellipse cx="44" cy="108" rx="11" ry="6" fill="#4E9A3A"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#4E9A3A"/>' +
-        '<rect x="20" y="48" width="80" height="60" rx="18" fill="#7BC35A"/>' +
+        '<ellipse cx="44" cy="108" rx="11" ry="6" fill="#4F86C2"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#4F86C2"/>' +
+        '<rect x="20" y="48" width="80" height="60" rx="18" fill="#7DB8EC"/>' +
         '<ellipse cx="38" cy="56" rx="10" ry="4" fill="#fff" fill-opacity=".35"/>' +
         face(60, 70, mood) +
-        '<circle cx="60" cy="94" r="4" fill="#3D7A2C"/><path d="M58 96h4l1.5 8h-7z" fill="#3D7A2C"/></svg>';
+        '<circle cx="60" cy="94" r="4" fill="#2F5E96"/><path d="M58 96h4l1.5 8h-7z" fill="#2F5E96"/></svg>';
     }
     // guard: 동글 방범대원
     return '<svg viewBox="0 0 120 120">' + shadow +

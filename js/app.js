@@ -617,15 +617,16 @@
               state.session = null; state.raid = null; state.result = null; state.editing = false;
               state.onboardChar = 'guard'; state.onboardName = '';
               go('onboard');
-            } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'))
+            } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'),
+            h('button', { class: 'title-link about-link', type: 'button', onclick: openAbout }, '📖 게임 설명 보기'))
         : h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
             h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'),
             // 다른 기기에서 하던 마을이 있으면 새로 만들지 않고 코드로 바로 불러온다
-            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'))));
+            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'),
+            h('button', { class: 'title-link about-link', type: 'button', onclick: openAbout }, '📖 게임 설명 보기'))));
     frag.firstChild.appendChild(h('p', { class: 'save-note' }, '💾 이 브라우저에만 저장돼요 · 로그인 없음 · 다른 기기는 설정의 옮기기 코드로'));
-    frag.appendChild(h('button', { class: 'help-btn', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'));
-    frag.appendChild(creditLine());
+    frag.firstChild.appendChild(creditLine());   // 만든 사람 표기도 같은 흐름 안에 (간격이 들쭉날쭉하지 않게)
     return frag;
   }
 
@@ -1497,6 +1498,12 @@
           h('b', null, sub.name),
           h('span', null, qs.length ? '문제 ' + qs.length + '개' + (vuln ? ' · 오답 ' + vuln : '') : '문제를 추가해 주세요'))));
     });
+    // 빈자리: 분야 추가 (분야 관리로 바로 간다)
+    if (Town.subjects().length < Town.SUBJECT_MAX) {
+      grid.appendChild(h('button', { class: 'subject-btn add-subject', type: 'button', onclick: function () { state.manageSubjects = true; go('note'); } },
+        h('span', { class: 'plus-ic', 'aria-hidden': 'true' }, '+'),
+        h('span', { class: 'subject-text' }, h('b', null, '분야 추가'), h('span', null, '내가 공부하는 분야를 더해요'))));
+    }
     frag.appendChild(grid);
     return frag;
   }
@@ -1713,7 +1720,7 @@
     var icon = h('div', { class: 'shop-item-art', 'aria-hidden': 'true' }, art(SHOP_ART[item.key] || 'shieldBig'));
     var card = h('div', { class: 'modal-card shop-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'shop-title' },
       icon,
-      h('h2', { id: 'shop-title' }, josa(item.name, '을', '를') + ' 살까요?'),
+      h('h2', { id: 'shop-title' }, josa(item.name, '을', '를') + ' 구매할까요?'),
       h('p', { class: 'muted' }, item.desc),
       h('div', { class: 'shop-bill' },
         h('span', null, '가격'), h('b', null, item.price + ' 코인'),
@@ -1721,7 +1728,7 @@
         h('span', null, '보유'), h('b', null, have + ' → ' + (have + 1) + '개')),
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn outline', type: 'button', onclick: closeModal }, '취소'),
-        h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { buyItem(item); } }, '사기 (' + item.price + '코인)')));
+        h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { buyItem(item); } }, '구매 (' + item.price + '코인)')));
     openModal(card);
   }
   function buyItem(item) {
@@ -1934,7 +1941,7 @@
       shop.appendChild(h('div', { class: 'shop-row' },
         h('span', null, h('b', null, item.name + ' · ' + item.price + '코인'), h('span', null, item.desc + ' · 보유 ' + have + '개')),
         have ? h('label', { class: 'use' }, h('input', { type: 'checkbox', checked: !!state.raidUse[item.key], onchange: function (e) { state.raidUse[item.key] = e.target.checked; } }), '이번에 쓰기') : null,
-        h('button', { class: 'mini', type: 'button', disabled: town.coins < item.price, onclick: function () { openShopModal(item); } }, '사기')));
+        h('button', { class: 'mini', type: 'button', disabled: town.coins < item.price, onclick: function () { openShopModal(item); } }, '구매')));
     });
     frag.appendChild(shop);
 

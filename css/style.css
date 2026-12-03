@@ -2511,3 +2511,54 @@ body.raid-mode .eyebrow { color: #FF8A80 !important; }
 .fold:nth-of-type(3) .about-ic { background: #EDE6FA; border-color: #CFC3EE; box-shadow: 0 2px 0 #CFC3EE; }
 .fold:nth-of-type(4) .about-ic { background: #FFE9DC; border-color: #F6C9AE; box-shadow: 0 2px 0 #F6C9AE; }
 .fold:nth-of-type(5) .about-ic { background: #DFF0FA; border-color: #B5D8EC; box-shadow: 0 2px 0 #B5D8EC; }
+
+/* =====================================================================
+   다듬기 (12/3 밤)
+   ① 해 질 녘·밤에는 게임 창·상태 막대가 비치지 않게 (어두운 하늘이 비쳐 회색으로 흐려 보이던 것)
+   ② 홈 간격을 일정한 리듬으로: 그림 → 20 → 알약 → 10 → 설명 → 22 → 버튼 → 12 → 마을 이름 → 6 → 링크들 → 16 → 저장 안내 → 6 → 만든 사람
+   ③ 건물 그림은 모두 칸 높이의 84%로, 위에 같은 여백 (키 큰 그림은 조금 더 작게)
+   ===================================================================== */
+@media (min-width: 1000px) {
+  body.tod-evening:not(.raid-mode) .app, body.tod-night:not(.raid-mode) .app { background: #FFF9EE; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.theme-cyber.tod-evening:not(.raid-mode) .app, body.theme-cyber.tod-night:not(.raid-mode) .app { background: #F2F8FF; }
+  #world.tod-evening .w-hud, #world.tod-night .w-hud { background: rgba(255, 253, 247, .97); }
+}
+.title-screen.hero-style .title-pill { margin-top: 20px; }
+.title-screen.hero-style .tagline { margin: 10px auto 0; }
+.title-screen.hero-style .title-actions { padding-top: 22px; }
+.title-screen.hero-style .btn.big { margin: 0 auto; }
+.title-screen.hero-style .title-sub { margin: 12px 0 0; }
+.title-screen.hero-style .title-link { margin: 6px 0 0; padding: 3px 12px; font-size: 14px; }
+.title-screen.hero-style .about-link { margin-top: 2px; color: var(--ink-soft); font-weight: 700; }
+.title-screen.hero-style .save-note { margin: 16px 0 0; }
+.title-screen.hero-style .credit { margin: 6px 0 0; }
+.title-screen.hero-style ~ .help-btn { display: none; }
+
+.w-art > svg, .tile .art > svg { height: 84%; width: 100%; }
+.w-art > svg[data-art="server"], .tile .art > svg[data-art="server"],
+.w-art > svg[data-art="terminal"], .tile .art > svg[data-art="terminal"] { height: 74%; }
+.w-art > svg[data-art="tower"], .tile .art > svg[data-art="tower"] { height: 80%; }
+.w-art > svg.w-crack, .tile .art > svg[data-art="crack"] { height: 100%; }
+/* 그림마다 위쪽 빈 공간이 달라서 개별로 맞춤 (Lv5 기준 위 여백 약 16px로 통일) */
+.w-art > svg[data-art="port"], .tile .art > svg[data-art="port"] { height: 72%; }
+.w-art > svg[data-art="wall"], .tile .art > svg[data-art="wall"] { height: 78%; }
+.w-art > svg[data-art="tower"], .tile .art > svg[data-art="tower"] { height: 78%; }
+.w-art > svg[data-art="port"], .tile .art > svg[data-art="port"] { height: 77%; }
+.w-art > svg[data-art="wall"], .tile .art > svg[data-art="wall"] { height: 81%; }
+/* 분야별 점검의 '+ 분야 추가' 칸 */
+.subject-btn.add-subject { border-style: dashed; background: rgba(255, 255, 255, .55); box-shadow: none; justify-content: center; color: var(--sage-text); }
+.subject-btn.add-subject .plus-ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 400 24px/1 var(--font-title); border: 2px dashed currentColor; flex-shrink: 0; }
+.w-art > svg[data-art="port"], .tile .art > svg[data-art="port"] { height: 81%; }
+.w-art > svg[data-art="wall"], .tile .art > svg[data-art="wall"] { height: 83%; }
+
+/* 습격 잠김 안내('읍내가 되면 해커가 찾아와요' 등): 어두운 카드로 확실히 구분, 해커는 흰 테두리로 또렷하게 */
+.raid-lock:not(.alert) {
+  background: linear-gradient(180deg, #1B2236, #232C45) !important; border: 2.5px solid #3A4466 !important;
+  box-shadow: 0 5px 0 #121828, 0 0 0 1px rgba(255, 90, 90, .1) !important; color: #C9D0E6 !important;
+}
+.raid-lock:not(.alert) h2 { color: #fff !important; }
+.raid-lock:not(.alert) p { color: #C9D0E6; }
+.raid-lock:not(.alert) .btn.outline { background: #F3F0FF; border-color: #A59CD6; box-shadow: 0 5px 0 #7E76B8; }
+svg[data-art="hackers"] {
+  filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+}
