@@ -1294,3 +1294,10 @@ html { scroll-padding-bottom: 80px; }
   #world.night .w-bubble { background: #FFF1D6; border-color: #0B2215; }
 }
 .bubble.still, .w-bubble.still { animation: none; }
+/* 말풍선: 더 아이보리 + 살짝 비치게 (뒤 풍경이 은은하게 보임) */
+.bubble, .bubble::after { background: rgba(255, 244, 222, .82); }
+.bubble { border-color: rgba(107, 79, 58, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.bubble::after { border-color: rgba(107, 79, 58, .55); }
+#world.night .w-bubble, #world.night .w-bubble::after { background: rgba(255, 240, 210, .86); border-color: rgba(11, 34, 21, .6); }
+/* 휴대폰은 뒤가 짙은 초록이라 덜 비치게 해야 아이보리로 보인다 */
+.m-bubble, .m-bubble::after { background: rgba(255, 246, 228, .93); }
