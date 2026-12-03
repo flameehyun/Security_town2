@@ -2191,3 +2191,27 @@ body.theme-cyber:not(.raid-mode) {
 .scene-bg .sc-spark path { transform-box: fill-box; transform-origin: center; animation: g-twinkle 2.2s ease-in-out infinite; }
 .scene-bg .sc-spark path:nth-child(2) { animation-delay: 1.1s; }
 .title-scene { background: #BFE3F5; }
+
+/* =====================================================================
+   PC 왼쪽 분야 칸: 기본 4개(2줄)+추가 막대를 게임 창 가운데에 두고,
+   분야가 늘면 아래 끝은 그대로 두고 위로 쌓인다 (빈 칸·잠긴 칸은 늘어놓지 않음)
+   블록 높이 = 2줄(144×2 + 간격 14) + 간격 14 + 막대 44 = 360 → 절반 180
+   ===================================================================== */
+@media (min-width: 1000px) {
+  .w-buildings:not(.horizon) {
+    grid-auto-rows: auto;
+    align-content: end;
+    align-content: safe end;
+    padding-bottom: max(12px, calc((100vh - var(--hud-h) - 34px) / 2 - 180px));
+  }
+  .w-buildings:not(.horizon) .w-plot.add-bar {
+    grid-column: 1 / -1; width: auto; height: 44px; flex-direction: row; gap: 8px;
+    border-radius: 14px; font-size: 13.5px;
+  }
+  .w-buildings:not(.horizon) .w-plot.add-bar span { font-size: 12px; }
+  .w-buildings:not(.horizon) .w-plot.add-bar.locked { font-weight: 700; font-size: 12.5px; color: var(--ink-soft); }
+}
+@media (min-width: 1600px) {
+  /* 줄 높이 158 → 블록 158×2 + 14 + 14 + 44 = 388 → 절반 194 */
+  .w-buildings:not(.horizon) { padding-bottom: max(12px, calc((100vh - var(--hud-h) - 34px) / 2 - 194px)); }
+}

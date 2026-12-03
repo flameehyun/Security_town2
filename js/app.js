@@ -490,11 +490,13 @@
           brickDots(town, s.name)));
       });
       // 빈 땅(분야 추가)과 다음 단계에서 열리는 자리
-      for (var e = built.length; e < stage.slots; e++) {
-        row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } }, '+ 빈 땅', h('span', null, '분야를 추가해요')));
-      }
-      for (var l = 0; l < stage.nextSlots - stage.slots; l++) {
-        row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 열림')));
+      // 빈 칸을 늘어놓지 않고, 맨 아래 짧은 막대 하나로만 안내한다 (분야가 늘면 건물 줄이 위로 쌓인다)
+      var free = stage.slots - built.length;
+      if (free > 0) {
+        row.appendChild(h('button', { type: 'button', class: 'w-plot add-bar', onclick: function () { state.manageSubjects = true; go('note'); } },
+          '+ 분야 추가', h('span', null, '빈 땅 ' + free + '칸')));
+      } else if (stage.next) {
+        row.appendChild(h('div', { class: 'w-plot add-bar locked' }, '🔒 ' + stage.next + '에서 ' + (stage.nextSlots - stage.slots) + '칸 더 열려요'));
       }
       world.appendChild(row);
       // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
