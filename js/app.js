@@ -683,7 +683,7 @@
         rule('#6B4F3A', '★', '숙련도 별', '맞힐 때마다 별이 하나씩 늘고(최대 3개), 틀리면 0개가 돼요. 별이 적은 문제가 먼저 나와요.'),
         rule('#E07B39', '🔥', '콤보와 매일 가속', '한 판 안에서 3연속 정답이면 코인 +2, 5연속이면 +5, 전부 맞히면 방패 +' + PERFECT_SHIELD + '. 매일 이어서 풀면 연속 3일부터 정답 벽돌이 2장, 7일부터 3장이 돼서 마을이 더 빨리 자라요.'),
         rule('#D9A93A', '●', '코인과 상점', '정답이면 2코인, 빨리 맞히면 5코인이에요. 코인으로 습격 아이템(방어 방패·시간 연장)을 살 수 있어요.'),
-        rule('#F2994A', '☠', '해커 습격', '제한 시간 안에 직접 입력 문제(최대 10개)를 70% 이상 맞히면 방어 성공! 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요.'),
+        rule('#F2994A', '☠', '해커 습격', '제한 시간 안에 직접 입력 문제(최대 10개)를 70% 이상 맞히면 방어 성공! 해커는 내가 틀렸던 문제와 어려운 문제를 노려요. 실패하면 금 간 건물 1곳이 점거되고, 그 분야 점검에서 한 문제를 맞히면 되찾아요.'),
         rule('#3D7A2C', '⌨', '키보드로 하기', '보기는 숫자키 1~4, 다음 문제는 Enter나 아무 숫자키, 직접 입력은 입력 후 Enter. 버튼 사이는 Tab으로 이동해요.'))));
 
     // 불(연속 공부일)과 방패(보안 점수)가 오르내리는 방법
@@ -1309,8 +1309,18 @@
 
   /* ---------- 점검 ---------- */
   // opts: { subject, onlyWrong }
+  // 내가 고른 출제 범위 (지금 있는 분야만 남김). 비어 있으면 전체에서 무작위
+  function quizRange() {
+    var names = Town.subjects().map(function (s) { return s.name; });
+    return (settings().quizSubjects || []).filter(function (n) { return names.indexOf(n) >= 0; });
+  }
   function startCheck(opts) {
     opts = opts || {};
+    // 분야 하나를 콕 집거나 오답만 푸는 게 아니면, 고른 출제 범위를 따른다
+    if (!opts.subject && !opts.onlyWrong && !opts.subjects) {
+      var range = quizRange();
+      if (range.length) opts = Object.assign({}, opts, { subjects: range });
+    }
     var questions = Quiz.buildSession(opts);
     if (!questions.length) { UI.toast(opts.onlyWrong ? '다시 풀 문제가 없어요' : '이 분야에는 아직 문제가 없어요. 오답 노트에서 문제를 추가해 주세요'); return; }
     state.session = { opts: opts, questions: questions, index: 0, correct: 0, fast: 0, coins: 0, score: 0, events: [],
@@ -1326,7 +1336,7 @@
     var q = s.questions[s.index];
     var total = s.questions.length;
     var pill = h('span', { class: 'pill timer-pill' }, art('timer'), h('span', null, s.bonusSeconds + '초 보너스'));
-    var label = s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : '마을 점검';
+    var label = s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
     frag.appendChild(header(label + ' 중', '점검 ' + (s.index + 1) + ' / ' + total, pill));
     if (s.pausedAt) { frag.appendChild(pausedCard()); return frag; }
     frag.appendChild(h('div', { class: 'bar', style: { marginTop: '-6px', marginBottom: '6px' } },
@@ -1339,7 +1349,7 @@
       h('span', null, q.type === 'input' ? '입력 후 Enter' : '숫자키 1~4로 답 · 숫자키나 Enter로 다음')));
 
     frag.appendChild(h('section', { class: 'card' },
-      h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), h('span', { class: 'tag' }, q.label)),
+      h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), q.card.cert ? h('span', { class: 'tag cert' }, q.card.cert) : null, h('span', { class: 'tag' }, q.label)),
       h('p', { class: 'question', lang: q.lang === 'en' ? 'en' : 'ko' }, q.lang === 'en'
         ? (q.type === 'term' ? 'What does "' + q.prompt + '" mean?' : q.prompt + (q.type === 'meaning' ? ' — which term is this?' : ''))
         : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : '')))));
@@ -1421,6 +1431,40 @@
       h('div', { class: 'btn-row', style: { marginTop: 0 } },
         h('button', { class: 'btn slim', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '전체 점검 시작'),
         h('button', { class: 'btn slim outline', type: 'button', disabled: !wrongCount, onclick: function () { startCheck({ onlyWrong: true }); } }, '오답만 ' + wrongCount + '개'))));
+
+    // 출제 범위: 여러 분야를 골라 점검 (안 고르면 전체에서 무작위)
+    var range = quizRange();
+    var toggle = function (name) {
+      var st = settings();
+      var cur = quizRange();
+      st.quizSubjects = name === null ? [] : (cur.indexOf(name) >= 0 ? cur.filter(function (n) { return n !== name; }) : cur.concat([name]));
+      Store.saveSettings(st);
+      render();
+    };
+    frag.appendChild(h('section', { class: 'card range-card' },
+      h('div', { class: 'row' }, h('h2', { class: 'card-title', style: { margin: 0 } }, '출제 범위'),
+        h('span', { class: 'muted' }, range.length ? range.length + '개 분야에서 출제' : '전체에서 무작위')),
+      h('div', { class: 'range-chips', role: 'group', 'aria-label': '출제 범위 (여러 개 고를 수 있어요)' },
+        h('button', { class: 'chip', type: 'button', 'aria-pressed': String(!range.length), onclick: function () { toggle(null); } }, '전체'),
+        Town.subjects().map(function (sub) {
+          return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(range.indexOf(sub.name) >= 0), onclick: function () { toggle(sub.name); } }, sub.name);
+        })),
+      h('p', { class: 'muted range-hint' }, '여러 개 고를 수 있어요 · 아무것도 안 고르면 전체에서 골고루 · 데이터베이스에는 SQLD 시험 범위 18문제가 들어 있어요')));
+
+    // 추천 분야: 리눅스 명령어 (아직 없으면 한 번에 추가)
+    var subjNames = Town.subjects().map(function (s) { return s.name; });
+    if (subjNames.indexOf('리눅스') < 0) {
+      frag.appendChild(h('section', { class: 'card suggest-card' },
+        h('span', { class: 'suggest-ic', 'aria-hidden': 'true' }, '🐧'),
+        h('div', null, h('b', null, '리눅스 명령어도 공부해 볼까요?'),
+          h('span', { class: 'muted' }, 'ls · grep · chmod · ssh 같은 명령어 18문제 · 마을에 서버 농장이 생겨요')),
+        h('button', { class: 'btn slim', type: 'button', onclick: function () {
+          var err = Town.addSubject('리눅스');
+          if (err) { UI.toast(err); return; }
+          render();
+          UI.toast('리눅스 분야를 추가했어요 · 명령어 18문제가 생겼어요');
+        } }, '추가')));
+    }
 
     frag.appendChild(h('div', { class: 'section-head' }, h('h2', null, '분야별 점검')));
     var grid = h('div', { class: 'subject-grid' });
@@ -1520,7 +1564,7 @@
     var newBadges = checkBadges(town);
     Store.saveTown(town);
     var set = settings();
-    Store.addLog({ at: new Date().toISOString(), mode: 'check', subject: s.opts.onlyWrong ? '오답' : (s.opts.subject || '전체'),
+    Store.addLog({ at: new Date().toISOString(), mode: 'check', subject: s.opts.onlyWrong ? '오답' : (s.opts.subject || (s.opts.subjects ? s.opts.subjects.join('+') : '전체')),
       total: s.questions.length, correct: s.correct, fast: s.fast, seconds: Math.round((Date.now() - s.beganAt) / 1000),
       result: pass ? '성공' : '실패', cause: pass ? '' : '오답 ' + (s.questions.length - s.correct) + '개',
       bestCombo: s.bestCombo || 0, raidSeconds: set.raidSeconds, bonusSeconds: s.bonusSeconds });
@@ -1707,7 +1751,7 @@
   function startRaid(practice) {
     var town = Store.loadTown();
     var status = raidStatus(town);
-    var list = Quiz.pick(Quiz.allQuestions(), RAID.size);
+    var list = Quiz.pickHard(Quiz.allQuestions(), RAID.size);   // 습격은 틀린 적 있는·어려운 문제 위주
     var seconds = settings().raidSeconds;
     var used = [];
     // 고른 아이템을 쓴다
@@ -1743,7 +1787,7 @@
       frag.appendChild(header('경고 · 아직은 조용해요', '해커 습격'));
       frag.appendChild(h('section', { class: 'raid-lock' }, art('hackers'),
         h('h2', null, !st.unlocked ? '읍내가 되면 해커가 찾아와요' : '다음 습격까지 ' + st.daysLeft + '일'),
-        h('p', null, !st.unlocked && lv ? '건물 레벨 합계 ' + lv.have + ' / ' + lv.goal + ' · 마을을 키워서 방어 준비를 하세요.' : '그동안 연습 습격과 오답 노트로 방어벽을 다져요.'),
+        h('p', null, !st.unlocked && lv ? '건물 레벨 합계 ' + lv.have + ' / ' + lv.goal + ' · 마을을 키워서 방어 준비를 하세요.' : '해커는 내가 틀렸던 문제와 어려운 문제를 노려요. 그동안 연습 습격과 오답 노트로 방어벽을 다져요.'),
         h('button', { class: 'btn outline', type: 'button', style: { marginTop: '14px' }, 'data-autofocus': true, onclick: function () { startRaid(true); } }, '연습 습격 해 보기 (보상 없음)')));
     }
 

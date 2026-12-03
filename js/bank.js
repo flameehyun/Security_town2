@@ -170,6 +170,52 @@
     ]
   };
 
+  // SQLD(SQL 개발자) 시험 범위: 데이터베이스 분야에 이어 붙인다 (자격증 표시 'SQLD')
+  // [한글 용어, 한글 설명, 한글 별칭, 영어 용어, 영어 설명, 영어 별칭]
+  var SQLD = [
+    ['엔터티', '업무에 필요하고 관리해야 할 정보를 모은 집합 (예: 고객, 주문)', ['엔티티', 'Entity'], 'Entity', 'A set of information the business needs to manage, such as Customer or Order'],
+    ['속성', '엔터티를 이루는, 더 이상 나눌 수 없는 정보 단위', ['Attribute'], 'Attribute', 'The smallest unit of information that makes up an entity'],
+    ['식별자', '엔터티 안에서 각 인스턴스를 하나씩 구분해 주는 속성', ['Identifier'], 'Identifier', 'The attribute that tells each instance of an entity apart'],
+    ['반정규화', '성능을 위해 일부러 중복을 허용하거나 테이블을 합치는 기법', ['역정규화', 'Denormalization'], 'Denormalization', 'Deliberately allowing duplication or merging tables to improve performance'],
+    ['GROUP BY', '같은 값을 가진 행을 묶어 그룹별로 집계하는 절', ['그룹바이'], 'GROUP BY', 'A clause that groups rows with the same values so they can be aggregated per group'],
+    ['HAVING', 'GROUP BY로 묶은 그룹에 조건을 거는 절', ['해빙'], 'HAVING', 'A clause that filters the groups created by GROUP BY'],
+    ['윈도우 함수', '행을 줄이지 않고 RANK, ROW_NUMBER처럼 행 사이 순위나 누계를 계산하는 함수', ['분석함수', 'Window Function'], 'Window function', 'Functions such as RANK and ROW_NUMBER that compute rankings or running totals without collapsing rows', ['Analytic function']],
+    ['서브쿼리', 'SQL 문 안에 들어 있는 또 다른 SELECT 문', ['부질의', 'Subquery'], 'Subquery', 'A SELECT statement placed inside another SQL statement'],
+    ['UNION ALL', '두 조회 결과를 중복 제거 없이 그대로 합치는 집합 연산자', ['유니온올'], 'UNION ALL', 'A set operator that combines two query results without removing duplicates'],
+    ['NVL', 'NULL이면 지정한 다른 값으로 바꿔 주는 함수', ['ISNULL'], 'NVL', 'A function that replaces NULL with a value you specify', ['ISNULL']],
+    ['계층형 질의', 'START WITH와 CONNECT BY로 부모-자식 관계의 데이터를 조회하는 방법', ['CONNECT BY', '계층쿼리'], 'Hierarchical query', 'Querying parent-child data with START WITH and CONNECT BY', ['CONNECT BY']],
+    ['옵티마이저', 'SQL을 가장 효율적으로 실행할 방법을 정하는 DBMS 구성 요소', ['Optimizer'], 'Optimizer', 'The DBMS component that decides the most efficient way to run a SQL statement'],
+    ['실행 계획', 'SQL을 어떤 순서와 방식으로 처리할지 보여 주는 처리 절차', ['실행계획', 'Execution Plan'], 'Execution plan', 'The step-by-step procedure showing how and in what order a SQL statement will be processed'],
+    ['카디널리티', '관계에서 한쪽 인스턴스 하나에 대응하는 다른 쪽 인스턴스의 수 (1:1, 1:N 등)', ['Cardinality'], 'Cardinality', 'In a relationship, how many instances on one side match one instance on the other (1:1, 1:N and so on)'],
+    ['슈퍼타입', '여러 서브타입이 공통으로 가진 속성을 모아 둔 상위 엔터티', ['Supertype'], 'Supertype', 'A parent entity that holds the attributes several subtypes have in common'],
+    ['CASE 표현식', '조건에 따라 다른 값을 돌려주는 SQL의 IF-THEN-ELSE', ['CASE', 'CASE문'], 'CASE expression', 'SQL\'s IF-THEN-ELSE that returns different values depending on conditions', ['CASE']],
+    ['TRUNCATE', '테이블 구조는 남기고 모든 행을 빠르게 지우는 DDL 명령', ['트렁케이트'], 'TRUNCATE', 'A DDL command that quickly removes every row while keeping the table structure'],
+    ['ROLLUP', 'GROUP BY에서 소계와 총계를 단계적으로 함께 구하는 함수', ['롤업'], 'ROLLUP', 'A GROUP BY function that also produces subtotals and a grand total step by step']
+  ];
+
+  // 리눅스 명령어: 기본 분야가 아니라 '리눅스' 분야를 추가하면 생기는 선택 문제 (건물: 서버 농장)
+  // [명령어, 한글 설명, 영어 설명]
+  var LINUX = [
+    ['ls', '디렉터리 안의 파일과 폴더 목록을 보여 주는 명령', 'Lists the files and folders in a directory'],
+    ['cd', '작업 디렉터리를 옮기는 명령', 'Changes the current working directory'],
+    ['pwd', '지금 있는 디렉터리의 전체 경로를 보여 주는 명령', 'Prints the full path of the current directory'],
+    ['mkdir', '새 디렉터리를 만드는 명령', 'Creates a new directory'],
+    ['rm', '파일이나 디렉터리를 지우는 명령', 'Removes files or directories'],
+    ['cp', '파일이나 디렉터리를 복사하는 명령', 'Copies files or directories'],
+    ['mv', '파일을 옮기거나 이름을 바꾸는 명령', 'Moves or renames files'],
+    ['cat', '파일 내용을 화면에 출력하는 명령', 'Prints the contents of a file to the screen'],
+    ['grep', '파일이나 출력에서 특정 문자열·패턴이 들어 있는 줄을 찾는 명령', 'Finds lines that match a string or pattern in files or output'],
+    ['chmod', '파일의 읽기·쓰기·실행 권한을 바꾸는 명령', 'Changes the read, write and execute permissions of a file'],
+    ['chown', '파일의 소유자와 그룹을 바꾸는 명령', 'Changes the owner and group of a file'],
+    ['sudo', '관리자(root) 권한으로 명령을 실행하는 명령', 'Runs a command with administrator (root) privileges'],
+    ['ps', '실행 중인 프로세스 목록을 보여 주는 명령', 'Shows the list of running processes'],
+    ['kill', '프로세스 번호(PID)로 신호를 보내 프로세스를 끝내는 명령', 'Sends a signal to a process by its PID, usually to stop it'],
+    ['tail', '파일의 끝부분을 보여 주고, -f를 붙이면 로그를 실시간으로 따라가는 명령', 'Shows the end of a file; with -f it follows a log in real time'],
+    ['ssh', '암호화된 연결로 원격 서버에 접속하는 명령', 'Connects to a remote server over an encrypted channel'],
+    ['find', '이름·크기·수정 시간 같은 조건으로 파일을 찾는 명령', 'Finds files by conditions such as name, size or modification time'],
+    ['df', '디스크(파일 시스템)의 사용량과 남은 공간을 보여 주는 명령', 'Shows disk (file system) usage and free space']
+  ];
+
   var PREFIX = { '네트워크': 'net', '클라우드': 'cld', '데이터베이스': 'db', '정보보안': 'sec' };
   var BANK = [];
   Object.keys(RAW).forEach(function (subject) {
@@ -179,6 +225,17 @@
         en: en ? { term: en[0], desc: en[1], alias: en[2] || [] } : null });
     });
   });
+  // SQLD: 기존 데이터베이스 문제 번호(1~18) 다음부터 (기존 진행 기록은 그대로)
+  SQLD.forEach(function (q, i) {
+    BANK.push({ id: 'b-db-' + (19 + i), subject: '데이터베이스', cert: 'SQLD', term: q[0], desc: q[1], alias: q[2] || [],
+      en: { term: q[3], desc: q[4], alias: q[5] || [] } });
+  });
+  // 리눅스: 선택 분야 (분야 목록에 '리눅스'가 있을 때만 출제)
+  LINUX.forEach(function (q, i) {
+    BANK.push({ id: 'b-lnx-' + (i + 1), subject: '리눅스', optional: true, term: q[0], desc: q[1], alias: [],
+      en: { term: q[0], desc: q[2], alias: [] } });
+  });
+  BANK.OPTIONAL_SUBJECTS = ['리눅스'];
 
   window.BANK = BANK;
 })();

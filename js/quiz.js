@@ -22,12 +22,15 @@
     var renames = Store.loadRenames();
     var prog = Store.loadProgress();
     var L = lang();
-    var bank = window.BANK.map(function (b) {
+    // 선택 분야(리눅스 등)의 기본 문제는 그 분야를 추가했을 때만 낸다
+    var names = {};
+    (window.Town ? Town.subjects() : []).forEach(function (s) { names[s.name] = true; });
+    var bank = window.BANK.filter(function (b) { return !b.optional || names[renames[b.subject] || b.subject]; }).map(function (b) {
       var p = prog[b.id] || {};
       var en = b.en;
       var useEn = L === 'en' && en;
       return {
-        id: b.id, bank: true, lang: useEn ? 'en' : 'ko',
+        id: b.id, bank: true, lang: useEn ? 'en' : 'ko', cert: b.cert || null, optional: !!b.optional,
         term: useEn ? en.term : b.term,
         desc: useEn ? en.desc : b.desc,
         alias: useEn ? en.alias.concat([b.term], b.alias) : b.alias.concat(en ? [en.term].concat(en.alias) : []),
@@ -48,6 +51,15 @@
     var rest = shuffle(pool.filter(function (q) { return !q.vulnerable; }))
       .sort(function (a, b) { return a.stars - b.stars; });
     return wrong.concat(rest).slice(0, n);
+  }
+
+  // 습격용: 틀린 적 있는 문제와 어려운 문제 위주로 (조금은 섞어서 매번 똑같지 않게)
+  // 점수 = 지금 오답 +6 · 틀린 횟수×2(최대 8) · 별이 적을수록 +(3-별) · 자격증(SQLD 등) +1 · 무작위 0~2.5
+  function pickHard(pool, n) {
+    return pool.map(function (q) {
+      var score = (q.vulnerable ? 6 : 0) + Math.min(8, (q.wrong || 0) * 2) + (3 - (q.stars || 0)) + (q.cert ? 1 : 0) + Math.random() * 2.5;
+      return { q: q, score: score };
+    }).sort(function (a, b) { return b.score - a.score; }).slice(0, n).map(function (x) { return x.q; });
   }
 
   function normalize(s) { return String(s).toLowerCase().replace(/[\s\-_·]+/g, ''); }
@@ -75,12 +87,13 @@
       options: shuffle(picks.map(function (c) { return { id: c.id, text: c.desc }; })), answerId: card.id };
   }
 
-  // opts: { subject, onlyWrong, size }
+  // opts: { subject, subjects(여러 분야, 비면 전체), onlyWrong, size }
   function buildSession(opts) {
     opts = opts || {};
     var all = allQuestions();
     var pool = all.filter(function (q) {
-      return (!opts.subject || q.subject === opts.subject) && (!opts.onlyWrong || q.vulnerable);
+      var inRange = opts.subject ? q.subject === opts.subject : (opts.subjects && opts.subjects.length ? opts.subjects.indexOf(q.subject) >= 0 : true);
+      return inRange && (!opts.onlyWrong || q.vulnerable);
     });
     return pick(pool, opts.size || ROUND).map(function (c) { return makeQuestion(c, all); });
   }
@@ -129,6 +142,7 @@
     allQuestions: allQuestions,
     lang: lang,
     pick: pick,
+    pickHard: pickHard,
     buildSession: buildSession,
     isCorrect: isCorrect,
     applyResult: applyResult

@@ -105,7 +105,7 @@
   function deleteSubject(name) {
     var list = subjects();
     if (list.length <= 1) return '분야는 하나 이상 있어야 해요.';
-    if (Quiz.allQuestions().some(function (q) { return q.subject === name && q.bank; })) {
+    if (Quiz.allQuestions().some(function (q) { return q.subject === name && q.bank && !q.optional; })) {
       return '기본 문제가 들어 있는 분야는 지울 수 없어요. 이름은 바꿀 수 있어요.';
     }
     if (Store.loadCards().some(function (c) { return c.subject === name; })) {

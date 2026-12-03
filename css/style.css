@@ -2281,3 +2281,15 @@ body.theme-cyber:not(.raid-mode) {
 .title-screen.hero-style ~ .help-btn span { width: 28px; height: 28px; font-size: 16px; }
 @media (max-width: 999px) { .title-hero { aspect-ratio: 1.17; } }
 @media (min-width: 1000px) { .title-screen.hero-style ~ .help-btn { top: 12px; right: 14px; } }
+
+/* 출제 범위 · 추천 분야 · 자격증 태그 */
+.range-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.range-chips .chip { padding: 6px 13px; font-size: 14px; }
+.range-hint { margin: 10px 0 0; font-size: 12.5px; word-break: keep-all; }
+.suggest-card { display: flex; align-items: center; gap: 12px; }
+.suggest-card > div { flex: 1; min-width: 0; }
+.suggest-card b { display: block; font-size: 15px; }
+.suggest-card .muted { display: block; font-size: 12.5px; word-break: keep-all; }
+.suggest-card .btn { width: auto; flex-shrink: 0; margin: 0; padding: 8px 16px; }
+.suggest-ic { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: #EEF5FB; border: 2.5px solid #C9DDEE; }
+.qtags .tag.cert { background: #EDE6FA; color: #6A4FB0; }
