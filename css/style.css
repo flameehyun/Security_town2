@@ -2090,3 +2090,17 @@ body.theme-cyber:not(.raid-mode) {
   .app::-webkit-scrollbar-thumb, .w-buildings::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
   .app:hover::-webkit-scrollbar-thumb, .w-buildings:hover::-webkit-scrollbar-thumb { background: rgba(120, 100, 70, .28); }
 }
+
+/* =====================================================================
+   스크롤 정리 (휴대폰)
+   - 배경 고정(fixed)은 휴대폰에서 스크롤마다 배경을 다시 그려 버벅인다 → 함께 스크롤
+     (하늘 그라데이션은 위쪽 px 기준이라 늘어나지 않는다)
+   - 타이틀 화면이 화면보다 15px 길어 살짝 출렁이던 것 → 화면 높이에 딱 맞춤
+   ===================================================================== */
+@media (max-width: 999px) {
+  body, body.raid-mode,
+  body.theme-sunset:not(.raid-mode), body.theme-blossom:not(.raid-mode),
+  body.theme-mint:not(.raid-mode), body.theme-cyber:not(.raid-mode) { background-attachment: scroll; }
+  .title-screen { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
+  html, body { overscroll-behavior-y: none; }
+}
