@@ -364,6 +364,7 @@
       }
       world.appendChild(row);
       // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
+      var re = currentReaction();   // 점검에서 막 답했으면 지킴이가 반응한다
       // 마을 특색이 생기면 그 분야 건물이 풍경 곳곳에 들어서고, 언덕에 마을 팻말이 선다
       var sp = specialty(town);
       var sa = sp && sp.key !== 'balanced' ? sp.art : null;
@@ -375,9 +376,10 @@
         // 지킴이 뒤 기초 마을: 산으로 구분된 언덕 (배경용)
         h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
         // 습격 중에는 지킴이가 방패를 들고 마을을 지킨다
-        h('span', { class: 'w-guard' + (night ? ' armed' : '') },
-          speechBubble(town, night, 'w-bubble'),
-          UI.character(town.character, 'happy', 'w-char'),
+        h('span', { class: 'w-guard' + (night ? ' armed' : '') + (re ? ' react-' + re.type : '') },
+          re ? h('span', { class: 'bubble w-bubble react-line' }, re.text) : speechBubble(town, night, 'w-bubble'),
+          UI.character(town.character, re ? re.mood : 'happy', 'w-char'),
+          re ? reactDeco(re.type) : null,
           night ? art('shieldSmall', 'w-held-shield') : null),
         night ? h('span', { class: 'w-hackers' }, art('hackers')) : null));
     } else {
@@ -634,6 +636,13 @@
         h('span', null, h('b', null, '효과 줄이기'), h('span', { class: 'muted' }, '흔들림·통통 튀는 캐릭터·알림 움직임을 꺼요')),
         h('input', { type: 'checkbox', class: 'switch', checked: !!s.reduceMotion, onchange: function (e) {
           s.reduceMotion = e.target.checked; Store.saveSettings(s); render();
+        } })),
+      h('label', { class: 'switch-row', style: { marginTop: '12px' } },
+        h('span', null, h('b', null, '효과음'), h('span', { class: 'muted' }, '정답 띵동 · 오답 뿌웅 · 레벨업 · 도장 · 습격 경보 (처음엔 꺼져 있어요)')),
+        h('input', { type: 'checkbox', class: 'switch', checked: !!s.sound, onchange: function (e) {
+          s.sound = e.target.checked; Store.saveSettings(s);
+          if (s.sound && window.Sound) Sound.play('test');
+          UI.toast(s.sound ? '효과음을 켰어요 🔔' : '효과음을 껐어요');
         } }))));
 
     frag.appendChild(h('section', { class: 'card' },
@@ -1105,8 +1114,10 @@
 
     if (s.answered) {
       var a = s.answered;
+      var re = currentReaction();
       frag.appendChild(h('section', { class: 'card feedback' + (a.correct ? '' : ' bad'), role: 'status' },
-        art(a.correct ? 'shieldSmall' : 'warnSmall', 'icon'),
+        h('span', { class: 'react-buddy react-' + re.type, 'aria-hidden': 'true' },
+          UI.character(Store.loadTown().character, re.mood), reactDeco(re.type)),
         h('div', null,
           h('h3', null, a.correct ? '정답! ' + a.seconds + '초 만에 맞혔어요'
             : q.type === 'term' ? '아쉬워요, 초록색 보기가 정답이에요' : '아쉬워요, 정답은 "' + q.card.term + '"'),
@@ -1211,6 +1222,7 @@
     Store.saveTown(town);
 
     if (correct) s.brickTotal = (s.brickTotal || 0) + bricks;   // 결과 화면 보상 카드용
+    sfx(!correct ? 'wrong' : up ? 'levelup' : comboBonus ? 'combo' : 'correct');
     s.answered = { given: given, correct: correct, seconds: seconds, coins: coins, patched: patched, delta: delta,
       combo: correct ? s.combo : 0, comboBonus: correct ? comboBonus : 0, bricks: correct ? bricks : 0, at: Date.now() };
     render();
@@ -1245,6 +1257,7 @@
     if (streak) events.unshift({ type: 'streak', streak: streak.streak, bonus: streak.bonus });
     if ((s.bestCombo || 0) >= 3) events.unshift({ type: 'combo', best: s.bestCombo, perfect: perfect });
     state.result = { opts: s.opts, pass: pass, need: need, total: s.questions.length, correct: s.correct, coins: s.coins, bricks: s.brickTotal || 0, bestCombo: s.bestCombo || 0, score: s.score + (streak ? streak.bonus : 0), events: events };
+    sfx(pass ? 'pass' : 'fail');
     state.session = null;
     go('result');
   }
@@ -1260,6 +1273,31 @@
       } else out.push(e);
     });
     return out;
+  }
+
+  /* ---------- 효과음 (설정에서 켰을 때만) ---------- */
+  function sfx(name) { if (settings().sound && window.Sound) Sound.play(name); }
+
+  /* ---------- 지킴이 리액션: 정답이면 폴짝, 오답이면 땀 삐질, 콤보면 눈이 반짝 ---------- */
+  var REACT_LINES = {
+    happy: ['좋아! 정답이야!', '벽돌 하나 더 쌓았어!', '역시 우리 마을 지킴이!', '완벽해, 이 기세로 가자!'],
+    combo: ['연속 정답! 멈출 수 없어 🔥', '불붙었다! 계속 가자!', '해커들이 벌벌 떨고 있어!'],
+    sad: ['괜찮아, 오답 노트에 적어 뒀어', '아깝다! 다음엔 꼭 맞히자', '틀린 만큼 단단해지는 거야', '이 문제는 다시 만나면 이겨!']
+  };
+  // 지금 점검에서 막 답한 문제가 있으면 그 반응을 알려 준다
+  function currentReaction() {
+    var s = state.session;
+    if (state.tab !== 'check' || !s || !s.answered) return null;
+    var a = s.answered;
+    var type = !a.correct ? 'sad' : a.combo >= 3 ? 'combo' : 'happy';
+    var lines = REACT_LINES[type];
+    var text = (type === 'combo' ? a.combo + '연속! ' : '') + lines[s.index % lines.length];
+    return { type: type, mood: a.correct ? 'happy' : 'sad', text: type === 'combo' ? text.replace(/^(\d+연속! )연속 정답! /, '$1') : text };
+  }
+  function reactDeco(type) {
+    if (type === 'sad') return h('span', { class: 'r-sweat', 'aria-hidden': 'true' });
+    if (type === 'combo') return h('span', { class: 'r-stars', 'aria-hidden': 'true' }, h('i', null, '✦'), h('i', null, '✦'), h('i', null, '🔥'));
+    return h('span', { class: 'r-sparkle', 'aria-hidden': 'true' }, h('i', null, '✦'), h('i', null, '✦'));
   }
 
   /* ---------- 결과 연출: 도장 · 별 · 색종이 · 숫자 올라가기 ---------- */
@@ -1402,6 +1440,7 @@
       practice: practice, gang: status.gang, cards: list, index: 0, blocked: 0, shield: shield, used: used,
       need: Math.ceil(list.length * RAID.pass), seconds: seconds, began: Date.now(), deadline: Date.now() + seconds * 1000, feedback: null
     };
+    sfx('alarm');
     go('raid');
   }
 
@@ -1524,6 +1563,7 @@
     if (!ok && r.shield > 0) { r.shield--; byShield = true; }   // 방어 방패가 오답 1번을 막는다
     if (ok || byShield) r.blocked++;
     r.feedback = { ok: ok || byShield, byShield: byShield };
+    sfx(ok || byShield ? 'block' : 'wrong');
     render();
     setTimeout(function () {
       if (state.raid !== r) return;
@@ -1568,6 +1608,7 @@
     Store.saveTown(town);
     state.raid = null;
     state.raidResult = result;
+    sfx(win ? 'win' : 'fail');
     go('raid');
   }
 

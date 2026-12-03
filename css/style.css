@@ -1955,3 +1955,60 @@ body.theme-cyber:not(.raid-mode) {
   body.theme-cyber #world:not(.night) .w-buildings:not(.horizon) .w-bld { border-color: rgba(169, 205, 238, .9); }
   #bits { z-index: 0; }
 }
+
+/* =====================================================================
+   지킴이 리액션 (점검): 정답 폴짝 · 오답 땀 삐질 · 콤보 눈 반짝
+   ===================================================================== */
+.react-buddy { position: relative; flex-shrink: 0; width: 60px; height: 60px; }
+.react-buddy > svg { width: 100%; height: 100%; display: block; transform-origin: 50% 100%; }
+.react-happy > svg { animation: r-hop .55s cubic-bezier(.3, 1.6, .5, 1) 1; }
+.react-combo > svg { animation: r-hop .5s cubic-bezier(.3, 1.6, .5, 1) 2; filter: drop-shadow(0 0 6px rgba(255, 196, 80, .8)); }
+.react-sad > svg { animation: r-droop .7s ease-in-out 1; }
+@keyframes r-hop { 0% { transform: translateY(0) scale(1, 1); } 20% { transform: translateY(0) scale(1.08, .9); } 50% { transform: translateY(-14px) scale(.95, 1.06); } 80% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+@keyframes r-droop { 0% { transform: none; } 30% { transform: rotate(-6deg) translateY(2px); } 60% { transform: rotate(4deg) translateY(2px); } 100% { transform: translateY(2px); } }
+
+/* 땀방울 */
+.r-sweat {
+  position: absolute; z-index: 2; top: 6%; right: 6%; width: 10px; height: 14px;
+  background: linear-gradient(160deg, #D6F0FF, #7CC6F2); border: 1.5px solid #4FA7DA;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  animation: r-sweat 1.4s ease-in 1 forwards;
+}
+@keyframes r-sweat { 0% { transform: translateY(-4px) scale(.4); opacity: 0; } 25% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(10px); opacity: .9; } }
+
+/* 반짝이 (정답) */
+.r-sparkle i, .r-stars i { position: absolute; z-index: 2; font-style: normal; line-height: 1; color: #F5C64C; text-shadow: 0 0 4px #fff; }
+.r-sparkle i { animation: r-twinkle .9s ease-out 1 forwards; }
+.r-sparkle i:nth-child(1) { top: -2px; left: -2px; font-size: 14px; }
+.r-sparkle i:nth-child(2) { top: 18%; right: -6px; font-size: 11px; animation-delay: .12s; }
+@keyframes r-twinkle { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+/* 콤보: 별이 머리 위를 빙글 */
+.r-stars i { animation: r-orbit 1.6s linear infinite; top: 0; left: 50%; font-size: 13px; }
+.r-stars i:nth-child(2) { animation-delay: -.53s; font-size: 10px; }
+.r-stars i:nth-child(3) { animation-delay: -1.06s; font-size: 13px; text-shadow: none; }
+@keyframes r-orbit {
+  0% { transform: translate(-50%, 0) rotate(0) translateX(26px) rotate(0); }
+  100% { transform: translate(-50%, 0) rotate(360deg) translateX(26px) rotate(-360deg); }
+}
+.feedback { gap: 12px; }
+
+/* PC: 오른쪽 지킴이도 같이 반응 */
+@media (min-width: 1000px) {
+  .w-guard.react-happy .w-char { animation: r-hop .55s cubic-bezier(.3, 1.6, .5, 1) 1; }
+  .w-guard.react-combo .w-char { animation: r-hop .5s cubic-bezier(.3, 1.6, .5, 1) 2; filter: drop-shadow(0 0 10px rgba(255, 196, 80, .8)); }
+  .w-guard.react-sad .w-char { animation: r-droop .7s ease-in-out 1 forwards; }
+  .w-guard .r-sweat { top: 8px; right: 22%; width: 14px; height: 19px; }
+  .w-guard .r-sparkle i:nth-child(1) { top: -4px; left: 6%; font-size: 20px; }
+  .w-guard .r-sparkle i:nth-child(2) { top: 20%; right: 0; font-size: 15px; }
+  .w-guard .r-stars i { top: -6px; font-size: 18px; }
+  .w-guard .r-stars i:nth-child(2) { font-size: 14px; }
+  @keyframes r-orbit-pc { 0% { transform: translate(-50%, 0) rotate(0) translateX(40px) rotate(0); } 100% { transform: translate(-50%, 0) rotate(360deg) translateX(40px) rotate(-360deg); } }
+  .w-guard .r-stars i { animation-name: r-orbit-pc; }
+  .w-bubble.react-line { cursor: default; font-weight: 700; }
+  .w-guard.react-combo .w-bubble.react-line { background: #FFF3C9; border-color: var(--lemon-edge); }
+  .w-guard.react-sad .w-bubble.react-line { background: #EEF5FB; border-color: #B5D3EA; }
+}
+@media (min-width: 1000px) {
+  .w-guard.react-combo .w-bubble.react-line::after { background: #FFF3C9; border-color: var(--lemon-edge); }
+  .w-guard.react-sad .w-bubble.react-line::after { background: #EEF5FB; border-color: #B5D3EA; }
+}
