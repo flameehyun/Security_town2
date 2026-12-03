@@ -25,7 +25,7 @@
   var timer = null;
 
   var SCORE = { correct: 2, patchBonus: 3, wrong: -3 };   // 보안 점수(방패) 변화량
-  var CHECK_PASS = 0.7;   // 점검 한 판: 70% 이상 맞히면 통과(성공), 아니면 실패
+  var CHECK_PASS = 0.5;   // 점검 한 판: 절반(10문제 중 5개) 이상 맞히면 통과(성공), 아니면 실패
   var COMBO_BONUS = { 3: 2, 5: 5 };   // 연속 정답 콤보 보너스 코인 (3연속, 5연속)
   var PERFECT_SHIELD = 3;              // 한 판을 전부 맞히면 방패 +3
 
@@ -156,7 +156,7 @@
   var MISSION_POOL = [
     { id: 'check1', group: 'checks', text: '점검 1판 하기', goal: 1, key: 'checks' },
     { id: 'check2', group: 'checks', text: '점검 2판 하기', goal: 2, key: 'checks' },
-    { id: 'pass1', group: 'pass', text: '점검 통과하기 (7개 이상)', goal: 1, key: 'passes' },
+    { id: 'pass1', group: 'pass', text: '점검 통과하기 (5개 이상)', goal: 1, key: 'passes' },
     { id: 'correct15', group: 'correct', text: '정답 15개 맞히기', goal: 15, key: 'correct' },
     { id: 'combo3', group: 'combo', text: '한 판에 3연속 정답', goal: 3, key: 'combo' },
     { id: 'combo5', group: 'combo', text: '한 판에 5연속 정답', goal: 5, key: 'combo' },
@@ -1676,8 +1676,8 @@
     var town = Store.loadTown();
     var good = r.pass;   // 통과하면 지킴이가 웃는다
     var buddy = UI.characterInfo(town.character);
-    // 별: 통과 1개 · 9개 이상 2개 · 전부 3개
-    var lit = !good ? 0 : r.correct === r.total ? 3 : r.correct >= r.total - 1 ? 2 : 1;
+    // 별: 통과(5개 이상) 1개 · 8개 이상 2개 · 전부 3개
+    var lit = !good ? 0 : r.correct === r.total ? 3 : r.correct >= r.total - 2 ? 2 : 1;
     if (good) { var cf = confetti(); if (cf) frag.appendChild(cf); }
     frag.appendChild(h('div', { class: 'result-hero' + (good ? ' win' : ' lose') },
       h('div', { class: 'hero-art' }, art(good ? 'shieldBig' : 'hackers', 'hero-shield'), UI.character(buddy.key, good ? 'happy' : 'sad', 'hero-char'),
