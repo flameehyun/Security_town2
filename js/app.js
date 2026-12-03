@@ -245,7 +245,8 @@
     { key: 'sky', name: '맑은 하늘', colors: ['#D7ECF4', '#FFF9EE'] },
     { key: 'sunset', name: '노을', colors: ['#FFCDB2', '#FFF1E4'] },
     { key: 'blossom', name: '벚꽃', colors: ['#F8D2DF', '#FFF4F4'] },
-    { key: 'mint', name: '민트 숲', colors: ['#C3EBDA', '#F0FAF2'] }
+    { key: 'mint', name: '민트 숲', colors: ['#C3EBDA', '#F0FAF2'] },
+    { key: 'cyber', name: '사이버 블루', colors: ['#9FD3FF', '#E8F4FF'] }   // 보안 테마: 파란 회로·방패·자물쇠
   ];
   function applyTheme() {
     var key = settings().theme || 'sky';
@@ -256,6 +257,14 @@
       for (var i = 0; i < 14; i++) petals.appendChild(h('i', { style: { left: (i * 7.3 % 100) + '%', animationDelay: (i * 0.9 % 9) + 's', animationDuration: (9 + i % 5) + 's' } }));
       document.body.appendChild(petals);
     } else if (key !== 'blossom' && petals) petals.remove();
+    // 사이버 블루: 0·1과 자물쇠·방패가 천천히 떠오른다
+    var bits = document.getElementById('bits');
+    if (key === 'cyber' && !bits) {
+      bits = h('div', { id: 'bits', 'aria-hidden': 'true' });
+      var glyph = ['0', '1', '1', '0', '🔒', '1', '0', '🛡', '0', '1', '1', '0', '🔑', '1', '0', '1'];
+      for (var j = 0; j < glyph.length; j++) bits.appendChild(h('i', { style: { left: (j * 6.3 + 2) % 100 + '%', animationDelay: (j * 1.3 % 12) + 's', animationDuration: (12 + j % 6) + 's' } }, glyph[j]));
+      document.body.appendChild(bits);
+    } else if (key !== 'cyber' && bits) bits.remove();
   }
 
   /* ---------- 건물 성장 연출 ----------

@@ -1814,14 +1814,14 @@ body.raid-mode {
 .rank-score small { font-family: var(--font-body); font-size: 11px; color: var(--ink-soft); margin-left: 1px; }
 
 /* 테마 고르기 */
-.theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .theme-btn {
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 9px;
   border-radius: 16px; border: 2.5px solid var(--line); background: var(--paper); box-shadow: 0 3px 0 var(--line);
   font: 700 13px var(--font-body); color: var(--ink); cursor: pointer; word-break: keep-all;
 }
 .theme-btn[aria-checked="true"] { border-color: var(--sage-deep); box-shadow: 0 3px 0 var(--sage-deep), 0 0 0 3px rgba(140, 192, 132, .3); }
-.theme-swatch { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line-deep); }
+.theme-swatch { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line-deep); }
 
 /* 테마별 하늘색 (습격 밤은 테마와 상관없이 보랏빛) */
 body.theme-sunset:not(.raid-mode) {
@@ -1874,3 +1874,84 @@ body.theme-mint:not(.raid-mode) {
   .w-townscape.spec .t3, .w-townscape.spec .t5, .w-townscape.spec .t7 { filter: drop-shadow(0 4px 2px rgba(0, 0, 0, .14)) saturate(1.1); }
 }
 .app { z-index: 1; }   /* 꽃잎은 게임 창 뒤로 */
+
+/* =====================================================================
+   사이버 블루 (보안 테마): 차가운 파랑 + 회로 격자 + 떠오르는 0·1·자물쇠
+   버튼·막대·강조색이 모두 파랑으로 바뀌고, 노란 버튼은 '경고등'처럼 남는다
+   ===================================================================== */
+body.theme-cyber {
+  --sage: #5DA9E9; --sage-deep: #3B7FC4; --sage-text: #2C6AA8; --mint: #DDEEFC;
+  --line: #CFE0F0; --line-deep: #AFC8E0; --paper: #FBFDFF; --cream: #F2F8FF; --beige: #FBFDFF;
+  --ink: #2B3A4A; --ink-soft: #66788C;
+}
+body.theme-cyber:not(.raid-mode) {
+  background:
+    linear-gradient(rgba(59, 127, 196, .08) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(59, 127, 196, .08) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(circle at 88% 70px, rgba(255, 255, 255, .9) 0 18px, rgba(140, 210, 255, .45) 19px 40px, transparent 41px),
+    linear-gradient(180deg, #9FD3FF 0, #CFE8FF 220px, #EEF6FF 520px);
+  background-attachment: fixed;
+}
+.theme-cyber .pills .pill:nth-child(2) { background: #DDEEFC; border-color: #A9CDEE; box-shadow: 0 2px 0 #A9CDEE; }
+.theme-cyber .tab.active svg { border-color: #A9CDEE; }
+.theme-cyber .tab svg { stroke: #7C8EA3; }
+.theme-cyber .bar > span { background: repeating-linear-gradient(-45deg, #8CC6F2 0 8px, #5DA9E9 8px 16px); }
+.theme-cyber .bar { background: #E6EFF8; }
+.theme-cyber .input:focus, .theme-cyber .name-group:focus-within { box-shadow: 0 0 0 3px rgba(93, 169, 233, .3); }
+.theme-cyber .theme-btn[aria-checked="true"] { box-shadow: 0 3px 0 var(--sage-deep), 0 0 0 3px rgba(93, 169, 233, .3); }
+.theme-cyber .spec-emoji { border-color: #A9CDEE; box-shadow: 0 3px 0 #A9CDEE; }
+.theme-cyber .goal-chip, .theme-cyber .tag, .theme-cyber .seg, .theme-cyber .g-dots i:not(.on) { background: #E6EFF8; }
+.theme-cyber .rank-row { background: #F1F7FD; }
+.theme-cyber .btn.lemon { box-shadow: 0 5px 0 var(--lemon-edge), 0 0 14px rgba(255, 214, 102, .35); }
+
+/* 마을 격자: 서버실 바닥 같은 파란 격자 */
+.theme-cyber .town {
+  background:
+    linear-gradient(rgba(59, 127, 196, .12) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(59, 127, 196, .12) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #E5F1FC, #D2E6F8);
+  border-color: #A9CDEE; box-shadow: 0 5px 0 #A9CDEE;
+}
+.theme-cyber .tile.locked { border-color: #A9CDEE; color: #4F83B5; }
+/* 건물 받침: 잔디 대신 빛나는 보안 플랫폼 */
+.theme-cyber .g-mound { background: radial-gradient(ellipse at 50% 40%, #CFEAFF, #8CC6F2); box-shadow: 0 0 10px rgba(93, 169, 233, .6), 0 2px 0 rgba(59, 127, 196, .4); }
+.theme-cyber .g-glow { background: radial-gradient(closest-side, rgba(140, 210, 255, .85), rgba(140, 210, 255, 0)); }
+.theme-cyber .grow.lv-5 > svg { filter: drop-shadow(0 0 6px rgba(93, 169, 233, .9)); }
+.theme-cyber .g-flag::after { border-left-color: #3B7FC4; }
+
+/* 떠오르는 0·1·자물쇠 */
+#bits { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+#bits i {
+  position: absolute; bottom: -30px; font: 700 15px ui-monospace, 'Consolas', monospace; font-style: normal;
+  color: rgba(59, 127, 196, .32); animation: bit-rise 14s linear infinite;
+}
+@keyframes bit-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-110vh); opacity: 0; }
+}
+.reduce-motion #bits, .raid-mode #bits { display: none; }
+
+@media (min-width: 1000px) {
+  body.theme-cyber #world:not(.night) {
+    background:
+      linear-gradient(rgba(59, 127, 196, .07) 1px, transparent 1px) 0 0 / 34px 34px,
+      linear-gradient(90deg, rgba(59, 127, 196, .07) 1px, transparent 1px) 0 0 / 34px 34px,
+      linear-gradient(#93CCFA 0%, #CFE6FC 40%, #E6F2FF 52%);
+  }
+  body.theme-cyber #world:not(.night) .w-sun { background: #fff; box-shadow: 0 0 0 14px rgba(140, 210, 255, .45), 0 0 0 32px rgba(140, 210, 255, .2), 0 0 40px rgba(93, 169, 233, .6); }
+  /* 땅: 회로 기판 (청록 + 격자 + 회로선) */
+  body.theme-cyber #world:not(.night) .w-ground {
+    background:
+      linear-gradient(90deg, transparent 0 48%, rgba(255, 255, 255, .35) 48% 49%, transparent 49%) 0 0 / 120px 60px,
+      linear-gradient(transparent 0 48%, rgba(255, 255, 255, .3) 48% 50%, transparent 50%) 0 0 / 180px 90px,
+      radial-gradient(circle, rgba(255, 255, 255, .7) 0 3px, transparent 4px) 0 0 / 120px 90px,
+      linear-gradient(#A8DDD6, #7FC2C4);
+  }
+  body.theme-cyber .w-hud { border-color: rgba(169, 205, 238, .9); box-shadow: 0 5px 0 rgba(169, 205, 238, .8), 0 12px 24px rgba(59, 127, 196, .15); }
+  body.theme-cyber .app { box-shadow: 0 6px 0 rgba(169, 205, 238, .7), 0 0 0 3px rgba(93, 169, 233, .25), 0 20px 44px rgba(59, 127, 196, .18); }
+  body.theme-cyber #world:not(.night) .w-village { filter: hue-rotate(75deg) saturate(.75) brightness(1.05); }
+  body.theme-cyber #world:not(.night) .w-buildings:not(.horizon) .w-bld { border-color: rgba(169, 205, 238, .9); }
+  #bits { z-index: 0; }
+}
