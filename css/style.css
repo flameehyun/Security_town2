@@ -1234,3 +1234,63 @@ html { scroll-padding-bottom: 80px; }
 .credit { margin: 14px 0 0; text-align: center; font-size: 12.5px; color: var(--sand); opacity: .85; }
 .credit a { color: var(--lemon); text-underline-offset: 2px; }
 .title-screen + .help-btn + .credit { margin-top: 6px; }
+
+/* =========================================================
+   지킴이 말풍선 (12/3)
+   PC: 오른쪽 지킴이 머리 위 · 휴대폰: 마을 이름 아래
+   누르면 다른 멘트로 바뀐다
+   ========================================================= */
+.bubble {
+  position: relative;
+  display: block;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink, #2F3B2A);
+  background: #FFF8EA;
+  border: 2px solid #2F3B2A;
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+  animation: bubble-pop .35s ease-out 1;
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  width: 12px; height: 12px;
+  background: #FFF8EA;
+  border: 2px solid #2F3B2A;
+  border-top: 0; border-left: 0;
+}
+.bubble.pop { animation: bubble-pop .35s ease-out 1; }
+.bubble:focus-visible { outline: 3px solid #F6E27A; outline-offset: 2px; }
+@keyframes bubble-pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 휴대폰: 마을 이름 아래, 꼬리는 왼쪽 위 캐릭터 쪽 */
+.m-bubble { flex-basis: 100%; margin: 10px 0 0 6px; max-width: 100%; }
+.m-bubble::after { left: 14px; top: -8px; transform: rotate(-135deg); }
+.town-head { flex-wrap: wrap; }
+
+/* PC: 지킴이 머리 위, 꼬리는 아래 가운데 */
+.w-bubble { display: none; }
+@media (min-width: 1000px) {
+  .w-guard { pointer-events: auto; }
+  .w-bubble {
+    display: block;
+    position: absolute;
+    left: 50%; bottom: calc(100% + 14px);
+    transform: translateX(-50%);
+    width: max-content; max-width: 230px;
+    white-space: normal; word-break: keep-all;
+    font-size: 15px;
+    z-index: 3;
+    animation: bubble-pop-pc .35s ease-out 1;
+  }
+  .w-bubble.pop { animation: bubble-pop-pc .35s ease-out 1; }
+  .w-bubble::after { left: calc(50% - 7px); bottom: -8px; transform: rotate(45deg); }
+  @keyframes bubble-pop-pc { from { transform: translateX(-50%) scale(.85); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+  #world.night .w-bubble { background: #FFF1D6; border-color: #0B2215; }
+}
+.bubble.still, .w-bubble.still { animation: none; }

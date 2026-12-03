@@ -61,6 +61,7 @@
   function go(tab) {
     if (tab !== 'raid') state.raidResult = null;   // 다른 화면으로 가면 습격 결과는 닫는다
     state.showStages = false;                      // 단계 안내는 마을에 들어올 때마다 접힌 채로
+    if (tab !== state.tab) state.bubble = null;    // 화면을 옮기면 지킴이가 새 말을 한다
     state.tab = tab;
     render();
     window.scrollTo(0, 0);
@@ -97,6 +98,68 @@
 
   /* ---------- 넓은 화면: 살아 있는 마을 (배경 + 상태 막대) ---------- */
   var world = document.getElementById('world');
+  /* ---------- 지킴이 말풍선 ----------
+     초보(시골 마을·읍내)는 응원, 능력자(신도시 이상)는 '보안 지킴이가 되어 간다'는 멘트.
+     습격·점거·취약점·연속 공부 같은 지금 상황이 있으면 그 멘트가 섞여 나온다.
+     같은 화면 안에서는 멘트를 유지하고, 탭을 옮기거나 말풍선을 누르면 바뀐다. */
+  var LINES = {
+    rookie: [
+      '오늘도 한 문제씩! 같이 해 보자 💪',
+      '틀려도 괜찮아, 오답 노트가 있잖아',
+      '벽돌 하나하나가 우리 마을이 돼!',
+      '처음엔 다 어려워. 천천히 가 보자',
+      '점검 한 판만 같이 할까?',
+      '모르는 용어, 오늘 내 거로 만들자!'
+    ],
+    pro: [
+      '이 마을, 이제 해커들이 피해 가는 것 같아',
+      '보안 지킴이 다 됐네! 방패가 든든해 🛡️',
+      '취약점 보이면 바로 패치! 역시 프로야',
+      '이 정도면 보안 엔지니어 실력인데?',
+      '우리 마을 방화벽, 오늘도 이상 없음 ✅',
+      '해커들 사이에 소문났대. 여긴 못 뚫는다고'
+    ],
+    master: ['시큐어 시티 시장님, 오늘도 순찰 가요!', '끝까지 키운 마을이야. 정말 대단해!'],
+    raid: ['막아 낸다! 🛡️', '침착하게, 아는 것부터!', '우리 마을은 우리가 지킨다!', '한 문제만 더 맞히면 돼!']
+  };
+  function situationLines(town) {
+    var out = [];
+    if (town.occupied) out.push('☠ 점거된 ' + Town.subjectInfo(town.occupied).building + ', 되찾으러 가자!');
+    if (town.shakenOn === Store.today()) out.push('오늘 습격에 좀 흔들렸지만… 다시 쌓으면 돼!');
+    var all = Quiz.allQuestions();
+    if (Town.built(town).some(function (s) { return Town.vulnerableCards(s.name, all).length; })) out.push('금 간 건물부터 고치자. 오답 노트로 가 볼까?');
+    if (town.streak >= 3) out.push('벌써 ' + town.streak + '일째! 꾸준함이 최고의 방패야');
+    return out;
+  }
+  function pickLine(town, night, fresh) {
+    var step = Town.stage(town).step;
+    var ctx = night ? 'raid' : step <= 2 ? 'rookie' : 'pro';
+    if (!fresh && state.bubble && state.bubble.ctx === ctx) return state.bubble.text;
+    var pool = LINES[ctx].slice();
+    if (ctx === 'pro' && step === 5) pool = pool.concat(LINES.master);
+    if (!night) {
+      var now = situationLines(town);
+      if (now.length && Math.random() < 0.5) pool = now;   // 지금 상황 멘트는 절반 확률로
+    }
+    var prev = state.bubble && state.bubble.text;
+    var choices = pool.filter(function (t) { return t !== prev; });
+    var text = (choices.length ? choices : pool)[Math.floor(Math.random() * (choices.length || pool.length))];
+    state.bubble = { ctx: ctx, text: text };
+    return text;
+  }
+  var bubbleShown = {};   // 말풍선 자리별로 마지막에 보인 멘트 (같은 멘트면 다시 튀지 않게)
+  function speechBubble(town, night, cls) {
+    var text = pickLine(town, night, false);
+    var same = bubbleShown[cls] === text;
+    bubbleShown[cls] = text;
+    var el = h('button', { type: 'button', class: 'bubble ' + cls + (same ? ' still' : ''), 'aria-live': 'polite', title: '눌러서 다른 말 듣기',
+      onclick: function () {
+        el.textContent = bubbleShown[cls] = pickLine(town, night, true);
+        el.classList.remove('still', 'pop'); void el.offsetWidth; el.classList.add('pop');
+      } }, text);
+    return el;
+  }
+
   function renderWorld() {
     if (!world || !window.matchMedia('(min-width: 1000px)').matches) { if (world) world.textContent = ''; return; }
     var town = Store.loadTown();
@@ -158,6 +221,7 @@
         h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
         // 습격 중에는 지킴이가 방패를 들고 마을을 지킨다
         h('span', { class: 'w-guard' + (night ? ' armed' : '') },
+          speechBubble(town, night, 'w-bubble'),
           UI.character(town.character, 'happy', 'w-char'),
           night ? art('shieldSmall', 'w-held-shield') : null),
         night ? h('span', { class: 'w-hackers' }, art('hackers')) : null));
@@ -573,7 +637,9 @@
         h('span', null, townTitle(town))),
       h('div', { class: 'pills' },
         h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
-        h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)))));
+        h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore))),
+      // 휴대폰: 넓은 배경이 없으니 마을 이름 아래 작은 말풍선으로
+      speechBubble(town, false, 'm-bubble')));
 
     // 다음 단계까지: 레벨 합계 막대 + 그 밖의 조건 칩
     if (stage.next) {
