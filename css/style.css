@@ -1723,7 +1723,7 @@ body.raid-mode {
 .r-brick { background: #FFEDE2; border-color: #F6C9AE; box-shadow: 0 4px 0 #F6C9AE; }
 .r-shield { background: #E9F5E4; border-color: #BFDDB5; box-shadow: 0 4px 0 #BFDDB5; }
 .r-shield.minus { background: #FFE9E3; border-color: #F6B6A9; box-shadow: 0 4px 0 #F6B6A9; }
-.coin {
+.r-ic .coin {
   display: inline-block; width: 20px; height: 20px; border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #FFF1B0, #F5C64C 60%, #DCA43A);
   border: 2px solid #C99335; animation: coin-flip 1.4s ease-in-out infinite;
@@ -2115,3 +2115,24 @@ body.theme-cyber:not(.raid-mode) {
     padding-top: 12px; padding-bottom: 12px;
   }
 }
+
+/* 습격 상점의 보유 코인: 작은 금화 + 숫자를 한 줄 배지로 */
+.raid-shop .row { align-items: center; }
+.raid-shop .coin {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;
+  padding: 3px 11px 3px 5px; border-radius: 999px; line-height: 1.2;
+  background: #FFF3C9; border: 2px solid #EFD883; box-shadow: 0 2px 0 #EFD883;
+  font-weight: 700; font-size: 14px; color: #7A5A12;
+}
+.raid-shop .coin::before {
+  content: ''; width: 16px; height: 16px; flex-shrink: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFF1B0, #F5C64C 60%, #DCA43A); border: 1.5px solid #C99335;
+}
+
+/* 습격 대비 팁: 평소(밝은 배경)엔 종이 카드, 습격 중(밤)엔 반투명 흰 칸 */
+.raid-tip { background: var(--paper); border: 2.5px solid var(--line); box-shadow: 0 4px 0 var(--line); color: var(--ink); border-radius: var(--hand); }
+.raid-tip b { color: #C2574A; }
+.tip-next { color: var(--ink-soft); }
+.raid-mode .raid-tip { background: rgba(255, 255, 255, .12); border: 1.5px solid rgba(255, 255, 255, .25); box-shadow: none; color: #F1EDFF; }
+.raid-mode .raid-tip b { color: #FFD6CC; }
+.raid-mode .tip-next { color: #D4CEF2; }
