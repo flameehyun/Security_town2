@@ -77,7 +77,7 @@
     document.body.classList.toggle('no-tabs', !!NO_TABS[state.tab]);
     document.body.classList.toggle('reduce-motion', !!settings().reduceMotion);
     applyTheme();
-    var activeTab = state.tab === 'result' ? 'check' : state.tab === 'rank' ? 'town' : state.tab;
+    var activeTab = state.tab === 'result' ? 'check' : (state.tab === 'rank' || state.tab === 'badges') ? 'town' : state.tab;
     tabs.forEach(function (t) {
       var on = t.dataset.tab === activeTab;
       t.classList.toggle('active', on);
@@ -86,7 +86,7 @@
     document.querySelector('.tab[data-tab="raid"]').classList.toggle('alert', raidStatus(Store.loadTown()).ready);
     var view = {
       title: renderTitle, onboard: renderOnboard, about: renderAbout, settings: renderSettings, records: renderRecords,
-      town: renderTown, rank: renderRank, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid
+      town: renderTown, rank: renderRank, badges: renderBadges, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid
     }[state.tab];
     screen.appendChild(view());
     renderWorld();
@@ -150,6 +150,140 @@
     state.bubble = { ctx: ctx, text: text };
     return text;
   }
+  /* ---------- 오늘의 미션: 날짜마다 3개, 하나에 15코인, 셋 다 하면 +30 ----------
+     같은 날에는 언제 들어와도 같은 미션 (날짜로 섞는다) */
+  var MISSION_COINS = 15, MISSION_ALL_COINS = 30;
+  var MISSION_POOL = [
+    { id: 'check1', group: 'checks', text: '점검 1판 하기', goal: 1, key: 'checks' },
+    { id: 'check2', group: 'checks', text: '점검 2판 하기', goal: 2, key: 'checks' },
+    { id: 'pass1', group: 'pass', text: '점검 통과하기 (7개 이상)', goal: 1, key: 'passes' },
+    { id: 'correct15', group: 'correct', text: '정답 15개 맞히기', goal: 15, key: 'correct' },
+    { id: 'combo3', group: 'combo', text: '한 판에 3연속 정답', goal: 3, key: 'combo' },
+    { id: 'combo5', group: 'combo', text: '한 판에 5연속 정답', goal: 5, key: 'combo' },
+    { id: 'fix2', group: 'fix', text: '오답 노트 2개 고치기', goal: 2, key: 'patches' },
+    { id: 'fast3', group: 'fast', text: '보너스 시간 안에 3개 맞히기', goal: 3, key: 'fast' },
+    { id: 'subject', group: 'subject', text: '', goal: 1, key: 'subject' }
+  ];
+  function seeded(str) {   // 날짜 문자열 → 0~1 사이 수를 차례로 내놓는 작은 난수
+    var x = 0;
+    for (var i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) % 2147483647;
+    return function () { x = (x * 48271) % 2147483647; return x / 2147483647; };
+  }
+  function todayMissions(town) {
+    var today = Store.today();
+    if (town.missions && town.missions.date === today && Array.isArray(town.missions.list)) return town.missions;
+    var rnd = seeded(today);
+    var pool = MISSION_POOL.slice().sort(function () { return rnd() - 0.5; });
+    var used = {}, list = [];
+    var built = Town.built(town);
+    pool.forEach(function (m) {
+      if (list.length >= 3 || used[m.group]) return;
+      if (m.id === 'fix2' && !Quiz.allQuestions().some(function (q) { return q.vulnerable; })) return;   // 고칠 문제가 없으면 빼기
+      if (m.id === 'subject' && !built.length) return;
+      used[m.group] = true;
+      var item = { id: m.id, key: m.key, text: m.text, goal: m.goal, have: 0, done: false };
+      if (m.id === 'subject') { item.subject = built[Math.floor(rnd() * built.length)].name; item.text = item.subject + ' 점검 1판 하기'; }
+      list.push(item);
+    });
+    town.missions = { date: today, list: list, allDone: false };
+    return town.missions;
+  }
+  // 한 판이 끝날 때 미션을 채운다. 새로 끝낸 미션 목록을 돌려준다 (코인은 여기서 바로 준다)
+  function progressMissions(town, d) {
+    var ms = todayMissions(town), done = [];
+    ms.list.forEach(function (m) {
+      if (m.done) return;
+      if (m.key === 'combo') m.have = Math.max(m.have, d.combo || 0);
+      else if (m.key === 'subject') m.have += d.subject === m.subject ? 1 : 0;
+      else m.have += d[m.key] || 0;
+      if (m.have >= m.goal) { m.have = m.goal; m.done = true; town.coins += MISSION_COINS; done.push({ text: m.text, coins: MISSION_COINS }); }
+    });
+    if (!ms.allDone && ms.list.length && ms.list.every(function (m) { return m.done; })) {
+      ms.allDone = true; town.coins += MISSION_ALL_COINS;
+      town.stats = town.stats || {}; town.stats.missionAll = (town.stats.missionAll || 0) + 1;
+      done.push({ text: '오늘의 미션 모두 완료!', coins: MISSION_ALL_COINS, all: true });
+    }
+    return done;
+  }
+
+  /* ---------- 업적 도감: 조건을 채우면 배지를 얻고, 하나를 대표 칭호로 단다 ---------- */
+  var BADGES = [
+    { id: 'first_check', icon: '🔰', name: '새내기 점검원', hint: '점검 1판 끝내기', test: function (t) { return st(t).checks >= 1; } },
+    { id: 'first_pass', icon: '✅', name: '첫 통과', hint: '점검 처음 통과하기', test: function (t) { return st(t).passes >= 1; } },
+    { id: 'perfect', icon: '💯', name: '빈틈없는 점검', hint: '한 판 10문제 모두 맞히기', test: function (t) { return st(t).perfects >= 1; } },
+    { id: 'combo5', icon: '🔥', name: '다섯 연속', hint: '한 판에 5연속 정답', test: function (t) { return st(t).bestCombo >= 5; } },
+    { id: 'combo10', icon: '☄️', name: '멈출 수 없는 지킴이', hint: '한 판에 10연속 정답', test: function (t) { return st(t).bestCombo >= 10; } },
+    { id: 'patch10', icon: '🩹', name: '패치 장인', hint: '오답 노트 문제 10번 고치기', test: function (t) { return st(t).patches >= 10; } },
+    { id: 'streak3', icon: '📅', name: '사흘 연속', hint: '3일 연속 공부하기', test: function (t) { return (t.streak || 0) >= 3; } },
+    { id: 'streak7', icon: '🗓️', name: '일주일 지킴이', hint: '7일 연속 공부하기', test: function (t) { return (t.streak || 0) >= 7; } },
+    { id: 'streak30', icon: '🏆', name: '한 달 지킴이', hint: '30일 연속 공부하기', test: function (t) { return (t.streak || 0) >= 30; } },
+    { id: 'raid1', icon: '🛡️', name: '첫 습격 방어', hint: '해커 습격 처음 막아 내기', test: function (t) { return (t.raidWins || 0) >= 1; } },
+    { id: 'raid3', icon: '🏯', name: '철벽 수비대', hint: '해커 습격 3번 막아 내기', test: function (t) { return (t.raidWins || 0) >= 3; } },
+    { id: 'lv5', icon: '⭐', name: '첫 Lv5 건물', hint: '건물 하나를 Lv5까지 키우기', test: function (t) { return Town.built(t).some(function (s) { return Town.building(t, s.name).level >= 5; }); } },
+    { id: 'spec', icon: '🧭', name: '마을 특색 발견', hint: '한 분야 건물을 Lv2까지 키워 특색 만들기', test: function (t) { return !!specialty(t); } },
+    { id: 'stage2', icon: '🏘️', name: '읍내 입성', hint: '마을을 읍내로 키우기', test: function (t) { return Town.stage(t).step >= 2; } },
+    { id: 'stage3', icon: '🏢', name: '신도시 개발자', hint: '마을을 신도시로 키우기', test: function (t) { return Town.stage(t).step >= 3; } },
+    { id: 'stage4', icon: '🌇', name: '스마트 시티 설계자', hint: '마을을 스마트 시티로 키우기', test: function (t) { return Town.stage(t).step >= 4; } },
+    { id: 'stage5', icon: '🏰', name: '시큐어 시티 시장', hint: '마을을 시큐어 시티로 완성하기', test: function (t) { return Town.stage(t).step >= 5; } },
+    { id: 'mission_all', icon: '🎯', name: '미션 올클리어', hint: '하루 미션 3개 모두 끝내기', test: function (t) { return st(t).missionAll >= 1; } },
+    { id: 'rank1', icon: '👑', name: '이웃 마을 1등', hint: '이웃 마을 순위 1위 하기', test: function (t) { return neighborBoard(t).rank === 1; } }
+  ];
+  function st(town) {
+    var s = town.stats || {};
+    return { checks: s.checks || 0, passes: s.passes || 0, perfects: s.perfects || 0, bestCombo: s.bestCombo || 0, patches: s.patches || 0, missionAll: s.missionAll || 0 };
+  }
+  // 새로 얻은 배지를 town에 적고 목록을 돌려준다 (저장은 부르는 쪽에서)
+  function checkBadges(town) {
+    town.badges = town.badges || {};
+    var got = [];
+    BADGES.forEach(function (b) {
+      if (town.badges[b.id]) return;
+      var ok = false;
+      try { ok = b.test(town); } catch (e) { ok = false; }
+      if (ok) { town.badges[b.id] = Store.today(); got.push(b); }
+    });
+    if (got.length && !town.title) town.title = got[0].id;   // 첫 배지는 자동으로 대표 칭호
+    return got;
+  }
+  function badgeById(id) { for (var i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) return BADGES[i]; return null; }
+  function announceBadges(got) {
+    if (!got.length) return;
+    setTimeout(function () {
+      UI.toast('🏅 업적 달성! ' + got.map(function (b) { return b.icon + ' ' + b.name; }).join(', '));
+      sfx('reward');
+    }, 450);
+  }
+
+  function renderBadges() {
+    var town = Store.loadTown();
+    var have = BADGES.filter(function (b) { return town.badges && town.badges[b.id]; }).length;
+    var frag = document.createDocumentFragment();
+    frag.appendChild(backButton('마을', 'town'));
+    frag.appendChild(header('업적 ' + have + ' / ' + BADGES.length, '업적 도감'));
+    var cur = badgeById(town.title);
+    frag.appendChild(h('section', { class: 'card title-card' },
+      h('span', { class: 'title-badge', 'aria-hidden': 'true' }, cur ? cur.icon : '🏅'),
+      h('div', null, h('span', { class: 'spec-label' }, '대표 칭호'),
+        h('b', null, cur ? cur.name : '아직 없어요'),
+        h('span', { class: 'muted' }, '얻은 배지를 누르면 대표 칭호로 달 수 있어요'))));
+    var grid = h('div', { class: 'badge-grid' });
+    BADGES.forEach(function (b) {
+      var got = town.badges && town.badges[b.id];
+      var on = town.title === b.id;
+      grid.appendChild(h('button', {
+        class: 'badge-sticker' + (got ? ' got' : ' locked') + (on ? ' on' : ''), type: 'button', disabled: !got,
+        'aria-pressed': got ? String(on) : null,
+        'aria-label': got ? b.name + ' · ' + got + ' 획득' + (on ? ' · 대표 칭호' : ' · 누르면 대표 칭호로') : '잠김 · ' + b.hint,
+        onclick: function () { var t = Store.loadTown(); t.title = b.id; Store.saveTown(t); render(); UI.toast(b.icon + ' ' + b.name + ' 칭호를 달았어요'); }
+      },
+        h('span', { class: 'b-icon', 'aria-hidden': 'true' }, got ? b.icon : '🔒'),
+        h('b', null, got ? b.name : '???'),
+        h('span', null, got ? got.slice(5).replace('-', '/') + ' 획득' : b.hint)));
+    });
+    frag.appendChild(h('section', { class: 'card' }, grid));
+    return frag;
+  }
+
   /* ---------- 마을 특색: 가장 많이 키운 분야를 따라 마을이 분화한다 ----------
      가장 벽돌이 많은 건물이 Lv2 이상이고 2등보다 앞서면 그 분야 마을이 된다.
      1등이 둘 이상이면 '균형 잡힌 마을'. 건물 그림 종류(art)로 정해서 내가 추가한 분야도 특색을 얻는다. */
@@ -909,6 +1043,36 @@
         h('button', { class: 'btn outline', type: 'button', onclick: function () { go('note'); } }, '오답 노트'),
         h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '점검 시작'))));
 
+    // 오늘의 미션
+    var hadMissions = town.missions && town.missions.date === Store.today();
+    var ms = todayMissions(town);
+    var fresh = checkBadges(town);   // 단계·특색·순위처럼 마을 화면에서 확인되는 업적
+    if (!hadMissions || fresh.length) Store.saveTown(town);
+    announceBadges(fresh);
+    var doneCount = ms.list.filter(function (m) { return m.done; }).length;
+    frag.appendChild(h('section', { class: 'card mission-card' + (ms.allDone ? ' all-done' : '') },
+      h('div', { class: 'row' }, h('h2', { class: 'card-title', style: { margin: 0 } }, '🎯 오늘의 미션'),
+        h('span', { class: 'muted' }, doneCount + ' / ' + ms.list.length)),
+      h('ul', { class: 'mission-list' }, ms.list.map(function (m) {
+        return h('li', { class: m.done ? 'done' : '' },
+          h('span', { class: 'm-check', 'aria-hidden': 'true' }, m.done ? '✓' : ''),
+          h('span', { class: 'm-text' }, h('b', null, m.text),
+            h('span', { class: 'm-bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': m.goal, 'aria-valuenow': m.have, 'aria-label': m.text },
+              h('i', { style: { width: Math.min(100, m.have / m.goal * 100) + '%' } }))),
+          h('span', { class: 'm-count' }, m.done ? '+' + MISSION_COINS : m.have + '/' + m.goal));
+      })),
+      h('p', { class: 'muted mission-foot' }, ms.allDone ? '🎉 오늘 미션 올클리어! 보너스 +' + MISSION_ALL_COINS + '코인을 받았어요'
+        : '하나에 코인 +' + MISSION_COINS + ' · 셋 다 하면 보너스 +' + MISSION_ALL_COINS + ' · 내일 새 미션이 와요')));
+
+    // 업적 도감 미리보기
+    var haveBadges = BADGES.filter(function (b) { return town.badges && town.badges[b.id]; }).length;
+    var curTitle = badgeById(town.title);
+    frag.appendChild(h('button', { class: 'card rank-peek badge-peek', type: 'button', onclick: function () { go('badges'); } },
+      h('span', { class: 'title-badge small', 'aria-hidden': 'true' }, curTitle ? curTitle.icon : '🏅'),
+      h('span', { class: 'rank-peek-text' }, h('b', null, '업적 도감 ' + haveBadges + ' / ' + BADGES.length),
+        h('span', { class: 'muted' }, curTitle ? '대표 칭호 · ' + curTitle.name : '배지를 모아 대표 칭호를 달아요')),
+      h('span', { class: 'rank-go', 'aria-hidden': 'true' }, '›')));
+
     // 이웃 마을 순위 미리보기
     var board = neighborBoard(town);
     frag.appendChild(h('button', { class: 'card rank-peek', type: 'button', onclick: function () { go('rank'); } },
@@ -1245,10 +1409,21 @@
     var streak = Store.markStudied(town);
     var perfect = s.correct === s.questions.length && s.questions.length >= Quiz.ROUND;   // 한 판 전부 정답
     if (perfect) { town.securityScore = Math.min(100, town.securityScore + PERFECT_SHIELD); s.score += PERFECT_SHIELD; }
-    Store.saveTown(town);
-    var set = settings();
     var need = Math.ceil(s.questions.length * CHECK_PASS);
     var pass = s.correct >= need;
+    // 누적 기록(업적용) · 오늘의 미션 · 업적
+    var patches = s.events.filter(function (e) { return e.type === 'patch'; }).length;
+    var stats = town.stats = town.stats || {};
+    stats.checks = (stats.checks || 0) + 1;
+    stats.passes = (stats.passes || 0) + (pass ? 1 : 0);
+    stats.perfects = (stats.perfects || 0) + (perfect ? 1 : 0);
+    stats.bestCombo = Math.max(stats.bestCombo || 0, s.bestCombo || 0);
+    stats.patches = (stats.patches || 0) + patches;
+    var missionDone = progressMissions(town, { checks: 1, passes: pass ? 1 : 0, correct: s.correct, combo: s.bestCombo || 0,
+      patches: patches, fast: s.fast, subject: s.opts.subject || null });
+    var newBadges = checkBadges(town);
+    Store.saveTown(town);
+    var set = settings();
     Store.addLog({ at: new Date().toISOString(), mode: 'check', subject: s.opts.onlyWrong ? '오답' : (s.opts.subject || '전체'),
       total: s.questions.length, correct: s.correct, fast: s.fast, seconds: Math.round((Date.now() - s.beganAt) / 1000),
       result: pass ? '성공' : '실패', cause: pass ? '' : '오답 ' + (s.questions.length - s.correct) + '개',
@@ -1256,6 +1431,9 @@
     var events = mergeEvents(s.events);
     if (streak) events.unshift({ type: 'streak', streak: streak.streak, bonus: streak.bonus });
     if ((s.bestCombo || 0) >= 3) events.unshift({ type: 'combo', best: s.bestCombo, perfect: perfect });
+    missionDone.forEach(function (m) { events.unshift({ type: 'mission', text: m.text, coins: m.coins, all: !!m.all }); });
+    newBadges.forEach(function (b) { events.unshift({ type: 'badge', badge: b.id }); });
+    if (missionDone.length || newBadges.length) setTimeout(function () { sfx('reward'); }, 650);
     state.result = { opts: s.opts, pass: pass, need: need, total: s.questions.length, correct: s.correct, coins: s.coins, bricks: s.brickTotal || 0, bestCombo: s.bestCombo || 0, score: s.score + (streak ? streak.bonus : 0), events: events };
     sfx(pass ? 'pass' : 'fail');
     state.session = null;
@@ -1396,6 +1574,13 @@
         h('div', null, h('b', null, '패치 완료 · ' + name), h('span', null, josa(e.term, '을', '를') + ' 다시 맞혔어요'))));
       if (e.type === 'freed') list.appendChild(h('li', null, h('span', { class: 'ic patch', 'aria-hidden': 'true' }, '⚑'),
         h('div', null, h('b', null, name + ' 되찾음'), h('span', null, '해커를 몰아냈어요'))));
+      if (e.type === 'mission') list.appendChild(h('li', { class: 'ev-mission' }, h('span', { class: 'ic mission', 'aria-hidden': 'true' }, e.all ? '🎉' : '🎯'),
+        h('div', null, h('b', null, e.all ? e.text : '미션 완료 · ' + e.text), h('span', null, '코인 +' + e.coins))));
+      if (e.type === 'badge') {
+        var bd = badgeById(e.badge);
+        if (bd) list.appendChild(h('li', { class: 'ev-badge' }, h('span', { class: 'ic badge-ic', 'aria-hidden': 'true' }, bd.icon),
+          h('div', null, h('b', null, '업적 달성 · ' + bd.name), h('span', null, bd.hint + ' · 업적 도감에 붙였어요'))));
+      }
     });
     if (vulns.length) list.appendChild(h('li', null, h('span', { class: 'ic warn', 'aria-hidden': 'true' }, '!'),
       h('div', null, h('b', null, '새 취약점 ' + vulns.length + '개 · 오답 노트에 담았어요'), h('span', null, vulns.map(function (e) { return e.term; }).join(', ')))));
@@ -1605,6 +1790,7 @@
         result.rewards = ['방패 ' + RAID.loseScore + ' · 마을이 흔들려 성벽에 금이 갔어요'].concat(target ? [target.building + ' 점거됨 · 그 분야 점검에서 맞히면 되찾아요'] : []);
       }
     }
+    announceBadges(checkBadges(town));   // 첫 방어·철벽 수비대 등
     Store.saveTown(town);
     state.raid = null;
     state.raidResult = result;

@@ -2012,3 +2012,60 @@ body.theme-cyber:not(.raid-mode) {
   .w-guard.react-combo .w-bubble.react-line::after { background: #FFF3C9; border-color: var(--lemon-edge); }
   .w-guard.react-sad .w-bubble.react-line::after { background: #EEF5FB; border-color: #B5D3EA; }
 }
+
+/* =====================================================================
+   오늘의 미션 · 업적 도감
+   ===================================================================== */
+.mission-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.mission-list li { display: flex; align-items: center; gap: 10px; }
+.m-check {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center;
+  border: 2.5px solid var(--line-deep); background: #fff; color: #fff; font-weight: 700; font-size: 14px;
+}
+.mission-list li.done .m-check { background: var(--sage); border-color: var(--sage-deep); animation: r-twinkle .4s ease-out 1; }
+.m-text { flex: 1; min-width: 0; }
+.m-text b { display: block; font-size: 14.5px; font-weight: 700; word-break: keep-all; }
+.mission-list li.done .m-text b { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, .25); }
+.m-bar { display: block; height: 7px; border-radius: 999px; background: #F1E7D6; margin-top: 4px; overflow: hidden; }
+.m-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #FFD27A, #F5A86A); }
+.mission-list li.done .m-bar i { background: var(--sage); }
+.m-count { flex-shrink: 0; min-width: 38px; text-align: right; font-family: var(--font-title); font-size: 15px; color: var(--ink-soft); }
+.mission-list li.done .m-count { color: #B8892A; }
+.mission-foot { margin: 10px 0 0; font-size: 12.5px; }
+.mission-card.all-done { background: linear-gradient(180deg, #FFFBEA, var(--paper)); border-color: #EFD883; box-shadow: 0 5px 0 #EFD883; }
+.theme-cyber .m-bar { background: #E6EFF8; }
+
+/* 결과 화면의 미션·업적 줄 */
+.changes .ic.mission { background: #FFE9A8; }
+.changes .ic.badge-ic { background: #EDE6FA; font-size: 17px; }
+.ev-badge b { color: #6A4FB0; }
+
+/* 업적 도감 */
+.title-badge {
+  flex-shrink: 0; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 28px;
+  background: radial-gradient(circle at 35% 30%, #FFF6C8, #FFE48F 60%, #F0C95B); border: 3px solid #E0B44A; box-shadow: 0 3px 0 #C99A35;
+}
+.title-badge.small { width: 54px; height: 54px; font-size: 26px; }
+.title-card { display: flex; align-items: center; gap: 12px; }
+.title-card > div { min-width: 0; }
+.title-card b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 20px; }
+.title-card .muted { display: block; font-size: 13px; }
+.badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.badge-sticker {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 9px; min-height: 112px;
+  border-radius: 18px; border: 2.5px solid var(--line); background: var(--paper); box-shadow: 0 3px 0 var(--line);
+  font: inherit; color: var(--ink); text-align: center; cursor: pointer; transition: transform .08s ease;
+}
+.badge-sticker .b-icon {
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 26px;
+  background: #fff; border: 2.5px dashed var(--line-deep);
+}
+.badge-sticker.got .b-icon { border: 2.5px solid #E0B44A; background: radial-gradient(circle at 35% 30%, #FFFDF0, #FFF0B8); box-shadow: 0 2px 0 #E0B44A; }
+.badge-sticker b { font-size: 12.5px; line-height: 1.25; word-break: keep-all; }
+.badge-sticker > span:last-child { font-size: 11px; color: var(--ink-soft); line-height: 1.3; word-break: keep-all; }
+.badge-sticker.locked { cursor: default; opacity: .75; background: #F8F3EA; }
+.badge-sticker.locked .b-icon { filter: grayscale(1); opacity: .6; }
+.badge-sticker.got:hover { transform: translateY(-2px); }
+.badge-sticker.on { border-color: var(--lemon-edge); box-shadow: 0 3px 0 var(--lemon-edge), 0 0 0 3px rgba(255, 228, 143, .5); background: #FFFBEA; }
+.badge-sticker:disabled { color: var(--ink); }
+@media (min-width: 1000px) { .badge-grid { grid-template-columns: repeat(4, 1fr); } }
