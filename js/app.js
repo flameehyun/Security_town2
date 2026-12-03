@@ -494,7 +494,12 @@
       state.bump = null;
       var row = h('div', { class: 'w-buildings', role: 'group', 'aria-label': '내 마을 건물 · 누르면 그 분야 점검' });
       var built = Town.built(town);
-      built.forEach(function (s) {
+      // 단계별 구분선: 그 단계에서 열린 자리 앞에 '🌾 시골 마을'·'🏘️ 읍내'… 선을 둔다
+      var tierAt = function (i) { var prev = 0; for (var k = 0; k < Town.STAGES.length; k++) { var st = Town.STAGES[k]; if (st.slots > prev && i === prev) return st; prev = st.slots; } return null; };
+      var tierLine = function (st) { return h('div', { class: 'w-tier' + (st.step > stage.step ? ' next' : ''), 'aria-hidden': 'true' }, stageIcon(st.step, 'w-tier-ic'), h('span', null, st.name)); };
+      built.forEach(function (s, idx) {
+        var tier = tierAt(idx);
+        if (tier) row.appendChild(tierLine(tier));
         var b = Town.building(town, s.name);
         var vuln = Town.vulnerableCards(s.name, all).length;
         var occupied = town.occupied === s.name;
@@ -509,6 +514,7 @@
       });
       // 건물 뒤에 빈 칸 하나만: 기본 5개 + 빈 칸 1 = 6칸(3줄)이 화면 가운데, 분야가 늘면 위로 쌓인다
       var free = stage.slots - built.length;
+      if (free > 0 && tierAt(built.length)) row.appendChild(tierLine(tierAt(built.length)));   // 새 단계에서 막 열린 빈 자리 앞에도 구분선
       if (free > 0) {
         row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
           h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가', h('span', null, '빈 땅 ' + free + '칸')));
@@ -776,7 +782,8 @@
       Store.saveTown(town);
       state.editing = false;
       go(editing ? 'settings' : 'town');
-      UI.toast(editing ? '저장했어요' : '마을이 생겼어요! 점검으로 첫 벽돌을 쌓아 볼까요?');
+      if (editing) UI.toast('저장했어요');
+      else openWelcome(town);   // 처음 시작: 축하·응원 팝업
     } },
       h('label', { class: 'field', for: 'owner-name' }, h('span', { class: 'on-dark' }, '마을 이름표 (닉네임)'),
         h('span', { class: 'name-group' }, name, h('span', { class: 'name-suffix', id: 'owner-suffix' }, TOWN_SUFFIX))),
@@ -1696,6 +1703,31 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(true); });
   window.addEventListener('resize', function () { hideTip(true); });
   window.addEventListener('scroll', function () { hideTip(true); }, true);
+
+  /* ---------- 처음 시작 환영 팝업: "○○아, 보안 지킴이가 되기로 한 걸 축하해!" ---------- */
+  function callName(name) {   // 이름 뒤에 부르는 말: 받침이 있으면 '아', 없으면 '야' (영문 등은 그대로 '님')
+    var code = name.charCodeAt(name.length - 1) - 0xAC00;
+    if (code < 0 || code > 11171) return name + '님';
+    return name + (code % 28 ? '아' : '야');
+  }
+  function openWelcome(town) {
+    var buddy = UI.characterInfo(town.character);
+    var name = ownerOf(town) || '지킴이';
+    var cf = confetti();
+    var card = h('div', { class: 'modal-card welcome-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'welcome-title' },
+      h('div', { class: 'welcome-art', 'aria-hidden': 'true' }, UI.character(town.character, 'happy'), h('span', { class: 'shop-burst' }, h('i', null, '✦'), h('i', null, '✦'), h('i', null, '✦'))),
+      h('p', { class: 'stamp-line' }, '환영해요!'),
+      h('h2', { id: 'welcome-title' }, callName(name) + ', 보안 지킴이가 되기로 한 걸 축하해! 🎉'),
+      h('p', { class: 'welcome-msg' }, '오늘부터 ' + josa(buddy.name, '이', '가') + ' 함께할게. 한 문제씩 풀 때마다 마을이 자라고, 틀린 문제를 고칠수록 단단해져. 늘 응원해! 💪'),
+      h('ul', { class: 'welcome-steps' },
+        h('li', null, h('b', null, '1'), '점검에서 10문제 풀기 (5개 맞히면 통과)'),
+        h('li', null, h('b', null, '2'), '맞힌 분야 건물에 벽돌이 쌓여요'),
+        h('li', null, h('b', null, '3'), '건물 4개를 지으면 해커가 처음 찾아와요')),
+      h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { closeModal(); sfx('reward'); } }, '좋아, 시작하기!'));
+    openModal(card);
+    if (cf) document.querySelector('.modal-back').appendChild(cf);
+    sfx('pass');
+  }
 
   /* ---------- 상점 구매 팝업: ① 살까요? → ② 구매 완료 (코인이 줄고 아이템이 톡) ---------- */
   var SHOP_ART = { shield: 'shieldBig', time: 'timer' };

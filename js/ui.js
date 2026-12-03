@@ -242,27 +242,44 @@
   function characterSvg(key, mood) {
     var shadow = '<ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" fill-opacity=".12"/>';
     if (key === 'cat') {
+      // 고양이 보안관: 동그란 큰 머리 · 반짝이는 큰 눈 · ω 입 · 민트 방울 목걸이
+      var catEyes = mood === 'sad'
+        ? '<path d="M38 52q7 5 14 0M68 52q7 5 14 0" fill="none" stroke="#3A2C24" stroke-width="3.2" stroke-linecap="round"/><path d="M86 56q-3 6 0 8q3-2 0-8z" fill="#7FB3E6"/>'
+        : '<ellipse cx="45" cy="51" rx="7" ry="8" fill="#3A2C24"/><ellipse cx="75" cy="51" rx="7" ry="8" fill="#3A2C24"/>' +
+          '<circle cx="47.5" cy="47.5" r="2.8" fill="#fff"/><circle cx="77.5" cy="47.5" r="2.8" fill="#fff"/><circle cx="43" cy="54.5" r="1.3" fill="#fff"/><circle cx="73" cy="54.5" r="1.3" fill="#fff"/>';
+      var catMouth = mood === 'sad'
+        ? '<path d="M54 68q6-4 12 0" fill="none" stroke="#3A2C24" stroke-width="2.6" stroke-linecap="round"/>'
+        : '<path d="M53 63q3.5 4 7 0q3.5 4 7 0" fill="none" stroke="#3A2C24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
       return '<svg viewBox="0 0 120 120">' + shadow +
-        '<path d="M98 96q16-4 10-22" fill="none" stroke="#EFA45E" stroke-width="9" stroke-linecap="round"/>' +
-        '<ellipse cx="60" cy="90" rx="30" ry="22" fill="#F2B06B"/>' +
-        '<path d="M26 44 30 6l26 26zM94 44 90 6 64 32z" fill="#F2B06B"/><path d="M32 34l2-18 12 12zM88 34l-2-18-12 12z" fill="#EF9A9A"/>' +
-        '<ellipse cx="60" cy="52" rx="36" ry="32" fill="#F2B06B"/>' +
-        '<path d="M50 26q10-5 20 0M48 32q12-5 24 0" fill="none" stroke="#D9824A" stroke-width="3" stroke-linecap="round"/>' +
-        '<ellipse cx="60" cy="64" rx="15" ry="11" fill="#FFF3DF"/><path d="M57 59h6l-3 4z" fill="#E57373"/>' +
-        '<path d="M22 58h14M22 66l14-3M98 58H84M98 66l-14-3" stroke="#D9824A" stroke-width="2.5" stroke-linecap="round"/>' +
-        face(60, 50, mood) +
-        '<path d="M60 82l-11 4v7c0 6 5 10 11 13 6-3 11-7 11-13v-7z" fill="#5BA845"/><path d="m54 93 4 4 8-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<ellipse cx="46" cy="110" rx="10" ry="5" fill="#FFF3DF"/><ellipse cx="74" cy="110" rx="10" ry="5" fill="#FFF3DF"/></svg>';
+        '<path d="M92 100q20-2 14-22q-2-6-7-4" fill="none" stroke="#F2B06B" stroke-width="9" stroke-linecap="round"/><path d="M101 86l5-2M103 94l5 0" stroke="#E39554" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<ellipse cx="60" cy="94" rx="26" ry="18" fill="#F5B774"/><ellipse cx="60" cy="98" rx="14" ry="11" fill="#FFF3DF"/>' +
+        '<path d="M22 46Q18 14 30 10q8-1 22 22zM98 46q4-32-8-36q-8-1-22 22z" fill="#F5B774"/><path d="M28 36q-2-16 4-19q5 0 12 12zM92 36q2-16-4-19q-5 0-12 12z" fill="#F7A9B4"/>' +
+        '<ellipse cx="60" cy="52" rx="40" ry="34" fill="#F5B774"/>' +
+        '<path d="M52 22q1 6 0 9M60 20v10M68 22q-1 6 0 9" fill="none" stroke="#E39554" stroke-width="3" stroke-linecap="round"/>' +
+        '<ellipse cx="60" cy="64" rx="13" ry="9" fill="#FFF3DF"/>' +
+        '<path d="M57.5 60.5h5q-.5 3-2.5 3.6q-2-.6-2.5-3.6z" fill="#F58C9B"/>' +
+        catEyes + catMouth +
+        '<ellipse cx="33" cy="63" rx="7" ry="4" fill="#F7A0A8" fill-opacity=".75"/><ellipse cx="87" cy="63" rx="7" ry="4" fill="#F7A0A8" fill-opacity=".75"/>' +
+        '<path d="M20 60l11 1M21 67l10-2M100 60l-11 1M99 67l-10-2" stroke="#E39554" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M38 80q22 9 44 0" fill="none" stroke="#8FD3C1" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="60" cy="86" r="5" fill="#F5C64C" stroke="#D9A93A" stroke-width="1.5"/><path d="M57.5 86.5h5" stroke="#B5852A" stroke-width="1.2"/>' +
+        '<path d="M60 92l-8 3v5c0 4 3.6 7 8 9 4.4-2 8-5 8-9v-5z" fill="#5BA845"/><path d="m56 100 3 3 5-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<ellipse cx="47" cy="110" rx="9" ry="5" fill="#FFF3DF"/><ellipse cx="73" cy="110" rx="9" ry="5" fill="#FFF3DF"/>' +
+        '<path d="M44 109v3M47 108.5v3.5M50 109v3M70 109v3M73 108.5v3.5M76 109v3" stroke="#E8CFAE" stroke-width="1.2" stroke-linecap="round"/></svg>';
     }
     if (key === 'lock') {
+      // 자물쇠 잠금이: 두 톤 라벤더 몸 · 진주빛 고리 · 금색 하트 열쇠 구멍 · 별 스티커
       return '<svg viewBox="0 0 120 120">' + shadow +
-        '<path d="M36 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="#B4C0CA" stroke-width="12"/>' +
-        '<path d="M42 30a18 18 0 0 1 12-10" fill="none" stroke="#E3E9EE" stroke-width="4" stroke-linecap="round"/>' +
-        '<ellipse cx="44" cy="108" rx="11" ry="6" fill="#8D79D1"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#8D79D1"/>' +
-        '<rect x="20" y="48" width="80" height="60" rx="18" fill="#B9A8EE"/>' +
-        '<ellipse cx="38" cy="56" rx="10" ry="4" fill="#fff" fill-opacity=".35"/>' +
-        face(60, 70, mood) +
-        '<circle cx="60" cy="94" r="4" fill="#5A47A0"/><path d="M58 96h4l1.5 8h-7z" fill="#5A47A0"/></svg>';
+        '<path d="M36 52V37a24 24 0 0 1 48 0v15" fill="none" stroke="#CFCBE3" stroke-width="12"/>' +
+        '<path d="M41 33a19 19 0 0 1 13-12" fill="none" stroke="#F4F2FB" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="44" cy="108" rx="11" ry="6" fill="#9C88DB"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#9C88DB"/>' +
+        '<rect x="19" y="47" width="82" height="61" rx="20" fill="#C4B2F2"/>' +
+        '<path d="M19 84h82v4a20 20 0 0 1-20 20H39a20 20 0 0 1-20-20z" fill="#AE9AE6"/>' +
+        '<path d="M28 56q8-5 18-4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M88 55l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFF3B8" stroke="#E8C25A" stroke-width=".8"/>' +
+        face(60, 68, mood) +
+        '<path d="M60 99c-1.2-1-6-4-6-7.4a3.3 3.3 0 0 1 6-1.9a3.3 3.3 0 0 1 6 1.9c0 3.4-4.8 6.4-6 7.4z" fill="#F5C64C" stroke="#D9A93A" stroke-width="1.2"/>' +
+        '<path d="M60 92.5v3.5" stroke="#B5852A" stroke-width="1.6" stroke-linecap="round"/></svg>';
     }
     // guard: 동글 방범대원
     return '<svg viewBox="0 0 120 120">' + shadow +
