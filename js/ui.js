@@ -217,6 +217,7 @@
     var node = tpl.content.firstChild;
     if (cls) node.setAttribute('class', cls);
     node.setAttribute('aria-hidden', 'true');
+    node.setAttribute('data-art', name);   // 그림별로 크기·여백을 맞추기 위한 표시
     return node;
   }
 

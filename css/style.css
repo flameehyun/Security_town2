@@ -2376,3 +2376,126 @@ body.theme-cyber:not(.raid-mode) {
 .coin-minus { position: absolute; right: -6px; top: -14px; font-family: var(--font-title); font-size: 16px; color: #D9604E; animation: coin-fly 1s ease-out forwards; }
 @keyframes coin-fly { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
 .reduce-motion .coin-minus { opacity: 1; }
+
+/* =====================================================================
+   불·방패·코인 설명 말풍선 (마우스 올리기 · 누르기 · 키보드)
+   ===================================================================== */
+.stat-pill { font: inherit; color: inherit; cursor: pointer; transition: transform .08s ease, box-shadow .12s ease; }
+.stat-pill:hover { transform: translateY(-1px); }
+.stat-pill[aria-expanded="true"] { box-shadow: 0 0 0 3px rgba(140, 192, 132, .35); }
+.stat-pill .coin-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF1B0, #F5C64C 60%, #DCA43A); border: 1.5px solid #C99335; }
+.stat-tip {
+  position: fixed; z-index: 60; width: max-content; max-width: min(300px, calc(100vw - 16px));
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 13px; text-align: left;
+  background: var(--paper); color: var(--ink); border: 2.5px solid var(--line-deep); border-radius: 14px;
+  box-shadow: 0 4px 0 var(--line), 0 12px 24px rgba(60, 40, 20, .18);
+  font-size: 13px; line-height: 1.45; word-break: keep-all; pointer-events: none;
+  animation: tip-in .16s ease-out;
+}
+.stat-tip b { font-size: 14px; margin-bottom: 2px; }
+.stat-tip span::before { content: '· '; color: var(--ink-soft); }
+.stat-tip::before {
+  content: ''; position: absolute; top: -8px; left: calc(var(--arrow, 20px) - 7px); width: 12px; height: 12px;
+  background: var(--paper); border-left: 2.5px solid var(--line-deep); border-top: 2.5px solid var(--line-deep); transform: rotate(45deg);
+}
+@keyframes tip-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* =====================================================================
+   홈 정리: 이어하기 버튼을 설명 바로 아래로 올리고 알맞은 크기로,
+   내용 전체를 화면 세로 가운데에 모아 애매한 빈 공간이 없게
+   ===================================================================== */
+.title-screen.hero-style { justify-content: center; gap: 0; }
+.hero-style .title-actions { margin-top: 0; padding-top: 18px; display: flex; flex-direction: column; align-items: center; }
+.hero-style .btn.big {
+  width: min(100%, 300px); min-height: 52px; padding: 10px 20px; font-size: 19px; margin: 0 auto 4px;
+}
+.hero-style .title-sub { margin-top: 10px; }
+.hero-style .title-link { margin-top: 4px; padding: 4px 12px; }
+.hero-style .save-note { margin-top: 12px; }
+.hero-style .tagline { margin-top: 10px; margin-bottom: 0; }
+@media (max-width: 999px) { .title-hero { aspect-ratio: .9 !important; } }
+
+/* 키 큰 건물 그림(데이터 센터·리눅스 터미널)은 칸 위쪽까지 꽉 차서 답답해 보인다
+   → 조금 줄여 바닥에 붙이고 위에 여백을 둔다 (다른 건물과 높이감 맞춤) */
+.w-art, .tile .art { display: flex; align-items: flex-end; justify-content: center; }
+.w-art > svg[data-art="server"], .tile .art > svg[data-art="server"],
+.w-art > svg[data-art="terminal"], .tile .art > svg[data-art="terminal"] { height: 80%; width: 100%; }
+.w-art > svg[data-art="tower"], .tile .art > svg[data-art="tower"] { height: 90%; width: 100%; }
+.subject-btn .art { display: flex; align-items: flex-end; justify-content: center; }
+.subject-btn .art > svg[data-art="server"], .subject-btn .art > svg[data-art="terminal"] { height: 84%; }
+
+/* =====================================================================
+   접속 시간: 낮 · 해 질 녘 · 밤 (테마 색 위에 빛만 덧씌움)
+   - PC: 하늘·땅 위에 빛 막(.w-tod)을 깔고, 건물·지킴이·상태 막대는 그 위라 또렷하게
+   - 휴대폰: 배경 위에 빛 막을 깔고 카드(게임 창)는 그 위
+   - 습격 중에는 쓰지 않음 (습격은 따로 '완전히 어두운' 화면)
+   ===================================================================== */
+.w-tod { display: none; }
+@media (min-width: 1000px) {
+  .w-tod { display: block; position: absolute; inset: 0; pointer-events: none; transition: background 1.2s ease, opacity 1.2s ease; opacity: 0; }
+  #world.tod-evening .w-tod {
+    opacity: 1;
+    background: linear-gradient(180deg, rgba(255, 128, 92, .38) 0%, rgba(255, 176, 120, .26) 38%, rgba(140, 70, 90, .14) 55%, rgba(90, 50, 80, .22) 100%);
+  }
+  #world.tod-night .w-tod {
+    opacity: 1;
+    background: linear-gradient(180deg, rgba(14, 22, 58, .78) 0%, rgba(30, 36, 86, .62) 42%, rgba(18, 26, 60, .55) 55%, rgba(12, 18, 44, .62) 100%);
+  }
+  .w-tod i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff; opacity: 0; box-shadow: 0 0 6px #fff; }
+  .w-tod i:nth-child(1) { left: 14%; top: 12%; } .w-tod i:nth-child(2) { left: 31%; top: 22%; width: 2px; height: 2px; }
+  .w-tod i:nth-child(3) { left: 66%; top: 9%; } .w-tod i:nth-child(4) { left: 79%; top: 27%; width: 2px; height: 2px; }
+  .w-tod i:nth-child(5) { left: 88%; top: 14%; } .w-tod i:nth-child(6) { left: 46%; top: 31%; width: 2px; height: 2px; }
+  #world.tod-night .w-tod i { opacity: .9; animation: g-twinkle 3s ease-in-out infinite; }
+  #world.tod-night .w-tod i:nth-child(2n) { animation-delay: 1.4s; }
+  /* 해 → 노을 해 → 달 */
+  #world.tod-evening .w-sun { background: #FF9E6E !important; box-shadow: 0 0 0 16px rgba(255, 158, 110, .3), 0 0 0 34px rgba(255, 158, 110, .12) !important; top: 30% !important; }
+  #world.tod-night .w-sun { background: #FFF4C8 !important; box-shadow: 0 0 26px rgba(255, 244, 200, .55) !important; width: 58px !important; height: 58px !important; z-index: 1; }
+  #world.tod-night .w-cloud { opacity: .25; }
+  /* 밤에는 풍경 집들도 어둡게, 창문 불빛 느낌으로 살짝 따뜻하게 */
+  #world.tod-night .w-townscape svg { filter: brightness(.6) saturate(.7) drop-shadow(0 0 4px rgba(255, 214, 140, .35)) !important; }
+  #world.tod-night .w-village { filter: brightness(.55) saturate(.6) !important; }
+  #world.tod-evening .w-village, #world.tod-evening .w-townscape svg { filter: saturate(.9) sepia(.15) !important; }
+  #world.tod-night .w-buildings:not(.horizon) .w-bld { background: rgba(255, 255, 255, .55); }
+}
+@media (max-width: 999px) {
+  body::after { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+  body.tod-evening:not(.raid-mode)::after { opacity: 1; background: linear-gradient(180deg, rgba(255, 128, 92, .3), rgba(255, 176, 120, .14) 45%, rgba(140, 70, 90, .08)); }
+  body.tod-night:not(.raid-mode)::after { opacity: 1; background: linear-gradient(180deg, rgba(14, 22, 58, .5), rgba(30, 36, 86, .32) 45%, rgba(18, 26, 60, .3)); }
+  /* 밤 배경 위 글자(카드 밖)는 밝게 */
+  body.tod-night:not(.raid-mode) .screen > .title, body.tod-night:not(.raid-mode) .screen > .head .title,
+  body.tod-night:not(.raid-mode) .town-title, body.tod-night:not(.raid-mode) .section-head h2 { color: #fff; text-shadow: 0 2px 6px rgba(10, 16, 40, .45); }
+  body.tod-night:not(.raid-mode) .eyebrow, body.tod-night:not(.raid-mode) .stage-more,
+  body.tod-night:not(.raid-mode) .tagline, body.tod-night:not(.raid-mode) .title-sub, body.tod-night:not(.raid-mode) .save-note,
+  body.tod-night:not(.raid-mode) .credit, body.tod-night:not(.raid-mode) .back-btn, body.tod-night:not(.raid-mode) .title-link,
+  body.tod-night:not(.raid-mode) .grid-note, body.tod-night:not(.raid-mode) .play-status, body.tod-night:not(.raid-mode) .restart-btn { color: #E9ECFF; }
+}
+
+/* =====================================================================
+   해커 습격: 테마·시간과 상관없이 '완전히 어두운' 화면 하나로 통일
+   검은 남색 + 붉은 경보 빛 → 평소와 확실히 구분
+   ===================================================================== */
+body.raid-mode {
+  background: radial-gradient(120% 60% at 50% 0%, rgba(220, 60, 60, .16), transparent 60%), linear-gradient(180deg, #06080F 0, #0C1120 50%, #121A2C 100%) !important;
+  background-attachment: fixed !important;
+}
+body.raid-mode .tabbar { background: #0B0F1A !important; border-top-color: #2A3350 !important; }
+body.raid-mode .raid-scene { background: linear-gradient(180deg, #0B0F1A, #161E33) !important; border-color: #2A3350 !important; }
+body.raid-mode .card { border-color: #3A4466 !important; box-shadow: 0 5px 0 #1D2440, 0 0 0 1px rgba(255, 90, 90, .08) !important; }
+body.raid-mode .raid-bar { background: #1A2035 !important; border-color: #2F3858 !important; }
+body.raid-mode .eyebrow { color: #FF8A80 !important; }
+@media (min-width: 1000px) {
+  #world.night { background: linear-gradient(#04060C 0%, #0A0F1C 45%, #111829 60%) !important; }
+  #world.night .w-ground { background: radial-gradient(120% 60% at 30% 0%, #141B2C 0 60%, transparent 61%), linear-gradient(#0F1524, #080B14) !important; }
+  #world.night .w-sun { background: #C9CEDC !important; box-shadow: 0 0 18px rgba(201, 206, 220, .25) !important; width: 48px !important; height: 48px !important; }
+  #world.night .w-cloud { opacity: .06 !important; }
+  #world.night::after { background: radial-gradient(ellipse at center, transparent 35%, rgba(150, 20, 20, .35) 100%) !important; animation: raid-alarm 2.4s ease-in-out infinite; }
+  @keyframes raid-alarm { 50% { opacity: .55; } }
+  #world.night .w-hud { background: rgba(8, 11, 20, .9) !important; border-color: rgba(255, 90, 90, .35) !important; box-shadow: 0 5px 0 rgba(0, 0, 0, .5), 0 0 18px rgba(255, 60, 60, .18) !important; }
+  body.raid-mode .app { background: rgba(10, 14, 26, .94) !important; border-color: rgba(255, 90, 90, .28) !important; box-shadow: 0 0 0 3px rgba(255, 70, 70, .12), 0 20px 44px rgba(0, 0, 0, .6) !important; }
+  body.raid-mode .tabbar { background: rgba(8, 11, 20, .96) !important; }
+  #world.night .w-townscape svg { filter: brightness(.3) saturate(.3) !important; }
+  #world.night .w-village { opacity: .35 !important; filter: brightness(.3) saturate(.3) !important; }
+  #world.night .w-buildings:not(.horizon) .w-bld { background: rgba(255, 255, 255, .06) !important; border-color: rgba(255, 255, 255, .1) !important; }
+  #world.night .w-bld b { background: rgba(30, 36, 56, .9) !important; color: #E9ECFF; border-color: #3A4466 !important; }
+}
+.reduce-motion #world.night::after { animation: none; }

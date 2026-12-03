@@ -70,6 +70,7 @@
 
   var NO_TABS = { title: 1, onboard: 1, about: 1, settings: 1, records: 1 };
   function render() {
+    hideTip(true);   // 화면이 바뀌면 열린 설명 말풍선은 닫는다
     clearInterval(timer);
     screen.textContent = '';
     // 실제로 습격 문제를 푸는 동안에만 어두운 숲색으로 바뀐다 (대기·결과 화면은 평소 색)
@@ -77,6 +78,7 @@
     document.body.classList.toggle('no-tabs', !!NO_TABS[state.tab]);
     document.body.classList.toggle('reduce-motion', !!settings().reduceMotion);
     applyTheme();
+    applyTimeOfDay();
     var activeTab = state.tab === 'result' ? 'check' : (state.tab === 'rank' || state.tab === 'badges') ? 'town' : state.tab;
     tabs.forEach(function (t) {
       var on = t.dataset.tab === activeTab;
@@ -376,6 +378,22 @@
     return frag;
   }
 
+  /* ---------- 접속 시간에 따라 낮 · 해 질 녘 · 밤 (테마 색은 그대로, 빛만 바뀜) ----------
+     낮 6~17시 · 해 질 녘 17~20시 · 밤 20~6시. 습격 중에는 시간과 상관없이 따로 '완전히 어두운' 화면.
+     확인용: 주소에 ?tod=evening 또는 ?tod=night 를 붙이면 그 시간으로 보인다. */
+  function timeOfDay() {
+    var forced = (window.location.search.match(/[?&]tod=(day|evening|night)\b/) || [])[1];
+    if (forced) return forced;
+    var hr = new Date().getHours();
+    return hr >= 6 && hr < 17 ? 'day' : hr >= 17 && hr < 20 ? 'evening' : 'night';
+  }
+  function applyTimeOfDay() {
+    var t = timeOfDay();
+    ['day', 'evening', 'night'].forEach(function (k) { document.body.classList.toggle('tod-' + k, k === t); });
+  }
+  // 켜 둔 채로 시간이 지나면 10분마다 다시 맞춘다
+  setInterval(function () { applyTimeOfDay(); var w = document.getElementById('world'); if (w && !document.body.classList.contains('raid-mode')) renderWorld(); }, 600000);
+
   /* ---------- 테마 배경 ---------- */
   var THEMES = [
     { key: 'sky', name: '맑은 하늘', colors: ['#D7ECF4', '#FFF9EE'] },
@@ -452,7 +470,7 @@
     var started = !!town.character;
     var stage = started ? Town.stage(town) : { step: 1, name: '시골 마을' };
     var night = document.body.classList.contains('raid-mode');
-    world.className = 'stage-' + stage.step + (night ? ' night' : '') + (town.shakenOn === Store.today() ? ' shaken' : '');
+    world.className = 'stage-' + stage.step + (night ? ' night' : '') + (town.shakenOn === Store.today() ? ' shaken' : '') + (night ? '' : ' tod-' + timeOfDay());
     world.textContent = '';
 
     if (started) {
@@ -463,14 +481,12 @@
         // 오른쪽 정렬: 단계 + 불·방패·코인
         h('span', { class: 'w-right' },
           h('span', { class: 'w-stage', title: stage.step + '단계' }, stageIcon(stage.step, 'w-stage-icon'), stage.name),
-          h('span', { class: 'w-stats' },
-            h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
-            h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore)),
-            h('span', { class: 'pill', title: '코인' }, '● ' + town.coins)))));
+          h('span', { class: 'w-stats' }, statPill('streak', town, 'right'), statPill('shield', town, 'right'), statPill('coin', town, 'right')))));
     }
 
     world.appendChild(h('div', { class: 'w-sky' }, h('span', { class: 'w-sun' }), h('span', { class: 'w-cloud c1' }), h('span', { class: 'w-cloud c2' })));
     world.appendChild(h('div', { class: 'w-ground' }));
+    world.appendChild(h('div', { class: 'w-tod', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'), h('i'), h('i')));   // 해 질 녘·밤 빛 (별 6개)
 
     if (started) {
       var all = Quiz.allQuestions();
@@ -1029,9 +1045,7 @@
       h('h1', { class: 'title town-title' },
         h('span', { class: 'buddy-badge', title: '내 지킴이 · ' + buddy.name }, UI.character(buddy.key, 'happy')),
         h('span', null, townTitle(town))),
-      h('div', { class: 'pills' },
-        h('span', { class: 'pill', title: '연속 공부일' }, art('flame'), town.streak + '일'),
-        h('span', { class: 'pill', title: '보안 점수' }, art('shield'), String(town.securityScore))),
+      h('div', { class: 'pills' }, statPill('streak', town, 'left'), statPill('shield', town, 'left'), statPill('coin', town, 'left')),
       // 휴대폰: 넓은 배경이 없으니 마을 이름 아래 작은 말풍선으로
       speechBubble(town, false, 'm-bubble')));
 
@@ -1617,6 +1631,58 @@
     if (type === 'combo') return h('span', { class: 'r-stars', 'aria-hidden': 'true' }, h('i', null, '✦'), h('i', null, '✦'), h('i', null, '🔥'));
     return h('span', { class: 'r-sparkle', 'aria-hidden': 'true' }, h('i', null, '✦'), h('i', null, '✦'));
   }
+
+  /* ---------- 불·방패·코인 설명 말풍선: 마우스를 올리거나, 누르거나(휴대폰), 키보드로 가면 뜬다 ---------- */
+  function statPill(kind, town, align) {
+    var boost = brickBoost(town);
+    var info = {
+      streak: { icon: art('flame'), value: town.streak + '일', title: '🔥 연속 공부 ' + town.streak + '일',
+        lines: ['하루에 한 판 이상 풀면 하루씩 늘어요 (하루 건너뛰면 1일부터)',
+          '3일부터 정답 벽돌 2장, 7일부터 3장 · 지금 ' + boost + '장',
+          '7일마다 방패 +' + Store.STREAK_BONUS.week + ', 30일마다 +' + Store.STREAK_BONUS.month] },
+      shield: { icon: art('shield'), value: String(town.securityScore), title: '🛡 보안 점수(방패) ' + town.securityScore + ' / 100',
+        lines: ['마을의 방어력이에요 · 정답 +' + SCORE.correct + ', 오답 노트 고치면 +' + SCORE.patchBonus + ' 더, 오답 ' + SCORE.wrong,
+          '습격 방어 +' + RAID.winScore + ' · 습격에 뚫리면 ' + RAID.loseScore,
+          '스마트 시티는 70, 시큐어 시티는 85 이상 필요'] },
+      coin: { icon: h('span', { class: 'coin-dot', 'aria-hidden': 'true' }), value: String(town.coins), title: '● 코인 ' + town.coins,
+        lines: ['정답 2개 (보너스 시간 안이면 5개), 콤보 보너스, 오늘의 미션, 습격 방어로 모아요',
+          '습격 상점에서 방어 방패(30)·시간 연장(20)을 살 수 있어요'] }
+    }[kind];
+    var btn = h('button', { type: 'button', class: 'pill stat-pill', 'aria-label': info.title + '. ' + info.lines.join('. '), 'aria-expanded': 'false',
+      onclick: function (e) { e.stopPropagation(); if (tipState.pinned === btn) hideTip(true); else showTip(btn, info, align, true); },
+      onmouseenter: function () { if (!tipState.pinned) showTip(btn, info, align, false); },
+      onmouseleave: function () { if (!tipState.pinned) hideTip(); },
+      onfocus: function () { if (!tipState.pinned) showTip(btn, info, align, false); },
+      onblur: function () { if (tipState.pinned !== btn) hideTip(); } },
+      info.icon, h('span', null, info.value));
+    return btn;
+  }
+  // 말풍선은 화면 맨 위(body)에 하나만 띄운다 (배경 안에 두면 게임 창 뒤로 가려지므로)
+  var tipState = { el: null, pinned: null };
+  function showTip(btn, info, align, pin) {
+    hideTip(true);
+    var el = h('div', { class: 'stat-tip ' + align, role: 'tooltip' },
+      h('b', null, info.title), info.lines.map(function (t) { return h('span', null, t); }));
+    document.body.appendChild(el);
+    var r = btn.getBoundingClientRect(), w = el.offsetWidth;
+    var left = align === 'right' ? r.right - w : r.left;
+    el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, left)) + 'px';
+    el.style.top = (r.bottom + 10) + 'px';
+    el.style.setProperty('--arrow', Math.max(14, Math.min(w - 14, (r.left + r.width / 2) - parseFloat(el.style.left))) + 'px');
+    tipState.el = el;
+    if (pin) { tipState.pinned = btn; btn.setAttribute('aria-expanded', 'true'); }
+  }
+  function hideTip(force) {
+    if (tipState.pinned && !force) return;
+    if (tipState.el) tipState.el.remove();
+    if (tipState.pinned) tipState.pinned.setAttribute('aria-expanded', 'false');
+    tipState.el = null; tipState.pinned = null;
+  }
+  // 말풍선 바깥을 누르거나, Esc, 화면 크기 변경·스크롤이면 닫는다
+  document.addEventListener('click', function () { hideTip(true); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(true); });
+  window.addEventListener('resize', function () { hideTip(true); });
+  window.addEventListener('scroll', function () { hideTip(true); }, true);
 
   /* ---------- 상점 구매 팝업: ① 살까요? → ② 구매 완료 (코인이 줄고 아이템이 톡) ---------- */
   var SHOP_ART = { shield: 'shieldBig', time: 'timer' };
