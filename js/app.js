@@ -603,6 +603,8 @@
 
     var frag = document.createDocumentFragment();
     frag.appendChild(h('section', { class: 'title-screen hero-style' },
+      // 게임 설명 버튼: 그림과 겹치지 않게 그림 바깥 오른쪽 위
+      h('div', { class: 'title-top' }, h('button', { class: 'help-btn title-help', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명')),
       scene,
       h('span', { class: 'title-pill' }, '보안 지킴이 되기'),
       h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요'),
@@ -617,14 +619,12 @@
               state.session = null; state.raid = null; state.result = null; state.editing = false;
               state.onboardChar = 'guard'; state.onboardName = '';
               go('onboard');
-            } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'),
-            h('button', { class: 'title-link about-link', type: 'button', onclick: openAbout }, '📖 게임 설명 보기'))
+            } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'))
         : h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
             h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'),
             // 다른 기기에서 하던 마을이 있으면 새로 만들지 않고 코드로 바로 불러온다
-            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'),
-            h('button', { class: 'title-link about-link', type: 'button', onclick: openAbout }, '📖 게임 설명 보기'))));
+            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'))));
     frag.firstChild.appendChild(h('p', { class: 'save-note' }, '💾 이 브라우저에만 저장돼요 · 로그인 없음 · 다른 기기는 설정의 옮기기 코드로'));
     frag.firstChild.appendChild(creditLine());   // 만든 사람 표기도 같은 흐름 안에 (간격이 들쭉날쭉하지 않게)
     return frag;

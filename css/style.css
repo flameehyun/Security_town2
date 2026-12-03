@@ -2562,3 +2562,10 @@ body.raid-mode .eyebrow { color: #FF8A80 !important; }
 svg[data-art="hackers"] {
   filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
 }
+
+/* 홈: 게임 설명 버튼을 그림 바깥 오른쪽 위에 (그림과 겹치지 않게) */
+.title-top { display: flex; justify-content: flex-end; margin: 0 2px 8px; }
+.help-btn.title-help { position: static; top: auto; right: auto; font-size: 14px; gap: 6px; padding: 5px 12px 5px 5px; }
+.help-btn.title-help span { width: 26px; height: 26px; font-size: 15px; }
+.title-screen.hero-style { padding-top: 6px; }
+@media (min-width: 1000px) { .title-top { margin-bottom: 6px; } }
