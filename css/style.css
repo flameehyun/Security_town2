@@ -2069,3 +2069,24 @@ body.theme-cyber:not(.raid-mode) {
 .badge-sticker.on { border-color: var(--lemon-edge); box-shadow: 0 3px 0 var(--lemon-edge), 0 0 0 3px rgba(255, 228, 143, .5); background: #FFFBEA; }
 .badge-sticker:disabled { color: var(--ink); }
 @media (min-width: 1000px) { .badge-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* =====================================================================
+   스크롤 정리 (PC)
+   - 바깥 페이지는 움직이지 않는다: 내용은 모두 게임 창 안에서만 스크롤
+   - 게임 창·왼쪽 건물 칸의 스크롤바는 평소엔 숨고, 마우스를 올리면 얇게 보인다
+   ===================================================================== */
+@media (min-width: 1000px) {
+  html, body { height: 100%; overflow: hidden; }
+  .app, .w-buildings {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    overscroll-behavior: contain;
+  }
+  .app:hover, .app:focus-within, .w-buildings:hover { scrollbar-color: rgba(120, 100, 70, .28) transparent; }
+  .theme-cyber .app:hover, .theme-cyber .app:focus-within, .theme-cyber .w-buildings:hover { scrollbar-color: rgba(59, 127, 196, .3) transparent; }
+  .raid-mode .app:hover, .raid-mode .app:focus-within { scrollbar-color: rgba(255, 255, 255, .3) transparent; }
+  .app::-webkit-scrollbar, .w-buildings::-webkit-scrollbar { width: 8px; }
+  .app::-webkit-scrollbar-track, .w-buildings::-webkit-scrollbar-track { background: transparent; }
+  .app::-webkit-scrollbar-thumb, .w-buildings::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+  .app:hover::-webkit-scrollbar-thumb, .w-buildings:hover::-webkit-scrollbar-thumb { background: rgba(120, 100, 70, .28); }
+}
