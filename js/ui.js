@@ -114,21 +114,68 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/>' +
       '<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     scene:
+      // 타이틀 풍경: 하늘 → 먼 산 → 보안 방패 돔 아래 마을(성벽·관제탑·데이터 센터·구름 항구) → 울타리·꽃 언덕 (마을은 캐릭터 머리 위로 보이게 올려 둠)
       '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">' +
-      '<rect width="320" height="180" fill="#DFF1F7"/>' +
-      '<circle cx="270" cy="38" r="20" fill="#F6E27A"/>' +
-      '<g fill="#fff"><ellipse cx="70" cy="34" rx="26" ry="9"/><ellipse cx="88" cy="28" rx="16" ry="9"/><ellipse cx="200" cy="52" rx="20" ry="7"/></g>' +
-      '<path d="M0 118q80-36 160-10t160-14V180H0z" fill="#9FD27E"/>' +
-      '<path d="M0 138q90-22 170-4t150-8V180H0z" fill="#7FC160"/>' +
-      '<g transform="translate(38 70) scale(.9)"><path d="M6 12h10v6h8v-6h10v6h8v-6h10v6h6v34H6z" fill="#D98E5B" stroke="#9C5A33" stroke-width="2"/>' +
-      '<path d="M6 27h52M6 37h52M22 18v9M40 18v9M14 27v10M31 27v10M48 27v10M22 37v15M40 37v15" stroke="#9C5A33" stroke-width="2"/></g>' +
-      '<g transform="translate(128 74) scale(.85)"><rect x="22" y="8" width="20" height="16" fill="#5BA845" stroke="#3D7A2C" stroke-width="2"/>' +
-      '<rect x="6" y="24" width="24" height="18" fill="#4A7BD0" stroke="#2F5698" stroke-width="2"/><rect x="32" y="24" width="24" height="18" fill="#F2994A" stroke="#B9692A" stroke-width="2"/></g>' +
-      '<g transform="translate(214 58) scale(.85)"><rect x="16" y="2" width="32" height="52" rx="5" fill="#3E4A3D" stroke="#2A3329" stroke-width="2"/>' +
-      '<g fill="#2A3329"><rect x="21" y="9" width="22" height="10" rx="2"/><rect x="21" y="23" width="22" height="10" rx="2"/><rect x="21" y="37" width="22" height="10" rx="2"/></g>' +
-      '<g fill="#8BD36E"><circle cx="38" cy="14" r="2"/><circle cx="38" cy="28" r="2"/><circle cx="38" cy="42" r="2"/></g></g>' +
-      '<g><rect x="280" y="84" width="5" height="22" fill="#8A5A3B"/><circle cx="282" cy="78" r="14" fill="#4E9A3A"/>' +
-      '<rect x="12" y="92" width="4" height="18" fill="#8A5A3B"/><circle cx="14" cy="86" r="11" fill="#4E9A3A"/></g>' +
+      '<defs>' +
+      '<linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DCF2"/><stop offset=".55" stop-color="#D9EFF7"/><stop offset="1" stop-color="#FFF3DE"/></linearGradient>' +
+      '<radialGradient id="sc-sun"><stop offset="0" stop-color="#FFF3B8" stop-opacity=".95"/><stop offset=".45" stop-color="#FFE48F" stop-opacity=".45"/><stop offset="1" stop-color="#FFE48F" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="sc-hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6E6B4"/><stop offset="1" stop-color="#A8D596"/></linearGradient>' +
+      '<linearGradient id="sc-hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ACDA97"/><stop offset="1" stop-color="#8FC97D"/></linearGradient>' +
+      '<linearGradient id="sc-hill3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#97CE83"/><stop offset="1" stop-color="#76B865"/></linearGradient>' +
+      '<linearGradient id="sc-dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE6FF" stop-opacity=".38"/><stop offset="1" stop-color="#BFE6FF" stop-opacity=".04"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="320" height="180" fill="url(#sc-sky)"/>' +
+      // 해와 빛
+      '<circle cx="262" cy="38" r="48" fill="url(#sc-sun)"/>' +
+      '<circle cx="262" cy="38" r="15" fill="#FFE48F" stroke="#FFF6C8" stroke-width="3"/>' +
+      // 구름 (천천히 흐름)
+      '<g class="sc-cloud c1"><ellipse cx="62" cy="34" rx="24" ry="8" fill="#fff"/><ellipse cx="78" cy="28" rx="15" ry="10" fill="#fff"/><ellipse cx="50" cy="30" rx="11" ry="7" fill="#fff"/><path d="M40 37h46" stroke="#DCEEF7" stroke-width="2.4" stroke-linecap="round"/></g>' +
+      '<g class="sc-cloud c2"><ellipse cx="178" cy="22" rx="18" ry="6" fill="#fff"/><ellipse cx="189" cy="18" rx="10" ry="7" fill="#fff"/><path d="M164 25h30" stroke="#DCEEF7" stroke-width="2" stroke-linecap="round"/></g>' +
+      // 새
+      '<g fill="none" stroke="#6F8796" stroke-width="1.1" stroke-linecap="round"><path d="M118 30q3-3 6 0q3-3 6 0"/><path d="M134 38q2-2 4 0q2-2 4 0"/></g>' +
+      '<g transform="translate(0 -22)">' +
+      // 먼 산
+      '<path d="M0 104L26 88L48 97L80 72L108 92L132 82L160 96L192 70L222 92L250 80L280 95L304 78L320 86V128H0Z" fill="#C7D6EC"/>' +
+      '<path d="M80 72L72 80L86 78ZM192 70L184 79L199 77ZM304 78L298 85L310 84Z" fill="#F4F8FD"/>' +
+      // 뒤 언덕
+      '<path d="M0 112Q60 92 130 104T260 97T320 101V180H0Z" fill="url(#sc-hill1)"/>' +
+      // 보안 방패 돔
+      '<path class="sc-dome" d="M66 110A94 60 0 0 1 254 110Z" fill="url(#sc-dome)" stroke="#8FCBF0" stroke-width="1.2" stroke-opacity=".7"/>' +
+      '<path d="M84 110A76 46 0 0 1 236 110" fill="none" stroke="#BFE6FF" stroke-width=".9" stroke-dasharray="3 4" stroke-opacity=".8"/>' +
+      '<g class="sc-spark" fill="#fff"><path d="M118 66l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4z"/><path d="M204 60l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/></g>' +
+      // 성벽과 문 + 깃발
+      '<g><path d="M86 110V93h5v-4h5v4h5v-4h5v4h5v-4h5v4h5v-4h5v4h4v17z" fill="#E2A170" stroke="#A8673E" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<path d="M86 100h44M86 105h44M97 93v7M108 93v7M119 93v7M92 100v5M103 100v5M114 100v5M125 100v5" stroke="#B9774A" stroke-width=".8"/>' +
+      '<path d="M103 110v-7a5 5 0 0 1 10 0v7z" fill="#6E4A33"/>' +
+      '<path d="M96 89V78" stroke="#7B5A41" stroke-width="1.2"/><path class="sc-flag" d="M96 78h9l-2.5 2.8 2.5 2.8h-9z" fill="#F2907F"/></g>' +
+      // 집들
+      '<g><path d="M134 110v-9h12v9z" fill="#FFF3E0" stroke="#B99A7A" stroke-width="1"/><path d="M132 102l8-7 8 7z" fill="#E3786A"/><rect x="138" y="104" width="3.5" height="6" fill="#8B6A4F"/></g>' +
+      '<g><path d="M236 110v-8h11v8z" fill="#FFF3E0" stroke="#B99A7A" stroke-width="1"/><path d="M234 103l7.5-6.5 7.5 6.5z" fill="#7FA7D9"/><rect x="241" y="105" width="3" height="5" fill="#8B6A4F"/></g>' +
+      // 관제탑 + 깜빡이는 등
+      '<g><path d="M158 110l3-30h8l3 30z" fill="#F4F1EA" stroke="#9AA3AE" stroke-width="1.2"/><path d="M159.6 96h10.8M160.6 88h8.8" stroke="#B5BDC7" stroke-width=".9"/>' +
+      '<rect x="156" y="72" width="18" height="9" rx="2" fill="#5D7FA8" stroke="#3F5F86" stroke-width="1"/><rect x="158.5" y="74" width="13" height="4" rx="1" fill="#BFE6FF"/>' +
+      '<path d="M165 72v-6" stroke="#7B8794" stroke-width="1.2"/><circle class="sc-beacon" cx="165" cy="65" r="2.4" fill="#FF7A6B"/></g>' +
+      // 데이터 센터 (불빛 창)
+      '<g><rect x="180" y="88" width="20" height="22" rx="2" fill="#3F4B5C" stroke="#2A3340" stroke-width="1.2"/>' +
+      '<g fill="#9BE07F"><rect x="183" y="92" width="3" height="2"/><rect x="189" y="92" width="3" height="2"/><rect x="183" y="98" width="3" height="2"/><rect x="195" y="98" width="3" height="2"/><rect x="189" y="104" width="3" height="2"/></g>' +
+      '<g fill="#FFE48F"><rect x="195" y="92" width="3" height="2"/><rect x="189" y="98" width="3" height="2"/><rect x="183" y="104" width="3" height="2"/></g></g>' +
+      // 구름 항구: 컨테이너 + 크레인
+      '<g><path d="M216 110V84" stroke="#E8A23A" stroke-width="2"/><path d="M216 84h16" stroke="#E8A23A" stroke-width="2"/><path d="M230 84v8" stroke="#7B8794" stroke-width=".8"/>' +
+      '<rect x="206" y="101" width="10" height="9" fill="#5B8FD6" stroke="#3E6EB0" stroke-width=".8"/><rect x="217" y="101" width="10" height="9" fill="#F2994A" stroke="#C8762F" stroke-width=".8"/><rect x="212" y="93" width="10" height="8" fill="#7DBB73" stroke="#5E9A57" stroke-width=".8"/></g>' +
+      '</g>' +
+      // 가운데 언덕
+      '<path d="M0 124Q70 106 150 119T320 114V180H0Z" fill="url(#sc-hill2)"/>' +
+      // 나무들
+      '<g><rect x="22" y="112" width="3" height="12" fill="#8A5A3B"/><circle cx="23.5" cy="108" r="9" fill="#6FB25A"/><circle cx="20" cy="105" r="4.5" fill="#86C670"/>' +
+      '<rect x="38" y="118" width="3" height="10" fill="#8A5A3B"/><circle cx="39.5" cy="114" r="7" fill="#5FA34C"/>' +
+      '<path d="M284 124l7-22 7 22z" fill="#4E9A5A"/><path d="M286 114l5-14 5 14z" fill="#62B06C"/><rect x="290" y="124" width="2.4" height="5" fill="#8A5A3B"/>' +
+      '<rect x="302" y="116" width="3" height="11" fill="#8A5A3B"/><circle cx="303.5" cy="111" r="8" fill="#6FB25A"/><circle cx="300" cy="108" r="3.6" fill="#86C670"/></g>' +
+      // 앞 언덕 + 울타리 + 꽃
+      '<path d="M0 146Q80 130 160 141T320 136V180H0Z" fill="url(#sc-hill3)"/>' +
+      '<g stroke="#C8A47A" stroke-width="1.6" stroke-linecap="round"><path d="M18 150v-10M32 147v-10M46 145v-10M60 144v-10M14 143l50-5M14 148l50-5"/>' +
+      '<path d="M262 142v-10M276 143v-10M290 145v-10M304 147v-10M258 136l50 4M258 141l50 4"/></g>' +
+      '<g><circle cx="84" cy="150" r="2" fill="#F8B7C0"/><circle cx="92" cy="154" r="1.8" fill="#fff"/><circle cx="76" cy="157" r="1.8" fill="#FFE48F"/><circle cx="232" cy="151" r="2" fill="#C9B8F0"/><circle cx="242" cy="156" r="1.8" fill="#F8B7C0"/><circle cx="224" cy="158" r="1.7" fill="#fff"/><circle cx="30" cy="164" r="1.8" fill="#FFE48F"/><circle cx="296" cy="164" r="1.8" fill="#F8B7C0"/></g>' +
+      '<g fill="#5FA34C"><path d="M70 166q2-6 4 0zM250 168q2-6 4 0zM120 172q2-5 4 0zM200 172q2-5 4 0z"/></g>' +
       '</svg>',
     hackers:
       '<svg viewBox="0 0 140 110"><g fill="#0D1117" stroke="#5D6B7A" stroke-width="2">' +
