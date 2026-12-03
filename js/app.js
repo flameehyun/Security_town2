@@ -76,7 +76,8 @@
     document.body.classList.toggle('raid-mode', state.tab === 'raid' && !!state.raid);
     document.body.classList.toggle('no-tabs', !!NO_TABS[state.tab]);
     document.body.classList.toggle('reduce-motion', !!settings().reduceMotion);
-    var activeTab = state.tab === 'result' ? 'check' : state.tab;
+    applyTheme();
+    var activeTab = state.tab === 'result' ? 'check' : state.tab === 'rank' ? 'town' : state.tab;
     tabs.forEach(function (t) {
       var on = t.dataset.tab === activeTab;
       t.classList.toggle('active', on);
@@ -85,7 +86,7 @@
     document.querySelector('.tab[data-tab="raid"]').classList.toggle('alert', raidStatus(Store.loadTown()).ready);
     var view = {
       title: renderTitle, onboard: renderOnboard, about: renderAbout, settings: renderSettings, records: renderRecords,
-      town: renderTown, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid
+      town: renderTown, rank: renderRank, note: renderNote, check: renderCheck, result: renderResult, raid: renderRaid
     }[state.tab];
     screen.appendChild(view());
     renderWorld();
@@ -129,6 +130,8 @@
     var all = Quiz.allQuestions();
     if (Town.built(town).some(function (s) { return Town.vulnerableCards(s.name, all).length; })) out.push('금 간 건물부터 고치자. 오답 노트로 가 볼까?');
     if (town.streak >= 3) out.push('벌써 ' + town.streak + '일째! 꾸준함이 최고의 방패야');
+    var sp = specialty(town);
+    if (sp) out = out.concat(sp.lines);   // 마을 특색 멘트
     return out;
   }
   function pickLine(town, night, fresh) {
@@ -147,6 +150,114 @@
     state.bubble = { ctx: ctx, text: text };
     return text;
   }
+  /* ---------- 마을 특색: 가장 많이 키운 분야를 따라 마을이 분화한다 ----------
+     가장 벽돌이 많은 건물이 Lv2 이상이고 2등보다 앞서면 그 분야 마을이 된다.
+     1등이 둘 이상이면 '균형 잡힌 마을'. 건물 그림 종류(art)로 정해서 내가 추가한 분야도 특색을 얻는다. */
+  var SPECIALTIES = {
+    wall: { name: '성벽 요새 마을', emoji: '🏰', desc: '튼튼한 방화벽 성벽이 마을을 빙 둘러요',
+      lines: ['성벽 위에서 보니 수상한 패킷이 다 보여!', '우리 마을 방화벽은 규칙대로만 열려요 🏰'] },
+    port: { name: '구름 항구 마을', emoji: '☁️', desc: '구름 위로 컨테이너 배가 드나드는 항구 마을이에요',
+      lines: ['오늘도 구름 항구에 배가 가득해!', '서버가 필요하면 구름에서 바로 빌려 와요 ☁️'] },
+    server: { name: '데이터 도서관 마을', emoji: '📚', desc: '데이터가 책처럼 차곡차곡 정리된 마을이에요',
+      lines: ['데이터 도서관은 오늘도 정리 정돈 완벽!', '인덱스 덕분에 뭐든 금방 찾아요 📚'] },
+    tower: { name: '관제탑 마을', emoji: '📡', desc: '높은 관제탑이 밤낮으로 마을을 지켜봐요',
+      lines: ['관제탑 레이더에 이상 신호 없음 📡', '수상한 로그는 관제탑이 먼저 알아채요!'] },
+    lab: { name: '연구 마을', emoji: '🔬', desc: '새로운 기술을 실험하는 연구소 마을이에요',
+      lines: ['연구소에서 새 기술을 실험 중이야 🔬', '오늘의 연구 주제는 뭐로 할까?'] },
+    balanced: { name: '균형 잡힌 마을', emoji: '⚖️', desc: '여러 분야를 고르게 키우고 있어요',
+      lines: ['골고루 공부하는 게 제일 단단해!', '어느 쪽으로 공격해 와도 끄떡없어 ⚖️'] }
+  };
+  function specialty(town) {
+    var list = Town.built(town).map(function (s) { var b = Town.building(town, s.name); return { s: s, bricks: b.bricks, level: b.level }; })
+      .sort(function (a, b) { return b.bricks - a.bricks; });
+    if (!list.length || list[0].level < 2) return null;
+    if (list[1] && list[1].bricks === list[0].bricks) return Object.assign({ key: 'balanced', art: 'shield' }, SPECIALTIES.balanced);
+    var top = list[0].s;
+    var sp = SPECIALTIES[top.art] || SPECIALTIES.lab;
+    return Object.assign({ key: top.art, art: top.art, subject: top.name, level: list[0].level }, sp,
+      top.art === 'lab' ? { name: top.name + ' 연구 마을' } : {});
+  }
+
+  /* ---------- 이웃 마을 순위 (게임 속 가상 마을, 서버 없이 동작) ----------
+     마을 점수 = 건물 레벨 합계 × 10 + 방패 + 연속 공부일 × 5
+     이웃 마을도 날마다 조금씩 자라서 순위가 바뀐다 (같은 날에는 항상 같은 값) */
+  var NEIGHBORS = [
+    { name: '보안왕 펭귄 마을', emoji: '🐧', spec: '🏰 성벽 요새', base: 560, perDay: 9 },
+    { name: '새벽 부엉이 마을', emoji: '🦉', spec: '📡 관제탑', base: 450, perDay: 8 },
+    { name: '데이터 곰 마을', emoji: '🐻', spec: '📚 데이터 도서관', base: 360, perDay: 7 },
+    { name: '패치 여우 마을', emoji: '🦊', spec: '⚖️ 균형 잡힌', base: 290, perDay: 6 },
+    { name: '구름 토끼 마을', emoji: '🐰', spec: '☁️ 구름 항구', base: 210, perDay: 6 },
+    { name: '꼼꼼 다람쥐 마을', emoji: '🐿️', spec: '📚 데이터 도서관', base: 150, perDay: 5 },
+    { name: '철벽 거북이 마을', emoji: '🐢', spec: '🏰 성벽 요새', base: 90, perDay: 4 },
+    { name: '새싹 병아리 마을', emoji: '🐥', spec: '🌱 이제 막 시작', base: 40, perDay: 3 }
+  ];
+  function villageScore(town) {
+    return Town.levelSum(town) * 10 + town.securityScore + (town.streak || 0) * 5;
+  }
+  function neighborBoard(town) {
+    var days = Math.max(0, Math.min(120, Math.round((Date.parse(Store.today()) - Date.parse('2026-12-01')) / 864e5)));
+    var sp = specialty(town);
+    var rows = NEIGHBORS.map(function (n) { return { name: n.name, emoji: n.emoji, spec: n.spec, score: n.base + n.perDay * days }; });
+    rows.push({ me: true, name: townTitle(town), emoji: null, spec: sp ? sp.emoji + ' ' + sp.name.replace(/ 마을$/, '') : '🌱 특색 만드는 중', score: villageScore(town) });
+    rows.sort(function (a, b) { return b.score - a.score || (a.me ? -1 : b.me ? 1 : 0); });
+    var rank = 0;
+    rows.forEach(function (r, i) { r.rank = i + 1; if (r.me) rank = i + 1; });
+    return { rows: rows, rank: rank, total: rows.length };
+  }
+
+  function renderRank() {
+    var town = Store.loadTown();
+    var board = neighborBoard(town);
+    var me = board.rows[board.rank - 1];
+    var above = board.rows[board.rank - 2];
+    var buddy = UI.characterInfo(town.character);
+    var frag = document.createDocumentFragment();
+    frag.appendChild(backButton('마을', 'town'));
+    frag.appendChild(header('이웃 마을 ' + board.total + '곳', '이웃 마을 순위'));
+    frag.appendChild(h('section', { class: 'card rank-hero' },
+      h('span', { class: 'rank-medal r' + Math.min(board.rank, 4) }, board.rank + '위'),
+      h('div', null,
+        h('b', null, board.rank === 1 ? '우리 마을이 1등이에요! 👑' : '다음 순위까지 ' + (above.score - me.score + 1) + '점'),
+        h('span', { class: 'muted' }, board.rank === 1 ? '이웃 마을들이 우리 마을을 따라 배우고 있대요' : above.emoji + ' ' + josa(above.name, '을', '를') + ' 따라잡으면 ' + (board.rank - 1) + '위')),
+      h('span', { class: 'rank-buddy', 'aria-hidden': 'true' }, UI.character(buddy.key, 'happy'))));
+    var list = h('ol', { class: 'rank-list' });
+    board.rows.forEach(function (r) {
+      list.appendChild(h('li', { class: 'rank-row' + (r.me ? ' me' : '') + (r.rank <= 3 ? ' top' : '') },
+        h('span', { class: 'rank-no' }, r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : String(r.rank)),
+        h('span', { class: 'rank-face', 'aria-hidden': 'true' }, r.me ? UI.character(town.character, 'happy') : r.emoji),
+        h('span', { class: 'rank-name' }, h('b', null, r.me ? r.name + ' (나)' : r.name), h('span', null, r.spec)),
+        h('span', { class: 'rank-score' }, r.score.toLocaleString('ko-KR'), h('small', null, '점'))));
+    });
+    frag.appendChild(h('section', { class: 'card' }, list));
+    frag.appendChild(h('section', { class: 'card beige' },
+      h('h2', { class: 'card-title' }, '마을 점수는 이렇게 매겨요'),
+      h('ul', { class: 'todo' },
+        h('li', null, h('span', { class: 'dot good' }), '건물 레벨 합계 × 10 (지금 ' + Town.levelSum(town) * 10 + '점)'),
+        h('li', null, h('span', { class: 'dot good' }), '방패(보안 점수) (지금 ' + town.securityScore + '점)'),
+        h('li', null, h('span', { class: 'dot good' }), '연속 공부일 × 5 (지금 ' + (town.streak || 0) * 5 + '점)')),
+      h('p', { class: 'muted', style: { margin: '10px 0 0' } }, '이웃 마을은 게임 속 가상 마을이에요. 온라인 순위가 아니라서 내 정보는 어디에도 보내지 않아요. 이웃 마을도 날마다 조금씩 자라요.')));
+    frag.appendChild(h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '점검으로 점수 올리기'));
+    return frag;
+  }
+
+  /* ---------- 테마 배경 ---------- */
+  var THEMES = [
+    { key: 'sky', name: '맑은 하늘', colors: ['#D7ECF4', '#FFF9EE'] },
+    { key: 'sunset', name: '노을', colors: ['#FFCDB2', '#FFF1E4'] },
+    { key: 'blossom', name: '벚꽃', colors: ['#F8D2DF', '#FFF4F4'] },
+    { key: 'mint', name: '민트 숲', colors: ['#C3EBDA', '#F0FAF2'] }
+  ];
+  function applyTheme() {
+    var key = settings().theme || 'sky';
+    THEMES.forEach(function (t) { document.body.classList.toggle('theme-' + t.key, t.key === key); });
+    var petals = document.getElementById('petals');
+    if (key === 'blossom' && !petals) {
+      petals = h('div', { id: 'petals', 'aria-hidden': 'true' });
+      for (var i = 0; i < 14; i++) petals.appendChild(h('i', { style: { left: (i * 7.3 % 100) + '%', animationDelay: (i * 0.9 % 9) + 's', animationDuration: (9 + i % 5) + 's' } }));
+      document.body.appendChild(petals);
+    } else if (key !== 'blossom' && petals) petals.remove();
+  }
+
   /* ---------- 건물 성장 연출 ----------
      레벨이 오를수록 건물이 커지고 장식이 붙는다.
      Lv1 잔디 언덕 · Lv2 꽃 · Lv3 깃발 · Lv4 창문 불빛 · Lv5 반짝이와 금빛
@@ -244,9 +355,13 @@
       }
       world.appendChild(row);
       // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
-      world.appendChild(h('div', { class: 'w-townscape', 'aria-hidden': 'true' },
-        art('house', 't1'), art('tree', 't2'), art('apartment', 't3'),
-        art('house', 't4'), art('tree', 't5'), art('tower', 't6'), art('apartment', 't7')));
+      // 마을 특색이 생기면 그 분야 건물이 풍경 곳곳에 들어서고, 언덕에 마을 팻말이 선다
+      var sp = specialty(town);
+      var sa = sp && sp.key !== 'balanced' ? sp.art : null;
+      world.appendChild(h('div', { class: 'w-townscape' + (sp ? ' spec spec-' + sp.key : ''), 'aria-hidden': 'true' },
+        art('house', 't1'), art('tree', 't2'), art(sa || 'apartment', 't3'),
+        art('house', 't4'), art(sa || 'tree', 't5'), art(sa === 'tower' ? 'apartment' : 'tower', 't6'), art(sa || 'apartment', 't7'),
+        sp ? h('span', { class: 'spec-sign' }, h('b', null, sp.emoji + ' ' + sp.name)) : null));
       world.appendChild(h('div', { class: 'w-chars' },
         // 지킴이 뒤 기초 마을: 산으로 구분된 언덕 (배경용)
         h('div', { class: 'w-village', 'aria-hidden': 'true' }, art('mountains', 'v-mtn')),
@@ -496,6 +611,15 @@
       h('div', { class: 'setting-row' }, h('span', null, '코인 보너스 시간'), choice('bonusSeconds', [5, 8], '초'))));
 
     frag.appendChild(h('section', { class: 'card' },
+      h('h2', { class: 'card-title' }, '마을 테마'),
+      h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': '마을 테마' }, THEMES.map(function (t) {
+        return h('button', { class: 'theme-btn', type: 'button', role: 'radio', 'aria-checked': String((s.theme || 'sky') === t.key),
+          onclick: function () { s.theme = t.key; Store.saveSettings(s); render(); UI.toast(t.name + ' 테마로 바꿨어요'); } },
+          h('span', { class: 'theme-swatch', 'aria-hidden': 'true', style: { background: 'linear-gradient(180deg, ' + t.colors[0] + ', ' + t.colors[1] + ')' } }),
+          t.name);
+      }))));
+
+    frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '화면 효과'),
       h('label', { class: 'switch-row' },
         h('span', null, h('b', null, '효과 줄이기'), h('span', { class: 'muted' }, '흔들림·통통 튀는 캐릭터·알림 움직임을 꺼요')),
@@ -690,6 +814,16 @@
         h('div', { class: 'muted' }, '마을이 끝까지 자랐어요. 칭호 \'시큐어 시티 시장\'을 얻었어요.')));
     }
 
+    // 마을 특색: 가장 많이 키운 분야를 따라 분화
+    var sp = specialty(town);
+    frag.appendChild(h('section', { class: 'card spec-card' + (sp ? ' spec-' + sp.key : ' spec-none') },
+      h('span', { class: 'spec-emoji', 'aria-hidden': 'true' }, sp ? sp.emoji : '🌱'),
+      h('div', null,
+        h('span', { class: 'spec-label' }, '마을 특색'),
+        h('b', null, sp ? sp.name : '아직 특색을 찾는 중'),
+        h('span', { class: 'muted' }, sp ? (sp.subject ? sp.subject + '(Lv' + sp.level + ')를 가장 많이 키웠어요 · ' : '') + sp.desc
+          : '한 분야 건물을 Lv2까지 키우면 그 분야를 닮은 마을로 바뀌어요'))));
+
     // 마을 격자
     var shaken = town.shakenOn === Store.today();   // 오늘 습격에 뚫렸다 → 마을이 흔들리고 금이 간다
     var grid = h('section', { class: 'town stage-' + stage.step + (shaken ? ' shaken' : ''), 'aria-label': stage.name + (shaken ? ', 습격으로 흔들림' : '') });
@@ -756,6 +890,13 @@
       h('div', { class: 'btn-row' },
         h('button', { class: 'btn outline', type: 'button', onclick: function () { go('note'); } }, '오답 노트'),
         h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '점검 시작'))));
+
+    // 이웃 마을 순위 미리보기
+    var board = neighborBoard(town);
+    frag.appendChild(h('button', { class: 'card rank-peek', type: 'button', onclick: function () { go('rank'); } },
+      h('span', { class: 'rank-medal r' + Math.min(board.rank, 4) }, board.rank + '위'),
+      h('span', { class: 'rank-peek-text' }, h('b', null, '이웃 마을 순위'), h('span', { class: 'muted' }, board.total + '개 마을 중 ' + board.rank + '위 · 마을 점수 ' + villageScore(town) + '점')),
+      h('span', { class: 'rank-go', 'aria-hidden': 'true' }, '›')));
     return frag;
   }
 
