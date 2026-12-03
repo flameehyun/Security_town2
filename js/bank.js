@@ -86,11 +86,97 @@
     ]
   };
 
+  // 영어 출제용: 위 RAW와 같은 순서로 [영어 용어, 영어 설명, 영어 별칭]
+  var EN = {
+    '네트워크': [
+      ['Firewall', 'A security device that allows or blocks network traffic based on defined rules'],
+      ['DMZ', 'A buffer zone that separates public-facing servers from the internal network'],
+      ['NAT', 'Address translation that converts private IP addresses into a public IP address'],
+      ['VPN', 'Creates an encrypted tunnel over a public network to communicate like a private network'],
+      ['DNS', 'The system that translates domain names into IP addresses'],
+      ['DHCP', 'A protocol that automatically assigns IP addresses to devices joining a network'],
+      ['TCP', 'A connection-oriented transport protocol that guarantees the order and delivery of data'],
+      ['UDP', 'A connectionless transport protocol that is fast but does not guarantee delivery'],
+      ['3-way handshake', 'The process of opening a TCP connection with SYN, SYN-ACK and ACK', ['three way handshake']],
+      ['ARP', 'A protocol that finds the MAC address of a device on the same network from its IP address'],
+      ['Subnet mask', 'A value that splits an IP address into its network part and host part'],
+      ['Router', 'A device that chooses paths and forwards packets between different networks'],
+      ['Switch', 'A device that forwards frames inside the same network based on MAC addresses'],
+      ['VLAN', 'A technology that logically divides one physical switch into several networks'],
+      ['IDS', 'A system that detects signs of intrusion on a network or host and raises alerts', ['Intrusion Detection System']],
+      ['IPS', 'A system that immediately blocks the traffic when it detects an intrusion', ['Intrusion Prevention System']],
+      ['Port scan', 'Probing a target system to find its open ports and running services', ['Port scanning']],
+      ['OSI 7 layers', 'A reference model that divides network communication into seven layers, from physical to application', ['OSI', 'OSI model']]
+    ],
+    '클라우드': [
+      ['IaaS', 'A cloud service model where you rent infrastructure such as servers, storage and networks'],
+      ['PaaS', 'A cloud service model that also provides the platform needed to build and run apps'],
+      ['SaaS', 'A cloud service model where finished software is used directly over the internet'],
+      ['Public cloud', 'A model where many customers share the resources of a cloud provider'],
+      ['Private cloud', 'A cloud environment dedicated to a single organization'],
+      ['Hybrid cloud', 'Using on-premises servers or a private cloud together with a public cloud'],
+      ['Virtual machine', 'A virtual computer that runs its own operating system on top of a hypervisor', ['VM']],
+      ['Hypervisor', 'Software that creates and manages several virtual machines on one physical server'],
+      ['Container', 'A unit that packages an app with its runtime and runs it while sharing the OS kernel'],
+      ['Docker image', 'A read-only template used to create containers'],
+      ['Kubernetes', 'An orchestration tool that automates deploying, scaling and managing containers', ['k8s']],
+      ['Auto scaling', 'A feature that automatically adds or removes servers based on demand', ['Autoscaling']],
+      ['Load balancer', 'A device or service that spreads incoming requests across several servers'],
+      ['Object storage', 'Storage that saves files as objects with a unique key and metadata', ['S3']],
+      ['IAM', 'A cloud service that manages access permissions by user and role', ['Identity and Access Management']],
+      ['Shared responsibility model', 'The principle that the cloud provider and the customer split security duties'],
+      ['Serverless', 'Running code only when an event happens, without managing servers'],
+      ['CDN', 'A network that caches content on servers close to users for fast delivery']
+    ],
+    '데이터베이스': [
+      ['Primary key', 'A key that uniquely identifies each row in a table', ['PK']],
+      ['Foreign key', 'A key that references the primary key of another table to link tables', ['FK']],
+      ['Normalization', 'A design process that splits tables to reduce duplicated data'],
+      ['Transaction', 'A unit of work that must either fully succeed or be fully undone'],
+      ['ACID', 'Atomicity, consistency, isolation and durability that a transaction must guarantee'],
+      ['Index', 'A separately sorted data structure on column values that speeds up searches'],
+      ['SQL', 'The standard language for defining, querying and changing relational databases'],
+      ['DDL', 'Commands such as CREATE, ALTER and DROP that define data structures'],
+      ['DML', 'Commands such as SELECT, INSERT, UPDATE and DELETE that work with data'],
+      ['DCL', 'Commands such as GRANT and REVOKE that give and take away privileges'],
+      ['Join', 'Combining two or more tables through a common column in a query'],
+      ['View', 'A virtual table built from one or more tables'],
+      ['Commit', 'A command that makes the changes of a transaction permanent'],
+      ['Rollback', 'A command that undoes the changes of a transaction and restores the previous state'],
+      ['NoSQL', 'A database that stores data as documents, key-value pairs and more, without a fixed table schema'],
+      ['SQL injection', 'An attack that slips SQL into user input to manipulate the database', ['SQLi']],
+      ['Prepared Statement', 'Running SQL with its structure and the input kept apart to block injection attacks'],
+      ['Backup', 'Copying data to another place in case of failures or incidents']
+    ],
+    '정보보안': [
+      ['Confidentiality', 'The security goal that only authorized people can see the information'],
+      ['Integrity', 'The security goal that information is not changed without permission'],
+      ['Availability', 'The security goal that information and services can be used whenever needed'],
+      ['Authentication', 'The process of verifying that users are who they claim to be', ['AuthN']],
+      ['Authorization', 'Deciding which resources an authenticated user is allowed to access', ['AuthZ']],
+      ['Multi-factor authentication', 'Verifying identity with two or more factors, such as a password plus an OTP or biometrics', ['MFA', '2FA']],
+      ['Symmetric-key encryption', 'Encryption that uses the same key to encrypt and decrypt (e.g. AES)', ['Symmetric encryption']],
+      ['Public-key encryption', 'Encrypting with a public key and decrypting with a private key (e.g. RSA)', ['Asymmetric encryption']],
+      ['Hash function', 'A one-way function that turns input of any length into a fixed-length value', ['Hash']],
+      ['Digital signature', 'Signing with a private key to prove the author and prevent tampering'],
+      ['Phishing', 'An attack that pretends to be a trusted organization to steal accounts or personal data'],
+      ['Ransomware', 'Malware that encrypts files and demands payment to unlock them'],
+      ['DDoS', 'An attack that floods a service with traffic from many devices to knock it offline'],
+      ['XSS', 'An attack that injects a malicious script into a web page so it runs in other users\' browsers', ['Cross-site scripting']],
+      ['Principle of least privilege', 'Giving users and programs only the permissions they truly need', ['Least privilege']],
+      ['Zero trust', 'A security model that verifies every access every time, whether inside or outside the network'],
+      ['Vulnerability', 'A weakness in a system that an attacker can exploit'],
+      ['Social engineering', 'Attacks that exploit human psychology and mistakes rather than technology']
+    ]
+  };
+
   var PREFIX = { '네트워크': 'net', '클라우드': 'cld', '데이터베이스': 'db', '정보보안': 'sec' };
   var BANK = [];
   Object.keys(RAW).forEach(function (subject) {
     RAW[subject].forEach(function (q, i) {
-      BANK.push({ id: 'b-' + PREFIX[subject] + '-' + (i + 1), subject: subject, term: q[0], desc: q[1], alias: q[2] || [] });
+      var en = (EN[subject] || [])[i] || null;
+      BANK.push({ id: 'b-' + PREFIX[subject] + '-' + (i + 1), subject: subject, term: q[0], desc: q[1], alias: q[2] || [],
+        en: en ? { term: en[0], desc: en[1], alias: en[2] || [] } : null });
     });
   });
 

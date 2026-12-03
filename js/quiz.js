@@ -14,19 +14,29 @@
   }
 
   // 모든 문제: 기본 문제(진행 상황을 합쳐서) + 내가 추가한 문제
+  // 출제 언어: 'ko'(기본) | 'en'. 영어면 기본 문제의 용어·설명을 영어로 내고, 직접 입력은 한글 용어도 정답으로 인정한다.
+  // 한글이어도 직접 입력에서 영어 용어(Firewall 등)를 정답으로 인정한다. 내가 추가한 문제는 쓴 그대로 낸다.
+  function lang() { return Store.loadSettings().quizLang === 'en' ? 'en' : 'ko'; }
+
   function allQuestions() {
     var renames = Store.loadRenames();
     var prog = Store.loadProgress();
+    var L = lang();
     var bank = window.BANK.map(function (b) {
       var p = prog[b.id] || {};
+      var en = b.en;
+      var useEn = L === 'en' && en;
       return {
-        id: b.id, bank: true, term: b.term, desc: b.desc, alias: b.alias,
+        id: b.id, bank: true, lang: useEn ? 'en' : 'ko',
+        term: useEn ? en.term : b.term,
+        desc: useEn ? en.desc : b.desc,
+        alias: useEn ? en.alias.concat([b.term], b.alias) : b.alias.concat(en ? [en.term].concat(en.alias) : []),
         subject: renames[b.subject] || b.subject,
         stars: p.stars || 0, vulnerable: !!p.vulnerable, wrong: p.wrong || 0, lastWrong: p.lastWrong || null
       };
     });
     var mine = Store.loadCards().map(function (c) {
-      return { id: c.id, bank: false, term: c.term, desc: c.desc, alias: [], subject: c.subject, certTag: c.certTag,
+      return { id: c.id, bank: false, lang: 'ko', term: c.term, desc: c.desc, alias: [], subject: c.subject, certTag: c.certTag,
         stars: c.stars || 0, vulnerable: !!c.vulnerable, wrong: c.wrong || 0, lastWrong: c.lastWrong || null, createdAt: c.createdAt };
     });
     return bank.concat(mine);
@@ -54,14 +64,14 @@
       return true;
     }));
     if (others.length < 3) {
-      return { card: card, type: 'input', label: '직접 입력', prompt: card.desc, answer: card.term, alias: card.alias };
+      return { card: card, type: 'input', label: card.lang === 'en' ? 'Type the term' : '직접 입력', prompt: card.desc, answer: card.term, alias: card.alias, lang: card.lang };
     }
     var picks = [card].concat(others.slice(0, 3));
     if (Math.random() < 0.5) {
-      return { card: card, type: 'meaning', label: '뜻 맞히기', prompt: card.desc,
+      return { card: card, type: 'meaning', label: card.lang === 'en' ? 'Pick the term' : '뜻 맞히기', prompt: card.desc, lang: card.lang,
         options: shuffle(picks.map(function (c) { return { id: c.id, text: c.term }; })), answerId: card.id };
     }
-    return { card: card, type: 'term', label: '용어 맞히기', prompt: card.term,
+    return { card: card, type: 'term', label: card.lang === 'en' ? 'Pick the meaning' : '용어 맞히기', prompt: card.term, lang: card.lang,
       options: shuffle(picks.map(function (c) { return { id: c.id, text: c.desc }; })), answerId: card.id };
   }
 
@@ -117,6 +127,7 @@
   window.Quiz = {
     ROUND: ROUND,
     allQuestions: allQuestions,
+    lang: lang,
     pick: pick,
     buildSession: buildSession,
     isCorrect: isCorrect,

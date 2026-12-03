@@ -2215,3 +2215,10 @@ body.theme-cyber:not(.raid-mode) {
   /* 줄 높이 158 → 블록 158×2 + 14 + 14 + 44 = 388 → 절반 194 */
   .w-buildings:not(.horizon) { padding-bottom: max(12px, calc((100vh - var(--hud-h) - 34px) / 2 - 194px)); }
 }
+
+/* 출제 언어 선택 */
+.lang-seg { margin-top: 6px; }
+.lang-li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mini-seg { margin-top: 0; padding: 2px; }
+.mini-seg .seg-btn { padding: 3px 10px; font-size: 12.5px; }
+.question[lang="en"], .option [lang="en"] { word-break: normal; overflow-wrap: break-word; }

@@ -207,7 +207,7 @@
   }
 
   /* ---------- 설정 (난이도 · 효과) ---------- */
-  var DEFAULT_SETTINGS = { raidSeconds: 120, bonusSeconds: 5, reduceMotion: false, theme: 'sky', sound: false };
+  var DEFAULT_SETTINGS = { raidSeconds: 120, bonusSeconds: 5, reduceMotion: false, theme: 'sky', sound: false, quizLang: 'ko' };
   function loadSettings() {
     var s = readJSON(KEYS.settings, {}, isObject);
     for (var k in DEFAULT_SETTINGS) if (!(k in s)) s[k] = DEFAULT_SETTINGS[k];

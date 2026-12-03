@@ -788,6 +788,17 @@
       h('div', { class: 'setting-row' }, h('span', null, '습격 제한 시간'), choice('raidSeconds', [120, 90], '초')),
       h('div', { class: 'setting-row' }, h('span', null, '코인 보너스 시간'), choice('bonusSeconds', [5, 8], '초'))));
 
+    // 출제 언어: 문제와 정답을 한글로 낼지 영어로 낼지 (화면 안내 글자는 그대로 한글)
+    var curLang = s.quizLang === 'en' ? 'en' : 'ko';
+    frag.appendChild(h('section', { class: 'card' },
+      h('h2', { class: 'card-title' }, '출제 언어'),
+      h('p', { class: 'muted' }, '기본 문제 72개의 문제와 정답을 어떤 언어로 낼지 골라요. 영어로 풀면 자격증·실무 영어 용어에도 익숙해져요.'),
+      h('div', { class: 'seg lang-seg', role: 'radiogroup', 'aria-label': '출제 언어' }, [['ko', '한글 출제'], ['en', 'English']].map(function (o) {
+        return h('button', { class: 'seg-btn', type: 'button', role: 'radio', 'aria-checked': String(curLang === o[0]),
+          onclick: function () { s.quizLang = o[0]; Store.saveSettings(s); render(); UI.toast(o[0] === 'en' ? '다음 판부터 영어로 출제해요 · 직접 입력은 한글 용어도 정답' : '다음 판부터 한글로 출제해요 · 직접 입력은 영어 용어도 정답'); } }, o[1]);
+      })),
+      h('p', { class: 'muted', style: { margin: '8px 0 0', fontSize: '12.5px' } }, '오답 기록·별은 언어와 상관없이 이어져요. 내가 추가한 문제는 쓴 그대로 나와요.')));
+
     frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '마을 테마'),
       h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': '마을 테마' }, THEMES.map(function (t) {
@@ -1324,7 +1335,9 @@
 
     frag.appendChild(h('section', { class: 'card' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), h('span', { class: 'tag' }, q.label)),
-      h('p', { class: 'question' }, q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : ''))));
+      h('p', { class: 'question', lang: q.lang === 'en' ? 'en' : 'ko' }, q.lang === 'en'
+        ? (q.type === 'term' ? 'What does "' + q.prompt + '" mean?' : q.prompt + (q.type === 'meaning' ? ' — which term is this?' : ''))
+        : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : '')))));
 
     if (q.type === 'input') {
       var input = h('input', { class: 'input', id: 'answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!s.answered, 'data-autofocus': !s.answered });
@@ -1392,7 +1405,14 @@
         h('li', null, h('b', null, '보상 '), '정답마다 벽돌 · 코인 2 (' + settings().bonusSeconds + '초 안이면 5)'),
         h('li', null, h('b', null, '콤보 '), '3연속 정답 코인 +2, 5연속 +5, 한 판 전부 정답이면 방패 +' + PERFECT_SHIELD),
         h('li', null, h('b', null, '매일 가속 '), '연속 공부 3일부터 정답 벽돌 2장, 7일부터 3장 · 지금 ' + brickBoost(Store.loadTown()) + '장'),
-        h('li', null, h('b', null, '조작 '), '숫자키 1~4 또는 클릭으로 답하고 숫자키나 Enter로 다음 문제')),
+        h('li', null, h('b', null, '조작 '), '숫자키 1~4 또는 클릭으로 답하고 숫자키나 Enter로 다음 문제'),
+        h('li', { class: 'lang-li' }, h('b', null, '출제 언어 '),
+          h('span', { class: 'seg lang-seg mini-seg', role: 'radiogroup', 'aria-label': '출제 언어' }, [['ko', '한글'], ['en', 'English']].map(function (o) {
+            var setL = settings();
+            var cur = setL.quizLang === 'en' ? 'en' : 'ko';
+            return h('button', { class: 'seg-btn', type: 'button', role: 'radio', 'aria-checked': String(cur === o[0]),
+              onclick: function () { var st2 = settings(); st2.quizLang = o[0]; Store.saveSettings(st2); render(); } }, o[1]);
+          })))),
       h('div', { class: 'btn-row', style: { marginTop: 0 } },
         h('button', { class: 'btn slim', type: 'button', 'data-autofocus': true, onclick: function () { startCheck({}); } }, '전체 점검 시작'),
         h('button', { class: 'btn slim outline', type: 'button', disabled: !wrongCount, onclick: function () { startCheck({ onlyWrong: true }); } }, '오답만 ' + wrongCount + '개'))));
@@ -1782,7 +1802,7 @@
     var fb = r.feedback;
     frag.appendChild(h('section', { class: 'card raid-q' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, '직접 입력 · ' + card.subject)),
-      h('p', { class: 'question' }, card.desc),
+      h('p', { class: 'question', lang: card.lang === 'en' ? 'en' : 'ko' }, card.desc),
       h('form', { onsubmit: function (e) { e.preventDefault(); if (!r.feedback) raidAnswer(input.value); } },
         h('label', { class: 'field', for: 'raid-answer', style: { margin: '10px 0' } }, h('span', null, '정답 입력'), input),
         fb ? h('p', { class: 'raid-fb ' + (fb.ok ? 'ok' : 'bad'), role: 'status' },
