@@ -2104,3 +2104,14 @@ body.theme-cyber:not(.raid-mode) {
   .title-screen { min-height: calc(100vh - 76px); min-height: calc(100dvh - 76px); }
   html, body { overscroll-behavior-y: none; }
 }
+
+/* 왼쪽 분야 건물 칸: 게임 창 높이 안에서 세로 가운데 (넘치면 위부터 보이고 스크롤) */
+@media (min-width: 1000px) {
+  .w-buildings:not(.horizon) {
+    top: calc(12px + var(--hud-h) + 10px);
+    bottom: 12px;
+    align-content: center;
+    align-content: safe center;
+    padding-top: 12px; padding-bottom: 12px;
+  }
+}
