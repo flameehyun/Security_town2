@@ -574,16 +574,21 @@
   function renderTitle() {
     var town = Store.loadTown();
     var started = !!town.character;
-    var scene = h('div', { class: 'title-scene' }, art('scene', 'scene-bg'),
+    // 마을 입구 팻말: 그림이 화면 위쪽을 가득 채우고, 이름은 하늘에 매달린 나무 팻말에
+    var scene = h('div', { class: 'title-scene title-hero' }, art('scene', 'scene-bg'),
+      h('div', { class: 'hero-sign' },
+        h('span', { class: 'sign-rope', 'aria-hidden': 'true' }, h('i'), h('i')),
+        h('div', { class: 'sign-board' },
+          h('p', { class: 'eyebrow' }, '보안·IT 공부 마을 키우기'),
+          h('h1', { class: 'logo' }, '시큐어 타운'))),
       h('div', { class: 'scene-chars' },
         UI.CHARACTERS.map(function (c) { return UI.character(c.key, 'happy', 'scene-char'); })));
 
     var frag = document.createDocumentFragment();
-    frag.appendChild(h('section', { class: 'title-screen' },
-      h('p', { class: 'eyebrow' }, '보안·IT 공부 마을 키우기'),
-      h('h1', { class: 'logo' }, '시큐어 타운'),
-      h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요'),
+    frag.appendChild(h('section', { class: 'title-screen hero-style' },
       scene,
+      h('span', { class: 'title-pill' }, '보안 지킴이 되기'),
+      h('p', { class: 'tagline' }, '문제를 풀수록 마을이 자라고, 틀린 문제를 고칠수록 단단해져요'),
       started
         ? h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { go('town'); } }, '이어하기'),
