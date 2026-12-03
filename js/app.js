@@ -296,6 +296,8 @@
       lines: ['데이터 도서관은 오늘도 정리 정돈 완벽!', '인덱스 덕분에 뭐든 금방 찾아요 📚'] },
     tower: { name: '관제탑 마을', emoji: '📡', desc: '높은 관제탑이 밤낮으로 마을을 지켜봐요',
       lines: ['관제탑 레이더에 이상 신호 없음 📡', '수상한 로그는 관제탑이 먼저 알아채요!'] },
+    terminal: { name: '터미널 마을', emoji: '🐧', desc: '검은 화면 속 명령어 한 줄로 마을이 움직여요',
+      lines: ['ls 한 번이면 마을이 한눈에 보여!', 'sudo는 꼭 필요할 때만, 최소 권한이 원칙이야 🐧'] },
     lab: { name: '연구 마을', emoji: '🔬', desc: '새로운 기술을 실험하는 연구소 마을이에요',
       lines: ['연구소에서 새 기술을 실험 중이야 🔬', '오늘의 연구 주제는 뭐로 할까?'] },
     balanced: { name: '균형 잡힌 마을', emoji: '⚖️', desc: '여러 분야를 고르게 키우고 있어요',
@@ -309,7 +311,7 @@
     var top = list[0].s;
     var sp = SPECIALTIES[top.art] || SPECIALTIES.lab;
     return Object.assign({ key: top.art, art: top.art, subject: top.name, level: list[0].level }, sp,
-      top.art === 'lab' ? { name: top.name + ' 연구 마을' } : {});
+      top.auto ? { name: top.name + ' 연구 마을', emoji: top.art === 'books' ? '📚' : '💻' } : {});
   }
 
   /* ---------- 이웃 마을 순위 (게임 속 가상 마을, 서버 없이 동작) ----------
@@ -489,14 +491,13 @@
           h('span', { class: 'w-meta' }, (b.level === 0 ? '공사 전' : 'Lv' + b.level) + ' · ' + s.name),
           brickDots(town, s.name)));
       });
-      // 빈 땅(분야 추가)과 다음 단계에서 열리는 자리
-      // 빈 칸을 늘어놓지 않고, 맨 아래 짧은 막대 하나로만 안내한다 (분야가 늘면 건물 줄이 위로 쌓인다)
+      // 건물 뒤에 빈 칸 하나만: 기본 5개 + 빈 칸 1 = 6칸(3줄)이 화면 가운데, 분야가 늘면 위로 쌓인다
       var free = stage.slots - built.length;
       if (free > 0) {
-        row.appendChild(h('button', { type: 'button', class: 'w-plot add-bar', onclick: function () { state.manageSubjects = true; go('note'); } },
-          '+ 분야 추가', h('span', null, '빈 땅 ' + free + '칸')));
+        row.appendChild(h('button', { type: 'button', class: 'w-plot', onclick: function () { state.manageSubjects = true; go('note'); } },
+          h('span', { class: 'plot-plus', 'aria-hidden': 'true' }, '+'), '분야 추가', h('span', null, '빈 땅 ' + free + '칸')));
       } else if (stage.next) {
-        row.appendChild(h('div', { class: 'w-plot add-bar locked' }, '🔒 ' + stage.next + '에서 ' + (stage.nextSlots - stage.slots) + '칸 더 열려요'));
+        row.appendChild(h('div', { class: 'w-plot locked' }, '🔒', h('span', null, stage.next + '에서 ' + (stage.nextSlots - stage.slots) + '칸 더')));
       }
       world.appendChild(row);
       // 오른쪽: 지평선부터 지킴이 앞까지 듬성듬성 보안 마을 풍경 (멀수록 작게)
@@ -606,8 +607,6 @@
             h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'),
             // 다른 기기에서 하던 마을이 있으면 새로 만들지 않고 코드로 바로 불러온다
             h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'))));
-    // 슬롯 고르기와 저장 안내는 타이틀 화면 안(버튼 아래)에 둔다
-    frag.firstChild.appendChild(slotPicker());
     frag.firstChild.appendChild(h('p', { class: 'save-note' }, '💾 이 브라우저에만 저장돼요 · 로그인 없음 · 다른 기기는 설정의 옮기기 코드로'));
     frag.appendChild(h('button', { class: 'help-btn', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'));
     frag.appendChild(creditLine());
@@ -635,13 +634,13 @@
           h('b', null, info ? (info.owner || '이름 없음') : '빈 마을'),
           h('span', null, info ? 'Lv합 ' + info.levelSum + ' · 연속 ' + info.streak + '일' : '새로 시작'))));
     })(n);
-    return h('section', { class: 'slot-box' }, h('p', { class: 'slot-head' }, '마을 고르기 · 같은 기기를 같이 쓰면 각자 다른 칸에'), row);
+    return h('div', { class: 'slot-box' }, h('p', { class: 'slot-head' }, '마을 칸 고르기 · 누르면 그 칸의 마을로 바뀌어요'), row);
   }
 
   // 만든 사람 표기 (이름은 여기 한 곳만 바꾸면 화면 전체에 반영)
   var CREDIT = { name: '김수현' };
   function creditLine() {
-    return h('p', { class: 'credit' }, '만든 사람 · ' + CREDIT.name);
+    return h('p', { class: 'credit' }, '기획 개발 | ' + CREDIT.name);
   }
 
   /* ---------- 게임 설명 (개발 계기 + 사용 설명서) ---------- */
@@ -841,8 +840,9 @@
       h('h2', { class: 'card-title' }, '저장 · 기기 옮기기'),
       h('ul', { class: 'todo save-facts' },
         h('li', null, h('span', { class: 'dot good' }), '로그인 없이 이 브라우저에만 저장돼요 (서버로 보내지 않아요)'),
-        h('li', null, h('span', { class: 'dot good' }), '지금 마을: ' + Store.SLOT + '번 칸 · 같은 기기를 같이 쓰면 타이틀 화면에서 다른 칸을 골라요'),
+        h('li', null, h('span', { class: 'dot good' }), '지금 마을: ' + Store.SLOT + '번 칸 · 같은 기기를 같이 쓰면 아래에서 각자 다른 칸을 골라요'),
         h('li', null, h('span', { class: 'dot warn' }), '브라우저 기록을 지우거나 시크릿 창이면 사라질 수 있어요 · 옮기기 코드나 백업 파일로 챙겨요')),
+      slotPicker(),
       h('div', { class: 'stack', style: { marginTop: '12px' } },
         h('button', { class: 'btn outline', type: 'button', onclick: function () {
           codeOut.value = Store.exportCode();
@@ -1618,6 +1618,73 @@
     return h('span', { class: 'r-sparkle', 'aria-hidden': 'true' }, h('i', null, '✦'), h('i', null, '✦'));
   }
 
+  /* ---------- 상점 구매 팝업: ① 살까요? → ② 구매 완료 (코인이 줄고 아이템이 톡) ---------- */
+  var SHOP_ART = { shield: 'shieldBig', time: 'timer' };
+  function closeModal() {
+    var m = document.querySelector('.modal-back');
+    if (m) m.remove();
+    document.removeEventListener('keydown', modalKeys, true);
+    var back = state.modalReturn; state.modalReturn = null;
+    if (back && back.isConnected) back.focus();
+  }
+  function modalKeys(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); }
+  }
+  function openModal(card) {
+    closeModal();
+    state.modalReturn = document.activeElement;
+    var back = h('div', { class: 'modal-back', onclick: function (e) { if (e.target === back) closeModal(); } }, card);
+    document.body.appendChild(back);
+    document.addEventListener('keydown', modalKeys, true);
+    var f = card.querySelector('[data-autofocus]');
+    if (f) f.focus();
+  }
+  function openShopModal(item) {
+    var town = Store.loadTown();
+    var have = town.items[item.key] || 0;
+    var icon = h('div', { class: 'shop-item-art', 'aria-hidden': 'true' }, art(SHOP_ART[item.key] || 'shieldBig'));
+    var card = h('div', { class: 'modal-card shop-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'shop-title' },
+      icon,
+      h('h2', { id: 'shop-title' }, josa(item.name, '을', '를') + ' 살까요?'),
+      h('p', { class: 'muted' }, item.desc),
+      h('div', { class: 'shop-bill' },
+        h('span', null, '가격'), h('b', null, item.price + ' 코인'),
+        h('span', null, '내 코인'), h('b', null, town.coins + ' → ' + (town.coins - item.price)),
+        h('span', null, '보유'), h('b', null, have + ' → ' + (have + 1) + '개')),
+      h('div', { class: 'btn-row' },
+        h('button', { class: 'btn outline', type: 'button', onclick: closeModal }, '취소'),
+        h('button', { class: 'btn lemon', type: 'button', 'data-autofocus': true, onclick: function () { buyItem(item); } }, '사기 (' + item.price + '코인)')));
+    openModal(card);
+  }
+  function buyItem(item) {
+    var t = Store.loadTown();
+    if (t.coins < item.price) { closeModal(); UI.toast('코인이 모자라요'); return; }
+    var before = t.coins;
+    t.coins -= item.price;
+    t.items[item.key] = (t.items[item.key] || 0) + 1;
+    Store.saveTown(t);
+    sfx('reward');
+    var coinNum = h('b', { class: 'coin-left' }, String(before));
+    var card = h('div', { class: 'modal-card shop-modal done', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'shop-done' },
+      h('div', { class: 'shop-item-art pop', 'aria-hidden': 'true' }, art(SHOP_ART[item.key] || 'shieldBig'),
+        h('span', { class: 'shop-burst' }, h('i', null, '✦'), h('i', null, '✦'), h('i', null, '✦'))),
+      h('p', { class: 'stamp-line' }, '구매 완료!'),
+      h('h2', { id: 'shop-done' }, item.name + ' +1'),
+      h('p', { class: 'muted' }, '보유 ' + t.items[item.key] + '개 · 습격 전에 "이번에 쓰기"를 체크하면 써요'),
+      h('div', { class: 'shop-coins' }, h('span', { class: 'coin', 'aria-hidden': 'true' }), coinNum, h('span', null, '코인 남음'), h('span', { class: 'coin-minus' }, '−' + item.price)),
+      h('button', { class: 'btn', type: 'button', 'data-autofocus': true, onclick: function () { closeModal(); render(); } }, '확인 (Enter)'));
+    openModal(card);
+    // 코인이 톡톡 줄어든다 (효과 줄이기면 바로 최종값)
+    if (motionOff()) { coinNum.textContent = String(t.coins); return; }
+    var start = null;
+    requestAnimationFrame(function step(ts) {
+      if (start === null) start = ts;
+      var p = Math.min(1, (ts - start) / 650);
+      coinNum.textContent = String(Math.round(before - item.price * (1 - Math.pow(1 - p, 3))));
+      if (p < 1 && coinNum.isConnected) requestAnimationFrame(step);
+    });
+  }
+
   /* ---------- 결과 연출: 도장 · 별 · 색종이 · 숫자 올라가기 ---------- */
   function motionOff() { return !!settings().reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function stamp(text, win) {
@@ -1799,15 +1866,7 @@
       shop.appendChild(h('div', { class: 'shop-row' },
         h('span', null, h('b', null, item.name + ' · ' + item.price + '코인'), h('span', null, item.desc + ' · 보유 ' + have + '개')),
         have ? h('label', { class: 'use' }, h('input', { type: 'checkbox', checked: !!state.raidUse[item.key], onchange: function (e) { state.raidUse[item.key] = e.target.checked; } }), '이번에 쓰기') : null,
-        h('button', { class: 'mini', type: 'button', disabled: town.coins < item.price, onclick: function () {
-          var t = Store.loadTown();
-          if (t.coins < item.price) return;
-          t.coins -= item.price;
-          t.items[item.key] = (t.items[item.key] || 0) + 1;
-          Store.saveTown(t);
-          render();
-          UI.toast(item.name + '을(를) 샀어요');
-        } }, '사기')));
+        h('button', { class: 'mini', type: 'button', disabled: town.coins < item.price, onclick: function () { openShopModal(item); } }, '사기')));
     });
     frag.appendChild(shop);
 

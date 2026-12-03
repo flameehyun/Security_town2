@@ -2293,3 +2293,86 @@ body.theme-cyber:not(.raid-mode) {
 .suggest-card .btn { width: auto; flex-shrink: 0; margin: 0; padding: 8px 16px; }
 .suggest-ic { flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: #EEF5FB; border: 2.5px solid #C9DDEE; }
 .qtags .tag.cert { background: #EDE6FA; color: #6A4FB0; }
+
+/* =====================================================================
+   PC 왼쪽 분야 칸 (다시 조정): 기본 5개 + 빈 칸 1 = 6칸(2열×3줄)을 게임 창 가운데에,
+   분야가 늘면 아래 끝은 그대로 두고 위로 쌓인다
+   블록 높이 = 3줄 × 144 + 간격 2 × 14 = 460 → 절반 230 (1600px 이상: 3 × 158 + 28 = 502 → 251)
+   ===================================================================== */
+@media (min-width: 1000px) {
+  .w-buildings:not(.horizon) { padding-bottom: max(12px, calc((100vh - var(--hud-h) - 34px) / 2 - 230px)); }
+  .w-plot .plot-plus {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    font: 400 26px/1 var(--font-title); color: var(--sage-deep);
+    background: rgba(255, 255, 255, .7); border: 2px dashed rgba(94, 154, 87, .55);
+  }
+  .w-plot { gap: 6px; }
+}
+@media (min-width: 1600px) {
+  .w-buildings:not(.horizon) { padding-bottom: max(12px, calc((100vh - var(--hud-h) - 34px) / 2 - 251px)); }
+}
+
+/* 홈 그림: 화면 끝에 붙이지 않고 위·양옆에 여백을 둔 둥근 카드로 */
+.title-screen.hero-style { padding-top: 12px; }
+.title-hero {
+  margin: 0 !important;
+  border: 4px solid #fff !important; border-radius: 26px !important;
+  box-shadow: 0 6px 0 var(--line), 0 14px 26px rgba(120, 100, 60, .12);
+}
+@media (min-width: 1000px) { .title-screen.hero-style { padding-top: 4px; } }
+/* 게임 설명 ? 버튼이 카드 모서리 안쪽에 오게 */
+.title-screen.hero-style ~ .help-btn { top: 38px; right: 26px; }
+@media (min-width: 1000px) { .title-screen.hero-style ~ .help-btn { top: 40px; right: 42px; } }
+@media (max-width: 999px) { .title-hero { aspect-ratio: .98 !important; } }
+
+/* =====================================================================
+   팝업(모달): 상점 구매 확인 → 구매 완료
+   ===================================================================== */
+.modal-back {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 16px;
+  background: rgba(40, 36, 28, .42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  animation: modal-fade .2s ease-out;
+}
+@keyframes modal-fade { from { opacity: 0; } }
+.modal-card {
+  width: min(100%, 360px); text-align: center; padding: 22px 20px 18px;
+  background: var(--paper); border: 3px solid var(--line); border-radius: var(--hand);
+  box-shadow: 0 6px 0 var(--line), 0 20px 40px rgba(60, 40, 20, .25);
+  animation: modal-pop .32s cubic-bezier(.2, 1.5, .4, 1);
+}
+@keyframes modal-pop { from { transform: translateY(14px) scale(.92); opacity: 0; } }
+.modal-card h2 { margin: 8px 0 4px; font-family: var(--font-title); font-weight: 400; font-size: 22px; color: var(--ink); }
+.modal-card .muted { margin: 0 0 12px; font-size: 13.5px; word-break: keep-all; }
+.modal-card .btn-row { margin-top: 14px; }
+.modal-card .btn { margin-bottom: 0; }
+.shop-item-art {
+  position: relative; width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 35%, #FFFDF0, #FFF0B8); border: 3px solid #E0B44A; box-shadow: 0 4px 0 #E0B44A;
+}
+.shop-item-art svg { width: 54px; height: 54px; }
+.shop-item-art.pop { animation: item-pop .55s cubic-bezier(.2, 1.7, .4, 1); }
+@keyframes item-pop { 0% { transform: scale(.3) rotate(-20deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: none; } }
+.shop-burst i { position: absolute; color: #F5C64C; font-style: normal; text-shadow: 0 0 4px #fff; animation: r-twinkle .9s ease-out 1 backwards; }
+.shop-burst i:nth-child(1) { top: -8px; left: -6px; font-size: 18px; }
+.shop-burst i:nth-child(2) { top: 6px; right: -12px; font-size: 14px; animation-delay: .12s; }
+.shop-burst i:nth-child(3) { bottom: -4px; left: 2px; font-size: 12px; animation-delay: .24s; }
+.shop-bill {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; text-align: left; margin: 4px auto 0; max-width: 240px;
+  padding: 10px 14px; border-radius: 14px; background: #FBF6EC; border: 2px dashed var(--line-deep); font-size: 14px;
+}
+.shop-bill span { color: var(--ink-soft); }
+.shop-bill b { text-align: right; font-variant-numeric: tabular-nums; }
+.stamp-line {
+  display: inline-block; margin: 12px 0 0; padding: 2px 14px; transform: rotate(-4deg);
+  font-family: var(--font-title); font-size: 18px; color: #D9604E; border: 3px solid #F2907F; border-radius: 10px;
+  background: #fff; animation: stamp-in .45s cubic-bezier(.2, 1.6, .4, 1) .15s backwards;
+}
+.shop-coins {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 14px; padding: 6px 14px;
+  border-radius: 999px; background: #FFF3C9; border: 2px solid #EFD883; font-size: 14px; color: #7A5A12;
+}
+.shop-coins .coin-left { font-family: var(--font-title); font-weight: 400; font-size: 22px; font-variant-numeric: tabular-nums; }
+.shop-coins .coin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFF1B0, #F5C64C 60%, #DCA43A); border: 1.5px solid #C99335; }
+.coin-minus { position: absolute; right: -6px; top: -14px; font-family: var(--font-title); font-size: 16px; color: #D9604E; animation: coin-fly 1s ease-out forwards; }
+@keyframes coin-fly { from { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+.reduce-motion .coin-minus { opacity: 1; }

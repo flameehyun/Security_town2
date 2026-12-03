@@ -59,6 +59,33 @@
       '<rect x="12" y="24" width="40" height="28" fill="#F3E3C3" stroke="#B49A6E" stroke-width="2"/>' +
       '<rect x="18" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/><rect x="36" y="30" width="10" height="9" fill="#9FD3F0" stroke="#5E8FB0" stroke-width="1.5"/>' +
       '<rect x="27" y="41" width="10" height="11" fill="#8A5A3B"/><circle cx="32" cy="18" r="3" fill="#F6E27A"/></svg>',
+    // 리눅스(서버 농장): 검은 터미널 화면 + 펭귄
+    terminal:
+      '<svg viewBox="0 0 64 56"><rect x="5" y="5" width="50" height="38" rx="5" fill="#2F3B52" stroke="#1E2738" stroke-width="2"/>' +
+      '<path d="M7 13V9.5A3.5 3.5 0 0 1 10.5 6h39A3.5 3.5 0 0 1 53 9.5V13z" fill="#46546F"/>' +
+      '<circle cx="11" cy="9.6" r="1.6" fill="#F2907F"/><circle cx="16" cy="9.6" r="1.6" fill="#FFE48F"/><circle cx="21" cy="9.6" r="1.6" fill="#8CC084"/>' +
+      '<path d="M12 20l6 4-6 4" fill="none" stroke="#8BE07F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M21 29h8" stroke="#8BE07F" stroke-width="2.6" stroke-linecap="round"/><path d="M12 35h18" stroke="#6C7F9C" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="22" y="43" width="14" height="5" fill="#8C96A8"/><rect x="16" y="48" width="26" height="4" rx="2" fill="#6C7A90"/>' +
+      '<g transform="translate(40 25)"><ellipse cx="9" cy="13" rx="8.5" ry="11" fill="#2A2F3A"/><ellipse cx="9" cy="15.5" rx="5.6" ry="7.5" fill="#fff"/>' +
+      '<circle cx="6.6" cy="7.2" r="1.7" fill="#fff"/><circle cx="11.4" cy="7.2" r="1.7" fill="#fff"/><circle cx="6.9" cy="7.4" r=".8" fill="#2A2F3A"/><circle cx="11.1" cy="7.4" r=".8" fill="#2A2F3A"/>' +
+      '<path d="M7.4 9.6h3.2L9 12z" fill="#F5A623"/><path d="M3.5 23.5h4M10.5 23.5h4" stroke="#F5A623" stroke-width="2.4" stroke-linecap="round"/></g></svg>',
+    // 내가 추가한 분야(1): 펼쳐 놓은 노트북
+    laptop:
+      '<svg viewBox="0 0 64 56"><path d="M12 9h40a3 3 0 0 1 3 3v28H9V12a3 3 0 0 1 3-3z" fill="#5A6B86" stroke="#3E4C63" stroke-width="2"/>' +
+      '<rect x="13" y="13" width="38" height="23" rx="1.5" fill="#DCEFFB"/>' +
+      '<path d="M17 19h13M17 24h19M21 29h11" stroke="#5DA9E9" stroke-width="2.4" stroke-linecap="round"/><path d="M17 29h1" stroke="#F2907F" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M44 17l-3 1.3v2c0 1.6 1.3 2.8 3 3.3 1.7-.5 3-1.7 3-3.3v-2z" fill="#7DBB73"/>' +
+      '<path d="M3 40h58l-4.5 8H7.5z" fill="#C9D2DE" stroke="#8C99AB" stroke-width="2" stroke-linejoin="round"/><path d="M26 40h12v2.4H26z" fill="#8C99AB"/></svg>',
+    // 내가 추가한 분야(2): 쌓아 둔 책과 노트
+    books:
+      '<svg viewBox="0 0 64 56"><rect x="7" y="41" width="48" height="9" rx="2" fill="#5B8FD6" stroke="#3E6EB0" stroke-width="2"/><path d="M11 45.5h36" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>' +
+      '<rect x="11" y="32" width="43" height="9" rx="2" fill="#F2907F" stroke="#C8685A" stroke-width="2"/><path d="M15 36.5h32" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>' +
+      '<rect x="8" y="23" width="41" height="9" rx="2" fill="#7DBB73" stroke="#5E9A57" stroke-width="2"/><path d="M12 27.5h30" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>' +
+      '<g transform="rotate(-7 34 14)"><rect x="16" y="8" width="33" height="13" rx="2" fill="#FFF3C9" stroke="#C9A64A" stroke-width="2"/>' +
+      '<path d="M21 13h18M21 17h12" stroke="#C9A64A" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<g fill="#8C7A50"><circle cx="20" cy="8" r="1.3"/><circle cx="25" cy="8" r="1.3"/><circle cx="30" cy="8" r="1.3"/><circle cx="35" cy="8" r="1.3"/><circle cx="40" cy="8" r="1.3"/><circle cx="45" cy="8" r="1.3"/></g></g>' +
+      '<path d="M50 20l7-7 2.6 2.6-7 7-3.5.9z" fill="#FFB84D" stroke="#C98A2E" stroke-width="1.2" stroke-linejoin="round"/></svg>',
     // 오른쪽 마을 풍경용: 작은 집, 도시 건물
     house:
       '<svg viewBox="0 0 64 56"><path d="M6 28 32 8l26 20" fill="#C96F4A" stroke="#8E4A2E" stroke-width="2" stroke-linejoin="round"/>' +

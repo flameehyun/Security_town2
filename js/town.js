@@ -7,17 +7,17 @@
   // 마을 성장 5단계. need = 이 단계로 올라오기 위한 조건 (건물은 모두 Lv0에서 시작)
   //  level: 바로 앞 단계 건물 자리들의 레벨 합계, raidWins: 습격 방어 횟수, streak: 연속 공부일, shield: 보안 점수
   var STAGES = [
-    { step: 1, name: '시골 마을', slots: 4, need: null },
-    { step: 2, name: '읍내', slots: 6, need: { level: 10 } },
-    { step: 3, name: '신도시', slots: 8, need: { level: 18, raidWins: 1 } },
-    { step: 4, name: '스마트 시티', slots: 10, need: { level: 28, shield: 70 } },
+    { step: 1, name: '시골 마을', slots: 6, need: null },
+    { step: 2, name: '읍내', slots: 8, need: { level: 10 } },
+    { step: 3, name: '신도시', slots: 10, need: { level: 18, raidWins: 1 } },
+    { step: 4, name: '스마트 시티', slots: 12, need: { level: 28, shield: 70 } },
     { step: 5, name: '시큐어 시티', slots: 12, need: { level: 40, shield: 85 } }
   ];
-  var SLOTS = { 1: 4, 2: 6 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
+  var SLOTS = { 1: 6, 2: 8 }; // 첫 두 단계 자리 수 (분야 관리 안내문에서 쓴다)
   var NAME_MAX = 12;          // 분야 이름 최대 글자 수
   var SUBJECT_MAX = 12;       // 분야 최대 개수
 
-  var DEFAULTS = ['네트워크', '클라우드', '데이터베이스', '정보보안'];
+  var DEFAULTS = ['네트워크', '클라우드', '데이터베이스', '정보보안', '리눅스'];
   // 이름이 알려진 분야는 어울리는 건물로, 나머지는 '<분야> 연구소'로 짓는다
   var KNOWN = {
     '네트워크': { building: '방화벽 성벽', art: 'wall' },
@@ -25,19 +25,48 @@
     '데이터베이스': { building: '데이터 센터', art: 'server' },
     '정보보안': { building: '보안 관제탑', art: 'tower' },
     '도커': { building: '컨테이너 항구', art: 'port' },
-    '리눅스': { building: '서버 농장', art: 'server' }
+    '리눅스': { building: '서버 농장', art: 'terminal' }
   };
 
+  // 내가 추가한 분야는 펼친 노트북 또는 쌓인 책 그림 (이름에 따라 늘 같은 쪽으로)
+  function autoArt(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h + name.charCodeAt(i)) % 2;
+    return h ? 'books' : 'laptop';
+  }
   function makeSubject(name) {
     var k = KNOWN[name];
     return k ? { name: name, building: k.building, art: k.art, auto: false }
-      : { name: name, building: name + ' 연구소', art: 'lab', auto: true };
+      : { name: name, building: name + ' 연구소', art: autoArt(name), auto: true };
   }
 
-  // 분야 목록. 처음이면 기본 4개 + 예전 버전 카드에 있던 분야를 이어 붙인다.
+  // 예전에 저장된 분야 목록 다듬기 (한 번만):
+  // 알려진 분야 그림 갱신(리눅스 → 터미널), 직접 만든 분야의 옛 '연구소' 그림 → 노트북·책,
+  // 리눅스가 기본 분야가 되었으므로 없으면 한 번 넣는다 (그 뒤에 지우면 다시 넣지 않음)
+  function upgrade(list) {
+    var changed = false;
+    list.forEach(function (s) {
+      var k = KNOWN[s.name];
+      if (k && s.art !== k.art && !s.auto) { s.art = k.art; changed = true; }
+      if (s.auto && s.art === 'lab') { s.art = autoArt(s.name); changed = true; }
+    });
+    var st = Store.loadSettings();
+    if (!st.linuxDefault) {
+      if (!list.some(function (s) { return s.name === '리눅스'; }) && list.length < SUBJECT_MAX) list.push(makeSubject('리눅스'));
+      st.linuxDefault = true;
+      Store.saveSettings(st);
+      changed = true;
+    }
+    if (changed) Store.saveSubjects(list);
+    return list;
+  }
+
+  // 분야 목록. 처음이면 기본 5개 + 예전 버전 카드에 있던 분야를 이어 붙인다.
   function subjects() {
     var list = Store.loadSubjects();
-    if (list && list.length) return list;
+    if (list && list.length) return upgrade(list);
+    var st0 = Store.loadSettings();
+    if (!st0.linuxDefault) { st0.linuxDefault = true; Store.saveSettings(st0); }
     list = DEFAULTS.map(makeSubject);
     var names = {};
     list.forEach(function (s) { names[s.name] = true; });
