@@ -1,20 +1,36 @@
 /* 저장소: 카드·문제 진행·마을·플레이 기록·설정을 localStorage에 보관한다.
  * - 저장할 때마다 '.bak'에 마지막 정상 값을 함께 남기고, 읽다가 값이 깨져 있으면 그 백업으로 복구한다.
- * - 주소에 ?test 를 붙이면 'secureTown.test.' 접두사를 써서 진짜 데이터와 완전히 분리된 공간을 쓴다. */
+ * - 주소에 ?test 를 붙이면 'secureTown.test.' 접두사를 써서 진짜 데이터와 완전히 분리된 공간을 쓴다.
+ * - 마을 슬롯 3칸(1번은 예전 키 그대로), 서버 없는 '기기 옮기기 코드'를 지원한다. */
 (function () {
   'use strict';
 
   var TEST = /[?&]test\b/.test(window.location.search);
-  var NS = TEST ? 'secureTown.test.' : 'secureTown.';
-  var KEYS = {
-    cards: NS + 'cards.v1',
-    progress: NS + 'progress.v1',
-    subjects: NS + 'subjects.v1',
-    renames: NS + 'renames.v1',
-    town: NS + 'town.v1',
-    log: NS + 'log.v1',
-    settings: NS + 'settings.v1'
-  };
+  var BASE = TEST ? 'secureTown.test.' : 'secureTown.';
+
+  // 마을 슬롯 3칸: 같은 기기를 여러 사람이 써도 마을이 섞이지 않게.
+  // 1번 슬롯은 예전 키를 그대로 쓴다(기존 데이터 그대로), 2·3번은 's2.' 's3.' 접두사.
+  var SLOT_COUNT = 3;
+  var SLOT_KEY = BASE + 'slot';
+  function slotNS(n) { return n === 1 ? BASE : BASE + 's' + n + '.'; }
+  function readSlot() {
+    var n = 1;
+    try { n = Number(window.localStorage.getItem(SLOT_KEY)) || 1; } catch (e) { n = 1; }
+    return n >= 1 && n <= SLOT_COUNT ? Math.floor(n) : 1;
+  }
+  var SLOT = readSlot();
+  function keysFor(ns) {
+    return {
+      cards: ns + 'cards.v1',
+      progress: ns + 'progress.v1',
+      subjects: ns + 'subjects.v1',
+      renames: ns + 'renames.v1',
+      town: ns + 'town.v1',
+      log: ns + 'log.v1',
+      settings: ns + 'settings.v1'
+    };
+  }
+  var KEYS = keysFor(slotNS(SLOT));
   var GAME_KEYS = ['cards', 'progress', 'subjects', 'renames', 'town'];   // '새 게임'이 지우는 것
 
   // 사생활 보호 모드 등에서 localStorage가 막혀도 앱은 메모리로 계속 돈다.
@@ -234,8 +250,54 @@
     return { kind: BACKUP_KIND, version: 1, savedAt: new Date().toISOString(), data: data };
   }
 
+  /* ---------- 마을 슬롯 ---------- */
+  // 다른 슬롯의 마을 요약 (전환하지 않고 미리 보기용). 비었거나 깨졌으면 null
+  function peekSlot(n) {
+    var raw = readRaw(keysFor(slotNS(n)).town);
+    if (raw === null) return null;
+    try {
+      var t = JSON.parse(raw);
+      if (!isObject(t) || !t.character) return null;
+      var lv = 0;
+      if (isObject(t.buildings)) Object.keys(t.buildings).forEach(function (k) { lv += (t.buildings[k] && t.buildings[k].level) || 0; });
+      return { owner: String(t.owner || ''), name: String(t.name || ''), character: String(t.character), streak: Number(t.streak) || 0, levelSum: lv, lastStudyDate: t.lastStudyDate || null };
+    } catch (e) { return null; }
+  }
+  // 슬롯을 바꾼다. 저장 키가 통째로 바뀌므로 부르는 쪽에서 새로 고친다
+  function switchSlot(n) {
+    if (n < 1 || n > SLOT_COUNT) return;
+    try { window.localStorage.setItem(SLOT_KEY, String(n)); } catch (e) { /* 막혀 있으면 1번만 쓴다 */ }
+  }
+
+  /* ---------- 기기 옮기기 코드 (서버 없이, 복사·붙여넣기) ---------- */
+  // 백업과 같은 내용(플레이 기록 제외)을 'ST1.' + base64 한 줄로 만든다. 한글도 깨지지 않게 UTF-8로 바꿔 담는다.
+  var CODE_PREFIX = 'ST1.';
+  function toBase64(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function fromBase64(b64) {
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function exportCode() {
+    var all = exportAll();
+    delete all.data.log;
+    return CODE_PREFIX + toBase64(JSON.stringify(all));
+  }
+  function importCode(code) {
+    var text = String(code || '').replace(/\s+/g, '');
+    if (text.indexOf(CODE_PREFIX) !== 0) return '시큐어 타운 옮기기 코드가 아니에요. ST1. 로 시작하는 코드를 붙여 넣어 주세요.';
+    if (text.length > 3 * 1024 * 1024) return '코드가 너무 길어요.';
+    var obj;
+    try { obj = JSON.parse(fromBase64(text.slice(CODE_PREFIX.length))); } catch (e) { return '코드가 잘렸거나 바뀌었어요. 처음부터 끝까지 다시 복사해 주세요.'; }
+    return importAll(obj, { keepLog: true });
+  }
+
   // 형식이 맞는지 먼저 전부 확인한 뒤에만 덮어쓴다. 실패하면 지금 데이터는 그대로다.
-  function importAll(obj) {
+  function importAll(obj, opts) {
     if (!isObject(obj) || obj.kind !== BACKUP_KIND || !isObject(obj.data)) return '시큐어 타운 백업 파일이 아니에요.';
     var d = obj.data;
     var checks = { cards: isArray, progress: isObject, subjects: isArray, renames: isObject, town: isObject, log: isArray, settings: isObject };
@@ -243,13 +305,19 @@
       if (!checks[k]) return '알 수 없는 항목이 있어요: ' + k;
       if (!checks[k](d[k])) return k + ' 항목의 형식이 올바르지 않아요.';
     }
-    GAME_KEYS.concat(['log', 'settings']).forEach(function (k) { if (!(k in d)) { removeRaw(KEYS[k]); removeRaw(KEYS[k] + '.bak'); } });
+    GAME_KEYS.concat(opts && opts.keepLog ? ['settings'] : ['log', 'settings']).forEach(function (k) { if (!(k in d)) { removeRaw(KEYS[k]); removeRaw(KEYS[k] + '.bak'); } });
     Object.keys(d).forEach(function (k) { writeJSON(KEYS[k], d[k]); });
     return null;
   }
 
   window.Store = {
     TEST: TEST,
+    SLOT: SLOT,
+    SLOT_COUNT: SLOT_COUNT,
+    peekSlot: peekSlot,
+    switchSlot: switchSlot,
+    exportCode: exportCode,
+    importCode: importCode,
     STREAK_BONUS: STREAK_BONUS,
     today: today,
     addDays: addDays,

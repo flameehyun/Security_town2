@@ -596,10 +596,39 @@
             } }, '처음부터 새로 시작 (캐릭터·이름 다시 고르기)'))
         : h('div', { class: 'title-actions' },
             h('button', { class: 'btn lemon big', type: 'button', 'data-autofocus': true, onclick: function () { state.editing = false; go('onboard'); } }, '시작하기'),
-            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'))));
+            h('p', { class: 'title-sub' }, '지킴이와 함께 첫 마을을 만들어요'),
+            // 다른 기기에서 하던 마을이 있으면 새로 만들지 않고 코드로 바로 불러온다
+            h('button', { class: 'title-link', type: 'button', onclick: function () { state.focusSave = true; go('settings'); } }, '다른 기기 마을 불러오기 (옮기기 코드)'))));
+    // 슬롯 고르기와 저장 안내는 타이틀 화면 안(버튼 아래)에 둔다
+    frag.firstChild.appendChild(slotPicker());
+    frag.firstChild.appendChild(h('p', { class: 'save-note' }, '💾 이 브라우저에만 저장돼요 · 로그인 없음 · 다른 기기는 설정의 옮기기 코드로'));
     frag.appendChild(h('button', { class: 'help-btn', type: 'button', onclick: openAbout }, h('span', { 'aria-hidden': 'true' }, '?'), '게임 설명'));
     frag.appendChild(creditLine());
     return frag;
+  }
+
+  // 마을 슬롯 3칸: 같은 기기를 같이 쓰는 사람끼리 마을이 섞이지 않게 (비밀번호는 없음 · 진짜 잠금이 아니므로)
+  function slotPicker() {
+    var row = h('div', { class: 'slot-row', role: 'radiogroup', 'aria-label': '마을 슬롯' });
+    for (var n = 1; n <= Store.SLOT_COUNT; n++) (function (n) {
+      var info = Store.peekSlot(n);
+      var on = n === Store.SLOT;
+      row.appendChild(h('button', {
+        class: 'slot-btn' + (on ? ' on' : '') + (info ? '' : ' empty'), type: 'button', role: 'radio', 'aria-checked': String(on),
+        'aria-label': n + '번 마을 · ' + (info ? (info.owner || '이름 없음') + ', 레벨 합계 ' + info.levelSum : '빈 마을') + (on ? ' · 지금 마을' : ' · 누르면 이 마을로 바꿔요'),
+        onclick: function () {
+          if (on) return;
+          Store.switchSlot(n);
+          window.location.reload();   // 저장 공간이 통째로 바뀌므로 새로 불러온다
+        }
+      },
+        h('span', { class: 'slot-no' }, n),
+        h('span', { class: 'slot-face', 'aria-hidden': 'true' }, info ? UI.character(info.character, 'happy') : '＋'),
+        h('span', { class: 'slot-text' },
+          h('b', null, info ? (info.owner || '이름 없음') : '빈 마을'),
+          h('span', null, info ? 'Lv합 ' + info.levelSum + ' · 연속 ' + info.streak + '일' : '새로 시작'))));
+    })(n);
+    return h('section', { class: 'slot-box' }, h('p', { class: 'slot-head' }, '마을 고르기 · 같은 기기를 같이 쓰면 각자 다른 칸에'), row);
   }
 
   // 만든 사람 표기 (이름은 여기 한 곳만 바꾸면 화면 전체에 반영)
@@ -724,8 +753,9 @@
       go(editing ? 'settings' : 'town');
       UI.toast(editing ? '저장했어요' : '마을이 생겼어요! 점검으로 첫 벽돌을 쌓아 볼까요?');
     } },
-      h('label', { class: 'field', for: 'owner-name' }, h('span', { class: 'on-dark' }, '이름 (닉네임)'),
+      h('label', { class: 'field', for: 'owner-name' }, h('span', { class: 'on-dark' }, '마을 이름표 (닉네임)'),
         h('span', { class: 'name-group' }, name, h('span', { class: 'name-suffix', id: 'owner-suffix' }, TOWN_SUFFIX))),
+      h('p', { class: 'name-hint' }, '계정이 아니라 마을에 붙는 이름표예요 · 이 브라우저의 ' + Store.SLOT + '번 마을 칸에 저장돼요'),
       error,
       h('button', { class: 'btn lemon big', type: 'submit' }, editing ? '저장하기' : withJosa(info.name) + ' 마을 만들기')));
     return frag;
@@ -735,7 +765,8 @@
   function renderSettings() {
     var s = settings();
     var frag = document.createDocumentFragment();
-    frag.appendChild(backButton('마을', 'town'));
+    var hasTown = !!Store.loadTown().character;
+    frag.appendChild(hasTown ? backButton('마을', 'town') : backButton('처음 화면', 'title'));
     frag.appendChild(header('설정', '마을 설정'));
 
     var choice = function (key, values, unit) {
@@ -778,6 +809,44 @@
           if (s.sound && window.Sound) Sound.play('test');
           UI.toast(s.sound ? '효과음을 켰어요 🔔' : '효과음을 껐어요');
         } }))));
+
+    // 저장 방식 안내 + 마을 칸 + 기기 옮기기 코드
+    var codeOut = h('textarea', { class: 'input code-box', readonly: true, rows: 3, 'aria-label': '내 옮기기 코드', hidden: true });
+    var copyBtn = h('button', { class: 'btn slim outline', type: 'button', hidden: true, onclick: function () {
+      codeOut.select();
+      var done = function () { UI.toast('코드를 복사했어요 · 다른 기기에 붙여 넣어요'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(codeOut.value).then(done, function () { document.execCommand('copy'); done(); });
+      else { document.execCommand('copy'); done(); }
+    } }, '코드 복사');
+    var codeIn = h('textarea', { class: 'input code-box', rows: 3, placeholder: 'ST1. 로 시작하는 코드를 붙여 넣어요', 'aria-label': '다른 기기에서 만든 옮기기 코드' });
+    frag.appendChild(h('section', { class: 'card save-card' },
+      h('h2', { class: 'card-title' }, '저장 · 기기 옮기기'),
+      h('ul', { class: 'todo save-facts' },
+        h('li', null, h('span', { class: 'dot good' }), '로그인 없이 이 브라우저에만 저장돼요 (서버로 보내지 않아요)'),
+        h('li', null, h('span', { class: 'dot good' }), '지금 마을: ' + Store.SLOT + '번 칸 · 같은 기기를 같이 쓰면 타이틀 화면에서 다른 칸을 골라요'),
+        h('li', null, h('span', { class: 'dot warn' }), '브라우저 기록을 지우거나 시크릿 창이면 사라질 수 있어요 · 옮기기 코드나 백업 파일로 챙겨요')),
+      h('div', { class: 'stack', style: { marginTop: '12px' } },
+        h('button', { class: 'btn outline', type: 'button', onclick: function () {
+          codeOut.value = Store.exportCode();
+          codeOut.hidden = false; copyBtn.hidden = false;
+          codeOut.focus(); codeOut.select();
+        } }, '내 마을 옮기기 코드 만들기'),
+        codeOut, copyBtn,
+        h('p', { class: 'muted', style: { margin: '6px 0 0' } }, '다른 기기에서 만든 코드를 붙여 넣으면 이 칸의 마을이 그 마을로 바뀌어요 (플레이 기록은 그대로).'),
+        codeIn,
+        h('button', { class: 'btn', type: 'button', onclick: function () {
+          if (!codeIn.value.trim()) { UI.toast('코드를 먼저 붙여 넣어 주세요'); codeIn.focus(); return; }
+          if (!window.confirm('이 코드로 ' + Store.SLOT + '번 칸 마을을 바꿀까요?\n지금 이 칸의 마을·오답 노트·설정이 코드 내용으로 덮어써져요.')) return;
+          var err = Store.importCode(codeIn.value);
+          if (err) { UI.toast(err); return; }
+          state.session = null; state.raid = null; state.result = null;
+          go('town');
+          UI.toast('옮기기 코드로 마을을 불러왔어요');
+        } }, '이 코드로 불러오기'))));
+    if (state.focusSave) {   // 타이틀의 '다른 기기 마을 불러오기'로 왔으면 붙여넣기 칸으로 바로
+      state.focusSave = false;
+      setTimeout(function () { codeIn.scrollIntoView({ block: 'center' }); codeIn.focus({ preventScroll: true }); }, 0);
+    }
 
     frag.appendChild(h('section', { class: 'card' },
       h('h2', { class: 'card-title' }, '기록과 데이터'),
