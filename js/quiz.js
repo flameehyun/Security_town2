@@ -93,7 +93,7 @@
     var all = allQuestions();
     var pool = all.filter(function (q) {
       var inRange = opts.subject ? q.subject === opts.subject : (opts.subjects && opts.subjects.length ? opts.subjects.indexOf(q.subject) >= 0 : true);
-      return inRange && (!opts.onlyWrong || q.vulnerable);
+      return (!opts.ids || opts.ids.indexOf(q.id) >= 0) && inRange && (!opts.onlyWrong || q.vulnerable);
     });
     return pick(pool, opts.size || ROUND).map(function (c) { return makeQuestion(c, all); });
   }

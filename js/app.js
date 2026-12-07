@@ -59,6 +59,7 @@
 
   /* ---------- 공통 ---------- */
   function go(tab) {
+    if (state.raid && state.raid.boss && tab !== 'raid') return;
     if (tab !== 'raid') state.raidResult = null;   // 다른 화면으로 가면 습격 결과는 닫는다
     state.showStages = false;                      // 단계 안내는 마을에 들어올 때마다 접힌 채로
     if (tab !== state.tab) state.bubble = null;    // 화면을 옮기면 지킴이가 새 말을 한다
@@ -1118,7 +1119,7 @@
         'aria-label': s.building + ', ' + s.name + (unbuilt ? ' 공사 전' : ' 레벨 ' + b.level) + (vuln ? ', 취약점 있음' : '') + ' · 누르면 이 분야 점검',
         onclick: function () { startCheck({ subject: s.name }); }
       }, badge, artBox, h('span', { class: 'name' }, s.building),
-        h('span', { class: 'meta' }, s.name + ' · ' + (occupied ? '점거됨' : unbuilt ? '공사 전' : 'Lv' + b.level)),
+        h('span', { class: 'meta' }, s.name + ' · ' + (occupied ? '점거됨' : bossRepairs(town, all).some(function (q) { return q.subject === s.name; }) ? '복구 필요' : unbuilt ? '공사 전' : 'Lv' + b.level)),
         brickDots(town, s.name)));
     });
     // 지금 단계 자리 중 빈 곳 → 분야를 추가하면 지어진다
@@ -1221,6 +1222,13 @@
       class: 'chip chip-edit', type: 'button', 'aria-expanded': String(!!state.manageSubjects),
       onclick: function () { state.manageSubjects = !state.manageSubjects; render(); }
     }, state.manageSubjects ? '분야 편집 닫기' : '＋ 분야 추가 · 편집'));
+    var repairs = bossRepairs(Store.loadTown(), all);
+    if (repairs.length) frag.appendChild(h('section', { class: 'card boss-panel' },
+      h('h2', { class: 'card-title' }, '건물 복구 · ' + repairs.length + '문제'),
+      h('p', null, Array.from(new Set(repairs.map(function (q) { return q.subject; }))).join(' · ')),
+      h('button', { class: 'btn', type: 'button', onclick: function () {
+        startCheck({ ids: repairs.map(function (q) { return q.id; }) });
+      } }, '복구 문제 풀기')));
     frag.appendChild(chips);
     if (state.manageSubjects) frag.appendChild(subjectManager(list, all));
 
@@ -1345,7 +1353,7 @@
   function startCheck(opts) {
     opts = opts || {};
     // 분야 하나를 콕 집거나 오답만 푸는 게 아니면, 고른 출제 범위를 따른다
-    if (!opts.subject && !opts.onlyWrong && !opts.subjects) {
+    if (!opts.subject && !opts.onlyWrong && !opts.subjects && !opts.ids) {
       var range = quizRange();
       if (range.length) opts = Object.assign({}, opts, { subjects: range });
     }
@@ -1364,7 +1372,7 @@
     var q = s.questions[s.index];
     var total = s.questions.length;
     var pill = h('span', { class: 'pill timer-pill' }, art('timer'), h('span', null, s.bonusSeconds + '초 보너스'));
-    var label = s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
+    var label = s.opts.ids ? '건물 복구' : s.opts.onlyWrong ? '오답 다시 풀기' : s.opts.subject ? s.opts.subject + ' 점검' : s.opts.subjects ? '고른 분야 ' + s.opts.subjects.length + '개 점검' : '마을 점검';
     frag.appendChild(header(label + ' 중', '점검 ' + (s.index + 1) + ' / ' + total, pill));
     if (s.pausedAt) { frag.appendChild(pausedCard()); return frag; }
     frag.appendChild(h('div', { class: 'bar', style: { marginTop: '-6px', marginBottom: '6px' } },
@@ -1548,6 +1556,12 @@
       var up = Town.addBricks(town, q.card.subject, bricks, Quiz.allQuestions());
       state.bump = q.card.subject;   // 넓은 화면 배경에서 그 건물이 한 번 튄다
       if (up) s.events.push(up);
+      if (town.bossDamage.indexOf(q.card.id) >= 0) {
+        town.bossDamage = town.bossDamage.filter(function (id) { return id !== q.card.id; });
+        if (!bossRepairs(town, Quiz.allQuestions()).some(function (card) { return card.subject === q.card.subject; })) {
+          UI.toast(Town.subjectInfo(q.card.subject).building + ' 복구 완료!');
+        }
+      }
       if (town.occupied === q.card.subject) {   // 습격으로 점거된 건물을 되찾는다
         town.occupied = null;
         s.events.push({ type: 'freed', subject: q.card.subject });
@@ -1718,7 +1732,7 @@
       h('div', { class: 'welcome-art', 'aria-hidden': 'true' }, UI.character(town.character, 'happy'), h('span', { class: 'shop-burst' }, h('i', null, '✦'), h('i', null, '✦'), h('i', null, '✦'))),
       h('p', { class: 'stamp-line' }, '환영해요!'),
       h('h2', { id: 'welcome-title' }, callName(name) + ', 보안 지킴이가 되기로 한 걸 축하해! 🎉'),
-      h('p', { class: 'welcome-msg' }, '오늘부터 ' + josa(buddy.name, '이', '가') + ' 함께할게. 한 문제씩 풀 때마다 마을이 자라고, 틀린 문제를 고칠수록 단단해져. 늘 응원해! 💪'),
+      h('p', { class: 'welcome-msg' }, '오늘부터 ' + josa(buddy.name, '이', '가') + ' 함께할게.', h('br'), '한 문제씩 풀 때마다 마을이 자라고, 틀린 문제를 고칠수록 단단해져.', h('br'), '늘 응원해! 💪'),
       h('ul', { class: 'welcome-steps' },
         h('li', null, h('b', null, '1'), '점검에서 10문제 풀기 (5개 맞히면 통과)'),
         h('li', null, h('b', null, '2'), '맞힌 분야 건물에 벽돌이 쌓여요'),
@@ -1935,6 +1949,55 @@
     return { unlocked: true, ready: ready, quietDays: Math.max(0, RAID_MIN_GAP - since), maxDays: Math.max(0, RAID.cooldown - since), gang: gang };
   }
 
+
+  var BOSS_SECONDS = 75;
+
+  function bossPools(town) {
+    var all = Quiz.allQuestions();
+    return Town.built(town).filter(function (s) {
+      return Town.building(town, s.name).level > 0;
+    }).map(function (s) {
+      return all.filter(function (q) { return q.subject === s.name; });
+    }).filter(function (pool) { return pool.length >= 4; });
+  }
+
+  function bossRepairs(town, all) {
+    return all.filter(function (q) { return town.bossDamage.indexOf(q.id) >= 0; });
+  }
+
+  function startBoss() {
+    var town = Store.loadTown();
+    if (state.raid || town.bossWinDate === Store.today() || bossRepairs(town, Quiz.allQuestions()).length) return;
+    var pools = bossPools(town);
+    if (pools.length < 2) return;
+    var first = pools.splice(Math.floor(Math.random() * pools.length), 1)[0];
+    var second = pools[Math.floor(Math.random() * pools.length)];
+    var now = Date.now();
+    state.raidResult = null;
+    state.raid = { boss: true, gang: '그림자 연합', cards: Quiz.pickHard(first, 4).concat(Quiz.pickHard(second, 4)),
+      index: 0, blocked: 0, hits: [0, 0], misses: [], shield: 0, used: [], need: 6,
+      began: now, deadline: now + BOSS_SECONDS * 1000, feedback: null };
+    sfx('alarm');
+    go('raid');
+  }
+
+  function bossPanel(town) {
+    var repairs = bossRepairs(town, Quiz.allQuestions()).length;
+    var won = town.bossWinDate === Store.today();
+    var ready = !won && !repairs && bossPools(town).length >= 2;
+    var status = won ? '오늘의 보스 방어 완료 · 내일 다시 도전할 수 있어요.'
+      : repairs ? '복구 문제 ' + repairs + '개를 해결하면 다시 도전할 수 있어요.'
+      : ready ? '방어 보상 · 방패 +15 · 코인 +100'
+      : '문제가 4개 이상인 분야의 건물을 두 곳 지으면 열려요.';
+    return h('section', { class: 'card boss-panel' },
+      h('h2', { class: 'card-title' }, '보스 습격 · 그림자 연합'),
+      h('p', null, BOSS_SECONDS + '초 안에 두 분야의 직접 입력 8문제를 모두 제출하고, 각 분야에서 3개 이상 맞혀요.'),
+      h('p', null, '아이템 없이 도전 · 방어 실패 시 방패 −15'),
+      h('p', null, status),
+      repairs ? h('button', { class: 'btn', type: 'button', onclick: function () { go('note'); } }, '오답 노트에서 복구하기')
+        : h('button', { class: 'btn warn', type: 'button', disabled: !ready, onclick: startBoss }, '보스 방어 시작'));
+  }
+
   function startRaid(practice) {
     var town = Store.loadTown();
     var status = raidStatus(town);
@@ -1992,6 +2055,8 @@
         h('button', { class: 'btn outline', type: 'button', style: { marginTop: '14px' }, 'data-autofocus': true, onclick: function () { startRaid(true); } }, '연습 습격 해 보기 (보상 없음)')));
     }
 
+    frag.appendChild(bossPanel(town));
+
     // 상점 + 쓸 아이템 고르기
     var shop = h('section', { class: 'raid-shop' },
       h('div', { class: 'row' }, h('b', null, '습격 상점'), h('span', { class: 'coin' }, '코인 ' + town.coins)));
@@ -2025,7 +2090,9 @@
     var clock = h('span', { class: 'raid-clock' }, '');
     var frag = document.createDocumentFragment();
 
-    frag.appendChild(header(r.practice ? '연습 습격 · 보상 없음' : '경고 · 마을 가장자리에 침입자', '해커 습격! ' + r.gang, clock));
+    var wave = Math.floor(r.index / 4);
+    if (r.boss) frag.appendChild(header('보스 습격 · 그림자 연합', (wave + 1) + '차 공격 · ' + card.subject, clock));
+    else frag.appendChild(header(r.practice ? '연습 습격 · 보상 없음' : '경고 · 마을 가장자리에 침입자', '해커 습격! ' + r.gang, clock));
     if (r.pausedAt) {   // 멈춘 시점의 남은 시간을 그대로 보여 준다
       var leftP = Math.max(0, Math.ceil((r.deadline - r.pausedAt) / 1000));
       clock.textContent = String(Math.floor(leftP / 60)).padStart(2, '0') + ':' + String(leftP % 60).padStart(2, '0');
@@ -2034,10 +2101,18 @@
     }
     frag.appendChild(h('div', { class: 'row raid-meta' }, h('b', null, '방어벽 내구도'), h('span', null, wall + '%' + (r.shield ? ' · 🛡️ 방패 1' : ''))));
     frag.appendChild(h('div', { class: 'bar brown raid-bar' }, h('span', { style: { width: wall + '%' } })));
+    if (r.boss) frag.appendChild(h('div', { class: 'boss-waves', 'aria-label': '공격 진행' },
+      r.hits.map(function (hits, i) {
+        return h('div', { class: 'boss-wave' + (i === wave ? ' current' : ''), 'aria-current': i === wave ? 'step' : null },
+          h('strong', null, (i + 1) + '차 · ' + r.cards[i * 4].subject),
+          h('span', null, hits + '/4 방어 · 최소 3개'));
+      })));
     frag.appendChild(h('div', { class: 'row raid-meta muted-dark' },
       h('span', null, '문제 ' + (r.index + 1) + ' / ' + total),
       h('span', null, '막아낸 공격 ' + r.blocked + ' · ' + r.need + '개 이상 성공')));
-    frag.appendChild(h('div', { class: 'raid-scene', 'aria-hidden': 'true' },
+    if (r.boss) frag.appendChild(h('p', { class: 'boss-progress', role: 'status' },
+      (r.index === 4 ? '두 번째 분야에 공격이 들어왔어요! · ' : '') + '문제 ' + (r.index + 1) + ' / ' + total));
+    frag.appendChild(h('div', { class: 'raid-scene' + (r.boss ? ' boss-scene ' + (r.feedback ? (r.feedback.ok ? 'boss-block' : 'boss-hit') : r.index % 4 === 0 ? 'boss-approach' : '') : ''), 'aria-hidden': 'true' },
       h('div', { class: 'art' }, art('wall')), h('div', { class: 'art' }, art('shieldSmall')), h('div', { class: 'art hk' }, art('hackers'))));
 
     var input = h('input', { class: 'input', id: 'raid-answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!r.feedback, 'data-autofocus': !r.feedback });
@@ -2050,7 +2125,7 @@
         fb ? h('p', { class: 'raid-fb ' + (fb.ok ? 'ok' : 'bad'), role: 'status' },
             fb.ok ? (fb.byShield ? '방어 방패가 막았어요! 정답은 "' + card.term + '"' : '방어 성공!') : '뚫렸어요 · 정답은 "' + card.term + '"')
           : h('button', { class: 'btn warn', type: 'submit' }, '방어! (Enter)'))));
-    if (!r.practice) {
+    if (!r.practice && !r.boss) {
       frag.appendChild(h('p', { class: 'raid-note' }, '성공하면 방패 +' + RAID.winScore + ' · 코인 ' + RAID.winCoins + ' · 방화벽 기념비, 실패하면 방패 ' + RAID.loseScore + ' · 금 간 건물 1곳 점거'));
     }
     frag.appendChild(h('div', { class: 'play-actions' },
@@ -2063,10 +2138,14 @@
     var tick = function () {
       var left = Math.max(0, Math.ceil((r.deadline - Date.now()) / 1000));
       clock.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-      if (left <= 0) { clearInterval(timer); finishRaid(); }
+      if (r.boss) clock.classList.toggle('boss-clock-low', left <= 15);
+      if (left <= 0) {
+        clearInterval(timer);
+        setTimeout(function () { if (state.raid === r && !r.pausedAt && Date.now() >= r.deadline) finishRaid(); }, 0);
+      }
     };
-    tick();
     timer = setInterval(tick, 250);
+    tick();
     return frag;
   }
 
@@ -2074,12 +2153,18 @@
     var r = state.raid;
     // 습격이 이미 끝났거나, 답을 처리하는 중이거나, 멈춘 상태면 무시한다 (늦게 도착한 입력이 두 번 반영되지 않게)
     if (!r || r.feedback || r.pausedAt || state.tab !== 'raid') return;
+    if (r.boss && Date.now() >= r.deadline) { finishRaid(); return; }
     var card = r.cards[r.index];
     var ok = Quiz.isCorrect({ type: 'input', answer: card.term, alias: card.alias }, given);
     var byShield = false;
     Quiz.applyResult(card, ok);   // 습격에서 틀린 문제도 오답 노트에 쌓인다
     if (!ok && r.shield > 0) { r.shield--; byShield = true; }   // 방어 방패가 오답 1번을 막는다
     if (ok || byShield) r.blocked++;
+    if (r.boss) {
+      if (ok) r.hits[Math.floor(r.index / 4)]++;
+      else r.misses.push(card.id);
+      r.completed = r.index === r.cards.length - 1;
+    }
     r.feedback = { ok: ok || byShield, byShield: byShield };
     sfx(ok || byShield ? 'block' : 'wrong');
     render();
@@ -2087,6 +2172,7 @@
       if (state.raid !== r) return;
       r.feedback = null;
       r.index++;
+      if (r.boss && r.index === 4) sfx('alarm');
       if (r.index >= r.cards.length) finishRaid(); else render();
     }, ok ? 700 : 1500);
   }
@@ -2094,17 +2180,38 @@
   function finishRaid() {
     var r = state.raid;
     if (!r) return;
-    var win = r.blocked >= r.need;
-    var timedOut = r.index < r.cards.length;   // 문제를 다 풀기 전에 시간이 끝났다
+    var win = r.boss ? !!r.completed && r.hits.every(function (n) { return n >= 3; }) : r.blocked >= r.need;
+    var timedOut = r.boss ? !r.completed : r.index < r.cards.length;   // 문제를 다 풀기 전에 시간이 끝났다
     var result = { practice: r.practice, gang: r.gang, win: win, blocked: r.blocked, total: r.cards.length, need: r.need, rewards: [], timedOut: timedOut };
-    Store.addLog({ at: new Date().toISOString(), mode: r.practice ? 'practice-raid' : 'raid', subject: '전체',
+    if (r.boss) result.hits = r.hits.slice();
+    Store.addLog({ at: new Date().toISOString(), mode: r.boss ? 'boss-raid' : r.practice ? 'practice-raid' : 'raid', subject: '전체',
       total: r.cards.length, correct: r.blocked, seconds: Math.round((Date.now() - r.began) / 1000), result: win ? '성공' : '실패',
       cause: win ? '' : timedOut ? '시간 초과 (' + r.index + '/' + r.cards.length + '문제에서 끝남)' : '오답 ' + (r.cards.length - r.blocked) + '개',
-      raidSeconds: settings().raidSeconds, bonusSeconds: settings().bonusSeconds, items: r.used.join('+') });
+      raidSeconds: r.boss ? 75 : settings().raidSeconds, bonusSeconds: settings().bonusSeconds, items: r.used.join('+') });
     var town = Store.loadTown();
     var streak = Store.markStudied(town);
     if (streak) setTimeout(function () { UI.toast(streakMessage(streak)); }, 300);
-    if (!r.practice) {
+    if (r.boss) {
+      if (win) {
+        town.bossWinDate = Store.today();
+        town.coins += 100;
+        town.securityScore = Math.min(100, town.securityScore + 15);
+        result.rewards = ['방패 +15', '코인 +100'];
+      } else {
+        town.securityScore = Math.max(0, town.securityScore - 15);
+        town.shakenOn = Store.today();
+        var repairs = r.misses.slice();
+        if (timedOut) {
+          var missed = r.cards[r.index + (r.feedback ? 1 : 0)];
+          if (missed) {
+            Quiz.applyResult(missed, false);
+            repairs.push(missed.id);
+          }
+        }
+        town.bossDamage = repairs;
+        result.rewards = ['방패 −15', '복구 문제 ' + repairs.length + '개 · 오답 노트에서 다시 맞혀요'];
+      }
+    } else if (!r.practice) {
       town.lastRaidDate = Store.today();
       if (win) {
         town.securityScore = Math.min(100, town.securityScore + RAID.winScore);
@@ -2144,7 +2251,11 @@
     frag.appendChild(h('div', { class: 'stats rewards' },
       h('div', { class: 'stat' }, h('b', null, r.blocked + '/' + r.total), h('span', null, '막아낸 공격')),
       h('div', { class: 'stat' }, h('b', null, String(r.need)), h('span', null, '성공 기준')),
-      h('div', { class: 'stat' }, h('b', null, r.practice ? '연습' : r.win ? '+' + RAID.winScore : String(RAID.loseScore)), h('span', null, '방패'))));
+      h('div', { class: 'stat' }, h('b', null, r.practice ? '연습' : r.hits ? (r.win ? '+15' : '−15') : r.win ? '+' + RAID.winScore : String(RAID.loseScore)), h('span', null, '방패'))));
+    if (r.hits) {
+      frag.appendChild(h('p', { class: 'boss-result' }, '1차 ' + r.hits[0] + '/4 · 2차 ' + r.hits[1] + '/4 · 각 3개 이상 필요'));
+      if (!r.win) frag.appendChild(h('button', { class: 'btn lemon', type: 'button', onclick: function () { go('note'); } }, '오답 노트에서 복구하기'));
+    }
     if (r.rewards.length) {
       frag.appendChild(h('section', { class: 'card' }, h('h2', { class: 'card-title' }, r.win ? '받은 보상' : '마을 피해'),
         h('ul', { class: 'todo' }, r.rewards.map(function (t) { return h('li', null, h('span', { class: 'dot ' + (r.win ? 'good' : 'warn') }), t); }))));

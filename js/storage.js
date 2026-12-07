@@ -1,15 +1,15 @@
 /* 저장소: 카드·문제 진행·마을·플레이 기록·설정을 localStorage에 보관한다.
  * - 저장할 때마다 '.bak'에 마지막 정상 값을 함께 남기고, 읽다가 값이 깨져 있으면 그 백업으로 복구한다.
- * - 주소에 ?test 를 붙이면 'secureTown.test.' 접두사를 써서 진짜 데이터와 완전히 분리된 공간을 쓴다.
+ * - 주소에 ?test 를 붙이면 'secureTown.v2.test.' 접두사를 써서 진짜 데이터와 완전히 분리된 공간을 쓴다.
  * - 마을 슬롯 3칸(1번은 예전 키 그대로), 서버 없는 '기기 옮기기 코드'를 지원한다. */
 (function () {
   'use strict';
 
   var TEST = /[?&]test\b/.test(window.location.search);
-  var BASE = TEST ? 'secureTown.test.' : 'secureTown.';
+  var BASE = TEST ? 'secureTown.v2.test.' : 'secureTown.v2.';
 
   // 마을 슬롯 3칸: 같은 기기를 여러 사람이 써도 마을이 섞이지 않게.
-  // 1번 슬롯은 예전 키를 그대로 쓴다(기존 데이터 그대로), 2·3번은 's2.' 's3.' 접두사.
+  // 1번 슬롯은 버전별 기본 접두사, 2·3번은 's2.' 's3.' 접두사를 사용한다.
   var SLOT_COUNT = 3;
   var SLOT_KEY = BASE + 'slot';
   function slotNS(n) { return n === 1 ? BASE : BASE + 's' + n + '.'; }
@@ -174,6 +174,8 @@
       streak: 0,
       lastStudyDate: null,
       lastRaidDate: null,   // 마지막 (진짜) 습격 날짜
+      bossDamage: [],
+      bossWinDate: null,
       occupied: null,       // 습격 실패로 점거된 분야 이름
       decorations: [],      // 습격 방어 성공 장식 ('monument')
       items: { shield: 0, time: 0 },   // 상점에서 산 습격 아이템
@@ -186,6 +188,7 @@
     if (!t) return base;
     for (var k in base) if (!(k in t)) t[k] = base[k];
     if (!isObject(t.buildings)) t.buildings = {};
+    if (!isArray(t.bossDamage)) t.bossDamage = [];
     if (!isObject(t.items)) t.items = { shield: 0, time: 0 };
     return t;
   }

@@ -270,25 +270,40 @@
     if (key === 'lock') {
       // 자물쇠 잠금이: 두 톤 라벤더 몸 · 진주빛 고리 · 금색 하트 열쇠 구멍 · 별 스티커
       return '<svg viewBox="0 0 120 120">' + shadow +
-        '<path d="M36 52V37a24 24 0 0 1 48 0v15" fill="none" stroke="#CFCBE3" stroke-width="12"/>' +
+        '<path d="M36 52V37a24 24 0 0 1 48 0v15" fill="none" stroke="#CEC3EC" stroke-width="12"/>' +
         '<path d="M41 33a19 19 0 0 1 13-12" fill="none" stroke="#F4F2FB" stroke-width="4" stroke-linecap="round"/>' +
-        '<ellipse cx="44" cy="108" rx="11" ry="6" fill="#9C88DB"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#9C88DB"/>' +
-        '<rect x="19" y="47" width="82" height="61" rx="20" fill="#C4B2F2"/>' +
-        '<path d="M19 84h82v4a20 20 0 0 1-20 20H39a20 20 0 0 1-20-20z" fill="#AE9AE6"/>' +
+        '<ellipse cx="44" cy="108" rx="11" ry="6" fill="#7A5CC8"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#7A5CC8"/>' +
+        '<rect x="19" y="47" width="82" height="61" rx="20" fill="#A98BE8"/>' +
+        '<path d="M19 84h82v4a20 20 0 0 1-20 20H39a20 20 0 0 1-20-20z" fill="#9273DB"/>' +
         '<path d="M28 56q8-5 18-4" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>' +
         '<path d="M88 55l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#FFF3B8" stroke="#E8C25A" stroke-width=".8"/>' +
         face(60, 68, mood) +
         '<path d="M60 99c-1.2-1-6-4-6-7.4a3.3 3.3 0 0 1 6-1.9a3.3 3.3 0 0 1 6 1.9c0 3.4-4.8 6.4-6 7.4z" fill="#F5C64C" stroke="#D9A93A" stroke-width="1.2"/>' +
         '<path d="M60 92.5v3.5" stroke="#B5852A" stroke-width="1.6" stroke-linecap="round"/></svg>';
     }
-    // guard: 동글 방범대원
+    // guard: 동글 방범대원 — 말랑한 찹쌀떡 몸 · 반짝이는 큰 눈 · 별 배지 모자 · 손 흔들기
+    var gEyes = mood === 'sad'
+      ? '<path d="M41 66q6 4 12 0M67 66q6 4 12 0" fill="none" stroke="#2F3B2A" stroke-width="3.2" stroke-linecap="round"/><path d="M84 70q-3 6 0 8q3-2 0-8z" fill="#7FB3E6"/>'
+      : '<ellipse cx="47" cy="65" rx="6.5" ry="7.5" fill="#2F3B2A"/><ellipse cx="73" cy="65" rx="6.5" ry="7.5" fill="#2F3B2A"/>' +
+        '<circle cx="49.3" cy="61.8" r="2.6" fill="#fff"/><circle cx="75.3" cy="61.8" r="2.6" fill="#fff"/><circle cx="45.2" cy="68.2" r="1.2" fill="#fff"/><circle cx="71.2" cy="68.2" r="1.2" fill="#fff"/>';
+    var gMouth = mood === 'sad'
+      ? '<path d="M55 81q5-4 10 0" fill="none" stroke="#2F3B2A" stroke-width="2.6" stroke-linecap="round"/>'
+      : '<path d="M54 76q6 6 12 0" fill="#E86F7A" stroke="#2F3B2A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    var gArm = mood === 'sad'
+      ? '<ellipse cx="19" cy="80" rx="7.5" ry="11" fill="#7CC665" transform="rotate(15 19 80)"/>'
+      : '<ellipse cx="17" cy="62" rx="7.5" ry="12" fill="#7CC665" transform="rotate(-35 17 62)"/><path d="M8 48l-3-3M12 44l-1-4M4 54l-4-1" stroke="#F5C64C" stroke-width="2" stroke-linecap="round"/>';
     return '<svg viewBox="0 0 120 120">' + shadow +
-      '<ellipse cx="18" cy="72" rx="8" ry="12" fill="#6AB54C"/><ellipse cx="102" cy="72" rx="8" ry="12" fill="#6AB54C"/>' +
-      '<ellipse cx="44" cy="108" rx="12" ry="6" fill="#4E9A3A"/><ellipse cx="76" cy="108" rx="12" ry="6" fill="#4E9A3A"/>' +
-      '<circle cx="60" cy="68" r="42" fill="#7BC35A"/><ellipse cx="60" cy="84" rx="26" ry="22" fill="#B8E39E"/>' +
-      '<path d="M22 40q38-38 76 0z" fill="#2E4A6E"/><path d="M14 42h92q-2 7-10 7H24q-8 0-10-7z" fill="#22385A"/>' +
-      '<path d="M60 12l-9 4v7c0 5 4 9 9 11 5-2 9-6 9-11v-7z" fill="#F2C14E"/>' +
-      face(60, 62, mood) + '</svg>';
+      gArm + '<ellipse cx="101" cy="80" rx="7.5" ry="11" fill="#7CC665" transform="rotate(-15 101 80)"/>' +
+      '<ellipse cx="45" cy="109" rx="11" ry="6" fill="#5FAE4A"/><ellipse cx="75" cy="109" rx="11" ry="6" fill="#5FAE4A"/>' +
+      '<path d="M60 26c26 0 42 20 42 46c0 24-18 38-42 38S18 96 18 72c0-26 16-46 42-46z" fill="#8FD177"/>' +
+      '<ellipse cx="60" cy="90" rx="24" ry="17" fill="#D6F2C8"/>' +
+      '<path d="M30 54q4-10 14-13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M24 44q36-40 72 0z" fill="#34507A"/><path d="M17 45h86q-3 8-12 8H29q-9 0-12-8z" fill="#273E60"/>' +
+      '<path d="M30 40q30-18 60 0" fill="none" stroke="#4A6A98" stroke-width="2" stroke-opacity=".7"/>' +
+      '<path d="M60 15l-9.5 4v7.5c0 5.5 4.2 9.6 9.5 11.5 5.3-1.9 9.5-6 9.5-11.5V19z" fill="#F5C64C" stroke="#D9A93A" stroke-width="1.4"/>' +
+      '<path d="M60 21.5l1.5 3 3.3.4-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.4z" fill="#fff"/>' +
+      gEyes + gMouth +
+      '<ellipse cx="36" cy="76" rx="7" ry="4" fill="#F7A0A8" fill-opacity=".8"/><ellipse cx="84" cy="76" rx="7" ry="4" fill="#F7A0A8" fill-opacity=".8"/></svg>';
   }
 
   function character(key, mood, cls) {
