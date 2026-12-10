@@ -693,7 +693,7 @@
     };
     frag.appendChild(fold('이렇게 놀아요', null,
       h('ol', { class: 'steps' },
-        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스 기본 문제 ' + window.BANK.length + '개가 들어 있고, 몇 판이든 할 수 있어요.'),
+        h('li', null, h('b', null, '점검하기'), '한 판 10문제를 풀어요. 네트워크·클라우드·데이터베이스(SQLD 포함)·정보보안·리눅스 기본 문제 ' + window.BANK.filter(function (q) { return q.subject !== 'AICE'; }).length + '개가 들어 있어요. 점검에서 AICE Associate 분야도 추가할 수 있어요.'),
         h('li', null, h('b', null, '마을 보기'), '맞힌 만큼 그 분야 건물에 벽돌이 쌓여 건물이 자라요. 틀리면 그 건물에 금(취약점)이 가요.'),
         h('li', null, h('b', null, '오답 노트'), '틀린 문제는 오답 노트에 자동으로 쌓여요. 다시 풀어서 맞히면 패치 완료! 내가 공부한 개념을 문제로 추가할 수도 있어요.'),
         h('li', null, h('b', null, '해커 습격'), '건물을 4개 지으면 해커가 처음 찾아오고, 읍내부터는 언제 올지 몰라요(늦어도 7일 안). 코인으로 산 아이템으로 대비하세요. 연습 습격은 언제든 할 수 있어요.'))));
@@ -1487,8 +1487,22 @@
         })),
       h('p', { class: 'muted range-hint' }, '여러 개 고를 수 있어요 · 아무것도 안 고르면 전체에서 골고루 · 데이터베이스에는 SQLD 시험 범위 18문제가 들어 있어요')));
 
-    // 추천 분야: 리눅스 명령어 (아직 없으면 한 번에 추가)
+    // 추천 분야는 선택하면 분야별 점검과 습격 출제 범위에 들어간다.
     var subjNames = Town.subjects().map(function (s) { return s.name; });
+    var aiceName = Store.loadRenames().AICE || 'AICE';
+    if (subjNames.indexOf(aiceName) < 0) {
+      var aiceCount = window.BANK.filter(function (q) { return q.subject === 'AICE'; }).length;
+      frag.appendChild(h('section', { class: 'card suggest-card' },
+        h('span', { class: 'suggest-ic', 'aria-hidden': 'true' }, '🧪'),
+        h('div', null, h('b', null, 'AICE Associate · AI 데이터 실험실'),
+          h('span', { class: 'muted' }, 'Python · Pandas · 전처리 · 모델링 · 평가 창작 문제 ' + aiceCount + '개')),
+        h('button', { class: 'btn slim', type: 'button', onclick: function () {
+          var err = Town.addSubject(aiceName);
+          if (err) { UI.toast(err); return; }
+          render();
+          UI.toast('AICE Associate 분야를 추가했어요');
+        } }, 'AICE 추가')));
+    }
     if (subjNames.indexOf('리눅스') < 0) {
       frag.appendChild(h('section', { class: 'card suggest-card' },
         h('span', { class: 'suggest-ic', 'aria-hidden': 'true' }, '🐧'),

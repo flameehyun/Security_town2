@@ -25,7 +25,8 @@
     '데이터베이스': { building: '데이터 센터', art: 'server' },
     '정보보안': { building: '보안 관제탑', art: 'tower' },
     '도커': { building: '컨테이너 항구', art: 'port' },
-    '리눅스': { building: '서버 농장', art: 'terminal' }
+    '리눅스': { building: '서버 농장', art: 'terminal' },
+    'AICE': { building: 'AI 데이터 실험실', art: 'lab' }
   };
 
   // 내가 추가한 분야는 펼친 노트북 또는 쌓인 책 그림 (이름에 따라 늘 같은 쪽으로)
