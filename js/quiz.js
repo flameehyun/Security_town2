@@ -79,7 +79,8 @@
       return { card: card, type: 'input', label: card.lang === 'en' ? 'Type the term' : '직접 입력', prompt: card.desc, answer: card.term, alias: card.alias, lang: card.lang };
     }
     var picks = [card].concat(others.slice(0, 3));
-    if (Math.random() < 0.5) {
+    // AICE 카드는 설명이 완성된 질문이라 보기에는 용어만 표시한다.
+    if (card.cert === 'AICE Associate' || Math.random() < 0.5) {
       return { card: card, type: 'meaning', label: card.lang === 'en' ? 'Pick the term' : '뜻 맞히기', prompt: card.desc, lang: card.lang,
         options: shuffle(picks.map(function (c) { return { id: c.id, text: c.term }; })), answerId: card.id };
     }

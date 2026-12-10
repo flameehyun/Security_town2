@@ -1067,7 +1067,7 @@
     // 다음 단계까지: 레벨 합계 막대 + 그 밖의 조건 칩
     if (stage.next) {
       var lv = stage.checks[0];
-      frag.appendChild(h('section', { class: 'card' },
+      frag.appendChild(h('section', { class: 'card town-stage-progress' },
         h('div', { class: 'row' },
           h('strong', null, stage.next + '까지'),
           h('span', { class: 'muted' }, '건물 레벨 합계 ' + lv.have + ' / ' + lv.goal)),
@@ -1387,8 +1387,8 @@
     frag.appendChild(h('section', { class: 'card' },
       h('div', { class: 'qtags' }, h('span', { class: 'tag' }, q.card.subject), q.card.cert ? h('span', { class: 'tag cert' }, q.card.cert) : null, h('span', { class: 'tag' }, q.label)),
       h('p', { class: 'question', lang: q.lang === 'en' ? 'en' : 'ko' }, q.lang === 'en'
-        ? (q.type === 'term' ? 'What does "' + q.prompt + '" mean?' : q.prompt + (q.type === 'meaning' ? ' — which term is this?' : ''))
-        : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' ? ' 이것은?' : '')))));
+        ? (q.type === 'term' ? 'What does "' + q.prompt + '" mean?' : q.prompt + (q.type === 'meaning' && !/[?？]$/.test(q.prompt) ? ' — which term is this?' : ''))
+        : (q.type === 'term' ? '"' + q.prompt + '"의 뜻은?' : q.prompt + (q.type === 'meaning' && !/[?？]$/.test(q.prompt) ? ' 이것은?' : '')))));
 
     if (q.type === 'input') {
       var input = h('input', { class: 'input', id: 'answer', autocomplete: 'off', placeholder: '용어를 입력하고 Enter', disabled: !!s.answered, 'data-autofocus': !s.answered });

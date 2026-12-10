@@ -667,8 +667,9 @@ textarea.input { min-height: 70px; resize: vertical; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: -6px 0 2px;
+  margin: 0 0 10px;
 }
+.town-stage-progress { margin-top: 10px; }
 .settings-btn {
   flex-shrink: 0;
   width: 36px;
@@ -2576,6 +2577,7 @@ svg[data-art="hackers"] {
     grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; height: 22px;
     font: 400 13px/1 var(--font-title); color: var(--ink-soft);
   }
+  .w-tier:not(:first-child) { margin-top: 10px; }
   .w-tier::before, .w-tier::after { content: ''; flex: 1; height: 0; border-top: 2px dashed rgba(94, 154, 87, .45); }
   .w-tier::before { flex: 0 0 10px; }
   .w-tier span { white-space: nowrap; }
